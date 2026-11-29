@@ -404,7 +404,7 @@ async function sharedStart(){if(!sharedToken)return false;const r=await apiFetch
  PEOPLE[sharedUser]=sharedName;sharedReady=true;sharedRetryAt=0;
  restoreLocal();
  for(const [id,l] of Object.entries(sharedLocks))if(l.employee===sharedUser&&!ownedLocks.has(id)){ownedLocks.add(id);await sharedRelease(id);} // locks left over from a closed tab
- $('#login').style.display='none';$('#app').hidden=false;
+ $('#login').style.display='none';$('#app').hidden=false;tokWait(false);
  if(typeof myPrefsApply==='function')myPrefsApply();
  restoreRoute();render();if(S.panel)openAny(S.panel);if(S.my&&PREVIEW_ON&&typeof mpOpen==='function')mpOpen(S.my);S.my=null;sharedUi();sharedConnect();return true;
 }
@@ -507,7 +507,11 @@ function applyRoute(r,force){
 function sharedJumpBlock(){const b=new URLSearchParams(location.hash.slice(1)).get('block');if(b&&typeof nbJump==='function')setTimeout(()=>nbJump(b),450);}
 window.addEventListener('popstate',()=>{if(!sharedReady)return;const q=new URLSearchParams(location.hash.slice(1));const r={};for(const k of ROUTE_KEYS)r[k]=q.get(k)||null;const b=q.get('block');routeExtras(q);applyRoute(cleanRoute(r));if(b&&typeof nbJump==='function')setTimeout(()=>nbJump(b),450);});
 
-sharedStart().catch(()=>sharedStatus('서버 연결을 확인해주세요.'));
+// A browser with a login sees no login form while its state is fetched (html.tok-wait, set by the head of the page); the form
+// comes when there is no valid login after all, when the start fails, or after 8 s at the latest (owner, 2026-11-29: "로그인 창 잠깐뜨는거 불편해").
+function tokWait(on){document.documentElement.classList.toggle('tok-wait',!!on);}
+setTimeout(()=>{if(!sharedReady)tokWait(false);},8000);
+sharedStart().then(ok=>{if(!ok)tokWait(false);}).catch(()=>{tokWait(false);sharedStatus('서버 연결을 확인해주세요.');});
 
 /* Sidebar service links: only title text and arrow navigate externally. */
 (()=>{

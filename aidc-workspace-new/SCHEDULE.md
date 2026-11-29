@@ -1540,12 +1540,16 @@ tests: schedule-16 checks the round trip of Word / PPT, the star column and the 
   pictogram of a square opened at its upper right and an arrow leaving it; 22 from the right and 22 from the foot of each view
   (the chart: 30, above its scroll bar; the list: inside `.sch-lbox`, the list box without its pages; the map: the line
   "업무 n건 · 관계 n건" moves left of it). A phone has none.
-- Pressing it opens `?solo=act&tab=<view>#page=project&proj=<id>` in a window as large as the screen (one window per project:
-  `aidc-act-<id>`; a blocked window says so in a toast). The window gets a copy of the page's sessionStorage, so the pickers go
-  along; `tab` is read once and taken out of the address, so a reload keeps the view chosen in the window.
+- Pressing it opens `?solo=act&tab=<view>#page=project&proj=<id>` in a tab of the browser (owner, same day: "인터넷창에서 하나
+  새로 열리게" — no popup window any more; one tab per project, `aidc-act-<id>`, reused when it is open; a blocked one says so in
+  a toast). The tab gets a copy of the page's sessionStorage, so the pickers go along; `tab` is read once and taken out of the
+  address, so a reload keeps the view chosen in the window.
 - The window is the app itself (html.sch-solo, set by the head of original.html before anything is drawn): no sidebar, logo, top
-  bar, notice, overview, other section or footer; fitLayout gives it no sidebar and sides of 72 (half of 145). The section's title
-  is 액션 with its three tabs, the project's name in grey and the search; the + and 라이브러리 are not there. Every view is as tall
+  bar, notice, overview, other section or footer; fitLayout gives it no sidebar and sides of 72 (half of 145). `--sbw: 0` and
+  `--L: 72` are !important there: a sidebar width the browser remembers (localStorage aidc-sbw) is written on #app itself and
+  pushed the whole window right by it (found by the owner the same day). The section's title is the page's — 액션, its three
+  tabs, then the project's name in grey, +, 라이브러리 and the search (the + and the library open in the panel as on the page) —
+  and the pickers' row keeps (i), 업로드 and 업로드2 before the window's tools. Every view is as tall
   as `--schh` here, and schSoloFit sets `--schh` so that the section ends 24 above the window's foot (schMount: before drawing and,
   when that changed it, once more).
 - Tools at the right of the pickers (schSoloTools): 일정 — − / % / + of the time axis (×1.25; Ctrl + wheel ×1.12 around the date
@@ -1555,5 +1559,13 @@ tests: schedule-16 checks the round trip of Word / PPT, the star column and the 
   thirty-fourth round; the browser's own Ctrl + / − enlarges it). 닫기 in all three. The window's title is "<project> · 액션".
 - Everything else is the site's: login, live updates, bars pulled, relations, the panel of a task (it opens from the top there).
 
-tests: schedule-16 checks the three badges, the window's frame, the views' height, the chart's zoom and folds, the map's zoom
-and the tools of each view. Brought in step and not run.
+tests: schedule-16 checks the three badges, the window's frame (also with a remembered sidebar width), the title's +,
+라이브러리 and search, the views' height, the chart's zoom and folds, the map's zoom and the tools of each view, and that a page
+opened with a login never shows the login form.
+
+### The login form does not flash (owner, 2026-11-29: "로그인 창 잠깐뜨는거 불편해")
+
+A browser that has a login (localStorage `aidc-token` or the cookie `aidc-tok`) gets `html.tok-wait` from the head of the page:
+the login overlay stays white with its form hidden while /api/state is fetched. shared-client.js takes the class away when the
+app shows (sharedStart), when there is no valid login after all or the start fails (the form then shows as before), and after
+8 s at the latest (tokWait). A browser without a login sees the form at once.

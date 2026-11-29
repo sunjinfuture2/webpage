@@ -7,6 +7,9 @@
 <script data-early>/* the theme this browser was left in, before anything is painted (the member's own setting arrives with the login: themeApply). The tag carries an attribute because the build reads the first plain script tag as the page's own code. */
 try{(function(){var q=new URLSearchParams(location.search).get('v'),pv=q==='2'||(q!=='1'&&localStorage.getItem('aidc-preview')!=='0'),t=localStorage.getItem('aidc-theme')||'light';if(pv&&(t==='dark'||(t==='system'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)))document.documentElement.classList.add('dark');
 /* a phone (or a very narrow window) gets the page for a small screen: html.mob and a viewport as wide as the device (schedule/ui/86-mobile.js, schedule/mobile.css). Only the combined page; ?v=1 keeps the 1920 wide page. */
+/* a browser that has a login (the token: localStorage aidc-token or the cookie aidc-tok, shared-client.js) does not show the login form
+   while its state is being fetched; shared-client.js takes html.tok-wait away when the start fails or after 8 s (owner, 2026-11-29) */
+if(localStorage.getItem('aidc-token')||/(?:^|;\s*)aidc-tok=[^;]/.test(document.cookie))document.documentElement.classList.add('tok-wait');
 /* 액션 opened in a window of its own (schedule/ui/97-act-solo.js): the frame is hidden before it is drawn */
 if(pv&&/[?&]solo=act(&|$)/.test(location.search))document.documentElement.classList.add('sch-solo');
 if(pv&&(Math.min(screen.width||9999,screen.height||9999)<700||window.innerWidth<700)){document.documentElement.classList.add('mob');var m=document.querySelector('meta[name="viewport"]');if(m)m.setAttribute('content','width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover');}})();}catch(e){}</script>
@@ -42,6 +45,7 @@ svg{display:block}
 
 /* ===== LOGIN ===== */
 #login{position:fixed;inset:0;background:#fff;z-index:50}
+html.tok-wait #login > *{visibility:hidden}
 #login h1{position:absolute;left:0;right:0;top:419px;text-align:center;font-size:25px;font-weight:500;color:#000;letter-spacing:-0.005em}
 #login h1 em{font-style:normal;color:var(--orange)}
 #login .field{position:absolute;left:799.9px;width:323.1px;height:43.6px;background:#f7f7f7;border-radius:5px;border:0;padding:0 17px;font-size:16px;font-weight:600;color:#1c1c1c;outline:none}

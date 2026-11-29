@@ -26,7 +26,7 @@ function schSoloTools(){ const v=SCHU.tab, zoom=v==='gantt'||v==='net', hint=v==
   return `<div class="gs-tools">${zoom?`<span class="gs-z"><button type="button" class="sh-btn" data-gsolo="zout" title="축소${hint}" aria-label="축소">−</button><button type="button" class="sh-btn gs-pc" data-gsolo="z1" title="원래 크기">${schSoloPcTxt()}</button><button type="button" class="sh-btn" data-gsolo="zin" title="확대${hint}" aria-label="확대">+</button></span>`:''}
   ${v==='gantt'?'<button type="button" class="sh-btn" data-gsolo="open">모두 펴기</button><button type="button" class="sh-btn" data-gsolo="shut">모두 접기</button>':''}<button type="button" class="sh-btn gs-x" data-gsolo="close" title="이 창 닫기">닫기</button></div>`; }
 function schActPop(pid){ schUiSave(); const u=location.pathname+'?solo=act&tab='+encodeURIComponent(SCHU.tab||'gantt')+'#page=project&proj='+encodeURIComponent(pid);
-  const w=(screen.availWidth||1920), h=(screen.availHeight||1080), win=window.open(u,'aidc-act-'+pid,`popup=yes,width=${w},height=${h},left=${screen.availLeft||0},top=${screen.availTop||0}`);
+  const win=window.open(u,'aidc-act-'+pid);   // a tab of the browser (owner: "인터넷창에서 하나 새로 열리게"), one per project
   if(!win){ toast('브라우저가 새 창을 막았습니다. 이 사이트의 팝업을 허용한 뒤 다시 눌러주세요.',4200); return; } try{ win.focus(); }catch(e){} }
 // the view as tall as the window: the three views are as tall as --schh here (html.sch-solo), so the section ends where --schh says;
 // it is set so that the section ends 24 above the window's foot. Answers whether it changed (schMount draws again then).

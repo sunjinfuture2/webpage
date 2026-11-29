@@ -2170,7 +2170,7 @@ html.dark .pt-project-picker .it.sel{background:#2a2a2a}
 .sch-gantt > .act-pop{bottom:30px}
 .sch-lbox{position:relative}
 .sch-net:has(> .act-pop) > .sn-info{right:82px}
-html.sch-solo #app{--sbw:0px;--L:72px}
+html.sch-solo #app{--sbw:0px !important;--L:72px !important}   /* !important: a sidebar width the browser remembers is set on #app itself */
 html.sch-solo #sb,html.sch-solo .sb-open,html.sch-solo .tb-logo,html.sch-solo .sb-resize,html.sch-solo .topbar,html.sch-solo #notice,html.sch-solo .pfoot,html.sch-solo #proj-pw > :not(#sch-actions){display:none !important}
 html.sch-solo .content{top:0;overflow-y:auto}
 html.sch-solo .panel{top:0}

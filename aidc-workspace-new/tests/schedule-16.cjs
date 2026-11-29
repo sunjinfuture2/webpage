@@ -334,16 +334,22 @@ const V2 = 'http://127.0.0.1:8787/?v=2', V1 = 'http://127.0.0.1:8787/?v=1';
   const x51 = await solo.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), h = () => document.querySelector('#sch-gantt .sg-scroll'), shown = s => { const e = document.querySelector(s); return !!e && getComputedStyle(e).display !== 'none'; };
     const fill = () => Math.abs(document.querySelector('#sch-actions').getBoundingClientRect().bottom - (innerHeight - 24)) <= 2, tools = () => [...document.querySelectorAll('.gs-tools [data-gsolo]')].map(b => b.dataset.gsolo).join();
     const o = { solo: document.documentElement.classList.contains('sch-solo'), frame: ['#sb', '.topbar', '#notice', '.pfoot', '.tb-logo'].filter(shown).join(), secs: [...document.querySelectorAll('#proj-pw > *')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.id).join(),
-      L: getComputedStyle(document.querySelector('#app')).getPropertyValue('--L').trim(), pop: !!document.querySelector('.act-pop'), fill: fill(), tabs: document.querySelectorAll('#sch-actions .sch-tabs button').length, tg: tools() };
+      L: getComputedStyle(document.querySelector('#app')).getPropertyValue('--L').trim(), pop: !!document.querySelector('.act-pop'), fill: fill(), tabs: document.querySelectorAll('#sch-actions .sch-tabs button').length, tg: tools(),
+      head: ['.plus-btn', '[data-lib="action"]', '.srch.box input', '[data-upload2]'].filter(s => document.querySelector('#sch-actions ' + s)).length + (document.querySelector('#sch-actions [data-schup], #sch-actions .sch-upb') ? 1 : 0) };
+    document.querySelector('#app').style.setProperty('--sbw', '320px'); await w(100); o.sbw = Math.round(document.querySelector('#main').getBoundingClientRect().left) + '/' + Math.round(document.querySelector('#sch-actions').getBoundingClientRect().left); document.querySelector('#app').style.removeProperty('--sbw');
     const px0 = h()._px; document.querySelector('[data-gsolo="zin"]').click(); await w(300); o.zoom = +(h()._px / px0).toFixed(2); o.pc = document.querySelector('.gs-pc').textContent;
     document.querySelector('[data-gsolo="open"]').click(); await w(400); o.open = SCHU.open.length; o.rows = h().querySelectorAll('.sg-left > *').length;
     document.querySelector('[data-gsolo="shut"]').click(); await w(400); o.shut = SCHU.open.length; o.rows2 = h().querySelectorAll('.sg-left > *').length;
     document.querySelector('#sch-actions .sch-tabs [data-k="list"]').click(); await w(600); o.list = !!document.querySelector('.tbl.sch-list') && fill(); o.tl = tools();
     document.querySelector('#sch-actions .sch-tabs [data-k="net"]').click(); await w(900); o.net = !!document.querySelector('#sch-net') && fill(); o.tn = tools(); document.querySelector('[data-gsolo="zin"]').click(); await w(400); o.nz = SCHU.netZoom; return o; });
   check('액션 opens in a window of its own from 일정, 리스트 and 관계도 (a badge at each view\'s lower right): no sidebar, top bar, notice, footer or other section, sides of 72, every view down to the window\'s foot; the chart\'s time zooms and every phase folds and unfolds at once, the map zooms, the list has 닫기 only',
-    badges.gantt === 1 && badges.list === 1 && badges.net === 1 && x51.solo && !x51.frame && x51.secs === 'sch-actions' && x51.L === '72px' && !x51.pop && x51.fill && x51.tabs === 3 && x51.tg === 'zout,z1,zin,open,shut,close'
+    badges.gantt === 1 && badges.list === 1 && badges.net === 1 && x51.solo && !x51.frame && x51.secs === 'sch-actions' && x51.L === '72px' && x51.sbw === '0/72' && x51.head === 5 && !x51.pop && x51.fill && x51.tabs === 3 && x51.tg === 'zout,z1,zin,open,shut,close'
     && x51.zoom === 1.25 && x51.pc === '125%' && x51.open > 0 && x51.rows > x51.rows2 && x51.shut === 0 && x51.list && x51.tl === 'close' && x51.net && x51.tn === 'zout,z1,zin,close' && x51.nz > 1, { badges, x51 });
   await solo.close();
+  // a page opened by a browser that has a login never shows the login form while it loads (html.tok-wait)
+  { const f = await a.context().newPage(); await f.goto(V2, { waitUntil: 'commit' }); const seen = new Set();
+    for (let i = 0; i < 200; i++) { const s = await f.evaluate(() => { const l = document.querySelector('#login'), x = document.querySelector('#lg-id'), app = document.querySelector('#app'); if (!l || !x || !app) return 'none'; if (!app.hidden) return 'app'; return getComputedStyle(l).display !== 'none' && getComputedStyle(x).visibility === 'visible' ? 'form' : 'blank'; }).catch(() => 'nav'); seen.add(s); if (s === 'app') break; await sleep(20); }
+    check('a browser that has a login sees no login form while the page loads (blank, then the app)', seen.has('app') && !seen.has('form'), [...seen]); await f.close(); }
   await ev(id => { if (PROJECTS[id]) trashProject(id); go('main'); }, pidD); await sleep(700);
   }
 
