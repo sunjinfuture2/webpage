@@ -2161,3 +2161,29 @@ html.dark .pt-project-picker .it.sel{background:#2a2a2a}
    형태로 보이는 곳에만 구분이랑 그외 제목까지 굵은 폰트굵기로 통일"); the table keeps its bold 구분 and regular title */
 .rcard .research-prefix,.rcard .research-title-text{font-weight:600}
 
+/* 액션 in a window of its own (fifty-first round, 97-act-solo.js). The badge: the relation map's 44 px button at the lower right of
+   each view (the chart: above its scroll bar). The window (html.sch-solo): no sidebar, top bar, notice, overview, other sections or
+   footer; the sides are 72 (fitLayout); every view is as tall as --schh, which schSoloFit sets so that the section ends 24 above
+   the window's foot. */
+.act-pop{position:absolute;right:22px;bottom:22px;width:44px;height:44px;border-radius:10px;color:#111;z-index:7}
+.act-pop:hover{color:#000;box-shadow:0 0 0 0.8px rgba(0,0,0,.28),0 2px 6px rgba(0,0,0,.22)}
+.sch-gantt > .act-pop{bottom:30px}
+.sch-lbox{position:relative}
+.sch-net:has(> .act-pop) > .sn-info{right:82px}
+html.sch-solo #app{--sbw:0px;--L:72px}
+html.sch-solo #sb,html.sch-solo .sb-open,html.sch-solo .tb-logo,html.sch-solo .sb-resize,html.sch-solo .topbar,html.sch-solo #notice,html.sch-solo .pfoot,html.sch-solo #proj-pw > :not(#sch-actions){display:none !important}
+html.sch-solo .content{top:0;overflow-y:auto}
+html.sch-solo .panel{top:0}
+html.sch-solo #sch-actions{margin-top:30px}
+html.sch-solo .sch-title.gs-title{align-items:center}
+html.sch-solo .gs-title .gs-sub{margin-left:22px;font-size:17px;font-weight:500;letter-spacing:-0.02em;color:#9a9a9a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+html.sch-solo .gs-title .srch.box{margin-left:auto}
+html.sch-solo .sch-filters{margin-top:34px}
+html.sch-solo .sch-gantt .sg-scroll,html.sch-solo .tbl.sch-list{height:var(--schh)}
+.gs-tools{display:flex;align-items:center;gap:8px;margin-bottom:-5px}
+.gs-tools .sh-btn{height:30px;padding:0 12px;border-radius:6px;font-size:13px;color:#4f4f4f}
+.gs-tools .gs-z{display:inline-flex;align-items:center;gap:4px;margin-right:10px}
+.gs-tools .gs-z .sh-btn{width:30px;padding:0;font-size:17px}
+.gs-tools .gs-z .gs-pc{width:auto;min-width:52px;padding:0 8px;font-size:12.5px;font-variant-numeric:tabular-nums}
+.gs-tools .gs-x{margin-left:10px;color:#111}
+html.dark .act-pop,html.dark .gs-tools .gs-x{color:#eee}

@@ -1529,3 +1529,31 @@ title are both 600 (the card title's weight); the research table keeps its bold 
 
 tests: schedule-16 checks the round trip of Word / PPT, the star column and the cards' weight. Brought in step and not run.
 
+
+## 액션 in a window of its own (owner, 2026-11-29, fifty-first round)
+
+"액션 일정의 우하단에 액션관계도처럼 전체보기 뱃지를 하나 달아주는데, 디자인은 새창에서 열어보기 픽토그램처럼 생긴걸 넣어줘. 이걸
+누르면 새 창에서 일정이 보이게 될거야. 사이드바 등 다른 ui없이 좌우여백도 현재의 1/2정도로 줄이고 화면에 꽉차게 하고 확대도 되게.
+접었다 펴는게 되는 기능을 만들어줘." — then: "리스트하고 관계도도 새창에서 보이게해놔". schedule/ui/97-act-solo.js.
+
+- The badge (`.act-pop`, `[data-actpop]`, schActPopBtn): the relation map's 44 px button (radius 10, the page's button shadow) with a
+  pictogram of a square opened at its upper right and an arrow leaving it; 22 from the right and 22 from the foot of each view
+  (the chart: 30, above its scroll bar; the list: inside `.sch-lbox`, the list box without its pages; the map: the line
+  "업무 n건 · 관계 n건" moves left of it). A phone has none.
+- Pressing it opens `?solo=act&tab=<view>#page=project&proj=<id>` in a window as large as the screen (one window per project:
+  `aidc-act-<id>`; a blocked window says so in a toast). The window gets a copy of the page's sessionStorage, so the pickers go
+  along; `tab` is read once and taken out of the address, so a reload keeps the view chosen in the window.
+- The window is the app itself (html.sch-solo, set by the head of original.html before anything is drawn): no sidebar, logo, top
+  bar, notice, overview, other section or footer; fitLayout gives it no sidebar and sides of 72 (half of 145). The section's title
+  is 액션 with its three tabs, the project's name in grey and the search; the + and 라이브러리 are not there. Every view is as tall
+  as `--schh` here, and schSoloFit sets `--schh` so that the section ends 24 above the window's foot (schMount: before drawing and,
+  when that changed it, once more).
+- Tools at the right of the pickers (schSoloTools): 일정 — − / % / + of the time axis (×1.25; Ctrl + wheel ×1.12 around the date
+  under the pointer, the buttons keep the first date in view; schGanttBuild multiplies its px by `schSoloZ`), 모두 펴기 / 모두 접기
+  (SCHU.open; a phase's triangle still folds it alone); 관계도 — − / % / + of the map's own zoom (schNetZoomAt around the middle,
+  % = SCHU.netZoom, the wheel and the fit badge as on the page); 리스트 — nothing to zoom or fold (no phase lines since the
+  thirty-fourth round; the browser's own Ctrl + / − enlarges it). 닫기 in all three. The window's title is "<project> · 액션".
+- Everything else is the site's: login, live updates, bars pulled, relations, the panel of a task (it opens from the top there).
+
+tests: schedule-16 checks the three badges, the window's frame, the views' height, the chart's zoom and folds, the map's zoom
+and the tools of each view. Brought in step and not run.

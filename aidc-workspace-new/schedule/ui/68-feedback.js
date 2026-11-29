@@ -143,8 +143,8 @@ document.addEventListener('mousedown',e=>{ if(e.button!==0||!e.target.closest)re
 // keeps the point under the pointer where it is while the size changes
 function schNetZoomAt(dir,cx,cy){ const host=$('#sch-net .sn-scroll'); if(!host||!host._lay)return; const z0=SCHU.netZoom||1, r=host.getBoundingClientRect(), k=LAYOUT.zoom||1, mx=(cx-r.left)/k, my=(cy-r.top)/k, ax=(host.scrollLeft+mx)/z0, ay=(host.scrollTop+my)/z0;
   const z1=Math.max(.25,Math.min(1.5,Math.round(z0*(dir>0?1.12:1/1.12)*100)/100)); if(z1===z0)return; SCHU.netFit=false; SCHU.netZoom=z1; schNetBuild(S.proj); host.scrollLeft=ax*z1-mx; host.scrollTop=ay*z1-my; clearTimeout(schNetZoomAt.t); schNetZoomAt.t=setTimeout(schUiSave,400); }
-document.addEventListener('wheel',e=>{ const host=e.target.closest&&e.target.closest('#sch-net'); if(!host||e.target.closest('.sn-tools'))return; e.preventDefault(); if(e.deltaY)schNetZoomAt(e.deltaY<0?1:-1,e.clientX,e.clientY); },{passive:false});
-document.addEventListener('mousedown',e=>{ if(e.button!==0)return; const net=e.target.closest&&e.target.closest('#sch-net'); if(!net||e.target.closest('.sn-tools')||!schReady(S.proj))return; const host=net.querySelector('.sn-scroll'), port=e.target.closest('.sn-port');
+document.addEventListener('wheel',e=>{ const host=e.target.closest&&e.target.closest('#sch-net'); if(!host||e.target.closest('.sn-tools,.act-pop'))return; e.preventDefault(); if(e.deltaY)schNetZoomAt(e.deltaY<0?1:-1,e.clientX,e.clientY); },{passive:false});
+document.addEventListener('mousedown',e=>{ if(e.button!==0)return; const net=e.target.closest&&e.target.closest('#sch-net'); if(!net||e.target.closest('.sn-tools,.act-pop')||!schReady(S.proj))return; const host=net.querySelector('.sn-scroll'), port=e.target.closest('.sn-port');
   if(port){ schNetLink(e,port.closest('.sn-node')); return; }
   { const lk=e.target.closest('g[data-link]'); if(lk){ schLinkPull(e,lk); return; } }
   const x0=e.clientX, y0=e.clientY, sl=host.scrollLeft, st=host.scrollTop, z=LAYOUT.zoom||1; let on=false;

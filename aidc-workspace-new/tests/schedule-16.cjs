@@ -326,6 +326,24 @@ const V2 = 'http://127.0.0.1:8787/?v=2', V1 = 'http://127.0.0.1:8787/?v=1';
   check('a Word file comes down; the report is the project as it stands — its stage, its overview, its partners — under the parts that were ticked', /^문서 시험 .*_보고서\(요약\)_\d{8}\.docx$/.test(dw.suggestedFilename()) && wbuf.length > 5000 && wbuf.slice(0, 2).toString() === 'PK' && rd.title === DOCNAME + ' / 프로젝트 보고서 · FULL' && /AIDC/.test(rd.label) && rd.secs === '1. 진행 현황,2. 사업 개요,3. 협력업체' && /추진 단계:계통협의/.test(rd.state) && /보고서 작성일:/.test(rd.state) && /사업 개요/.test(rd.ov) && /주요 리스크 및 검토사항/.test(rd.ov) && rd.sumSecs === 1 && rd.html, { name: dw.suggestedFilename(), size: wbuf.length, rd });
   const md = await ev(() => { const ids = schXMainIds('all'), doc = schXMainDoc(ids, { list: true, sheets: true }); return { n: ids.length, secs: doc.sections.length, brk: doc.sections.filter(s => s.brk).length, first: doc.sections[0].h, cols: doc.sections[0].blocks[0].head.join(), rows: doc.sections[0].blocks[0].rows.length }; });
   check('the main page\'s report: the list, then one sheet per project, each on a new page', md.secs === md.n + 1 && md.brk === md.n && md.first === '1. 프로젝트 목록' && md.cols === 'NO.,프로젝트,구분,위치,사업주체,IT LOAD (수전용량),추진 단계,최초자료일' && md.rows === md.n, md);
+  // fifty-first round: 액션 (일정 · 리스트 · 관계도) in a window of its own (the badge at each view's lower right, schedule/ui/97-act-solo.js)
+  await ev(() => { go('project:pangyo', false, true); SCHU.tab = 'gantt'; schRefresh(); }); await sleep(2500);
+  const badges = await ev(async () => { const n = {}; for (const t of ['gantt', 'list', 'net']) { SCHU.tab = t; schRefresh(); await new Promise(r => setTimeout(r, 400)); n[t] = document.querySelectorAll('#sch-actions .act-pop').length; } SCHU.tab = 'gantt'; schRefresh(); return n; }); await sleep(800);
+  const [solo] = await Promise.all([a.context().waitForEvent('page'), a.click('#sch-gantt .act-pop')]); await solo.waitForLoadState();
+  await solo.waitForFunction(() => document.querySelector('#sch-gantt .sg-inner'), null, { timeout: 20000 }); await sleep(800);
+  const x51 = await solo.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), h = () => document.querySelector('#sch-gantt .sg-scroll'), shown = s => { const e = document.querySelector(s); return !!e && getComputedStyle(e).display !== 'none'; };
+    const fill = () => Math.abs(document.querySelector('#sch-actions').getBoundingClientRect().bottom - (innerHeight - 24)) <= 2, tools = () => [...document.querySelectorAll('.gs-tools [data-gsolo]')].map(b => b.dataset.gsolo).join();
+    const o = { solo: document.documentElement.classList.contains('sch-solo'), frame: ['#sb', '.topbar', '#notice', '.pfoot', '.tb-logo'].filter(shown).join(), secs: [...document.querySelectorAll('#proj-pw > *')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.id).join(),
+      L: getComputedStyle(document.querySelector('#app')).getPropertyValue('--L').trim(), pop: !!document.querySelector('.act-pop'), fill: fill(), tabs: document.querySelectorAll('#sch-actions .sch-tabs button').length, tg: tools() };
+    const px0 = h()._px; document.querySelector('[data-gsolo="zin"]').click(); await w(300); o.zoom = +(h()._px / px0).toFixed(2); o.pc = document.querySelector('.gs-pc').textContent;
+    document.querySelector('[data-gsolo="open"]').click(); await w(400); o.open = SCHU.open.length; o.rows = h().querySelectorAll('.sg-left > *').length;
+    document.querySelector('[data-gsolo="shut"]').click(); await w(400); o.shut = SCHU.open.length; o.rows2 = h().querySelectorAll('.sg-left > *').length;
+    document.querySelector('#sch-actions .sch-tabs [data-k="list"]').click(); await w(600); o.list = !!document.querySelector('.tbl.sch-list') && fill(); o.tl = tools();
+    document.querySelector('#sch-actions .sch-tabs [data-k="net"]').click(); await w(900); o.net = !!document.querySelector('#sch-net') && fill(); o.tn = tools(); document.querySelector('[data-gsolo="zin"]').click(); await w(400); o.nz = SCHU.netZoom; return o; });
+  check('액션 opens in a window of its own from 일정, 리스트 and 관계도 (a badge at each view\'s lower right): no sidebar, top bar, notice, footer or other section, sides of 72, every view down to the window\'s foot; the chart\'s time zooms and every phase folds and unfolds at once, the map zooms, the list has 닫기 only',
+    badges.gantt === 1 && badges.list === 1 && badges.net === 1 && x51.solo && !x51.frame && x51.secs === 'sch-actions' && x51.L === '72px' && !x51.pop && x51.fill && x51.tabs === 3 && x51.tg === 'zout,z1,zin,open,shut,close'
+    && x51.zoom === 1.25 && x51.pc === '125%' && x51.open > 0 && x51.rows > x51.rows2 && x51.shut === 0 && x51.list && x51.tl === 'close' && x51.net && x51.tn === 'zout,z1,zin,close' && x51.nz > 1, { badges, x51 });
+  await solo.close();
   await ev(id => { if (PROJECTS[id]) trashProject(id); go('main'); }, pidD); await sleep(700);
   }
 
