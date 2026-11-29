@@ -3292,8 +3292,8 @@ html.dark .pop.lp .lp-srch{background:#2a2a2a}
 .tbl.archive.pv .hd span[data-arcol]{position:relative;gap:8px;min-width:0}
 .tbl.archive.pv .hd span[data-arcol] em{position:static!important;left:auto!important;flex:1;min-width:0}
 .tbl.archive.pv .hd span[data-arcol] svg{position:static!important;margin-left:auto;margin-right:8px}
-.tbl.partners .hd [data-pt-project-filter]{display:flex;align-items:center;gap:8px;cursor:pointer}
-.tbl.partners .hd [data-pt-project-filter] em{position:static;left:auto}
+.tbl.partners .hd [data-pt-project-filter],.tbl.partners .hd [data-pt-category-filter]{display:flex;align-items:center;gap:8px;cursor:pointer}
+.tbl.partners .hd [data-pt-project-filter] em,.tbl.partners .hd [data-pt-category-filter] em{position:static;left:auto}
 .tbl.partners .pt-projects,.partner-content .pt-projects{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:6px 0;min-width:0}
 .pt-project-tag{border:0;border-radius:5px;padding:3px 8px;background:#edf3e9;color:#43802c;font-size:12px;line-height:18px;cursor:pointer;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .pt-project-add{border:1px solid #ddd;border-radius:4px;width:21px;height:21px;font-size:15px;color:#888;cursor:pointer;background:transparent}
@@ -3391,6 +3391,62 @@ html.sch-solo .sch-gantt .sg-scroll,html.sch-solo .tbl.sch-list{height:var(--sch
 .gs-tools .gs-z .gs-pc{width:auto;min-width:52px;padding:0 8px;font-size:12.5px;font-variant-numeric:tabular-nums}
 .gs-tools .gs-x{margin-left:10px;color:#111}
 html.dark .act-pop,html.dark .gs-tools .gs-x{color:#eee}
+
+/* Shared overview/list values, lighter action state, and an unassigned person's empty profile. */
+.person-empty{display:inline-flex;align-items:center;vertical-align:middle;flex:none}
+.person-empty .avatar{display:inline-block;width:15.4px;height:15.4px;margin-left:0}
+:is(#sch-actions,.sch-list,.sch-props,.action-props,.sn-node) .sch-st.action-state{font-weight:500}
+:is(#sch-actions,.sch-list,.sch-props,.action-props,.sn-node) .sch-st.action-state .si{font-size:.85em}
+.rcard .tt.research-preview-title{display:block;-webkit-line-clamp:unset}
+.rcard .research-title-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+
+/* TABLE_VISUAL_THEME_BEGIN — paint only; preserve each table's layout and content. */
+:root{--table-head:#f7f7f6;--table-rule:#c9c9c9;--table-row-rule:#e6e6e6;--table-label:#4f4f4f;--table-chevron:#6f6f6f;--table-hover:#f5f5f5;--table-selected:#f3f8f1}
+:is(.tbl,.mp-tbl,.gset .list,.pp-tbl) > .hd{
+ background:var(--table-head);color:var(--table-label);font-weight:500;
+ border-color:transparent;box-shadow:inset 0 1px 0 var(--table-rule);
+}
+:is(.tbl,.mp-tbl,.gset .list,.pp-tbl) > .hd > :is(span,div){
+ border-color:transparent;color:var(--table-label);font-weight:500;
+}
+:is(.tbl,.mp-tbl,.gset .list,.pp-tbl) > .hd em{color:inherit;font-style:normal;font-weight:inherit}
+:is(.tbl,.mp-tbl,.gset .list,.pp-tbl) > .hd svg{color:var(--table-chevron)}
+:is(.tbl,.mp-tbl,.gset .list,.pp-tbl) > .hd :is(.sorted,.flt),
+:is(.tbl,.mp-tbl,.gset .list,.pp-tbl) > .hd :is(.sorted,.flt) em{color:var(--ink);font-weight:600}
+:is(.tbl,.mp-tbl,.gset .list,.pp-tbl) > .rw{
+ border-color:transparent;box-shadow:inset 0 -1px 0 var(--table-row-rule);
+}
+:is(.tbl,.mp-tbl,.gset .list,.pp-tbl) > .rw > div{border-bottom-color:transparent}
+:is(.tbl,.mp-tbl,.gset .list,.pp-tbl) > .rw:hover{background:var(--table-hover)}
+:is(.tbl,.mp-tbl,.gset .list,.pp-tbl) > .rw.sel{background:var(--table-selected)}
+:is(.tbl,.mp-tbl,.gset .list,.pp-tbl) > .ft{border-color:var(--table-rule)}
+.tbl.sch-list{border-bottom-color:var(--table-rule)}
+.tbl .rw:hover .acts{background:var(--table-hover)}
+.tbl .rw.sel .acts{background:var(--table-selected)}
+:is(.tbl.sch-proc.sch-vtbl,.tbl) .rw :is(.nm,.ttl){font-weight:500}
+.tbl .rw.sub .nm{font-weight:400}
+.tbl .rw:has(+ .ft){box-shadow:none}
+/* Overview and dialog tables share the same surface without altering border widths or spacing. */
+.phead .rtb .r.th,:is(.phead,.sch-dlg) table thead{
+ background:var(--table-head);color:var(--table-label);box-shadow:inset 0 1px 0 var(--table-rule);
+}
+.phead .rtb .r.th > :is(b,span,i){color:var(--table-label);font-weight:500}
+:is(.phead,.sch-dlg) table :is(th,td){border-color:var(--table-row-rule)}
+:is(.phead,.sch-dlg) table thead th{background:var(--table-head);color:var(--table-label)}
+/* The requested one-pixel reduction applies only to action state values. */
+:is(#sch-actions,.sch-list,.sch-props,.action-props) .sch-st.action-state{font-size:calc(1em - 1px)}
+.sn-node .dd .sch-st.action-state{font-size:12.5px}
+/* TABLE_VISUAL_THEME_END */
+
+/* Editable shared overview values; the full address is kept while the main list abbreviates it. */
+.phead.rep .rcells > .rt{display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px}
+.phead.rep .rcells > .rt > .rep-inline-hint{margin:0 0 0 auto;font-size:12px;font-weight:400;line-height:1.5;color:#8e8e8e}
+.phead.rep .rlf label > b{font-weight:700}
+:is(.rmeta .rbt,.phead .ttl,.ihead) button.editing-lock,button.editing-lock{font-weight:400}
+.ihead button.editing-lock .editing-lock-text{margin-left:0;color:inherit}
+button.editing-lock .editing-lock-name{font-weight:700}
+button.editing-lock .editing-lock-icon{flex:none;vertical-align:-2px;margin-right:4px}
+@media(max-width:700px){.phead.rep .rcells > .rt > .rep-inline-hint{margin-left:0}}
 </style>
 <script src="/schedule.js?v=28ad91b5fd00"></script>
 <style id="mp-style">
@@ -3567,6 +3623,27 @@ html.mp-calm *,html.mp-calm *::before,html.mp-calm *::after{transition:none!impo
 .mp-prev dt{color:#8e8e8e}
 .mp-prev .tx{flex:1;min-height:80px;overflow-y:auto;padding:12px;border:1px solid #ededed;border-radius:4px;background:#fafafa;font-size:13.5px;line-height:21px;white-space:pre-wrap;word-break:break-word;margin-bottom:16px}
 .mp-prev .mut{color:#939393}
+
+/* Selection and bulk deletion in settings > members. */
+.mem.mem-selectable .tools{justify-content:flex-end;align-items:center;min-height:32px;margin-bottom:10px}
+.mem .mem-delete{border:1px solid #d32f2f;background:#fff;color:#d32f2f;border-radius:4px;padding:6px 15px;font:inherit;font-weight:600;cursor:pointer}
+.mem .mem-delete:hover:not(:disabled){background:#fff0f0}
+.mem .mem-delete:disabled{opacity:.45;cursor:default}
+.mem .mem-count{font-size:12px;color:var(--t2);margin-right:8px}
+.mem.mem-selectable input[type=checkbox]{appearance:none;-webkit-appearance:none;box-sizing:border-box;display:inline-grid;place-content:center;width:11px;height:11px;margin:0 10px 0 0;padding:0;flex:0 0 11px;vertical-align:middle;border:1px solid #777;border-radius:2px;background:#fff;cursor:pointer}
+.mem.mem-selectable input[type=checkbox]:checked,.mem.mem-selectable input[type=checkbox]:indeterminate{background:#777;border-color:#777}
+.mem.mem-selectable input[type=checkbox]:checked::after{content:"";width:3px;height:5px;border:solid #fff;border-width:0 1.5px 1.5px 0;transform:translateY(-1px) rotate(45deg)}
+.mem.mem-selectable input[type=checkbox]:indeterminate::after{content:"";width:5px;height:1.5px;background:#fff;transform:none;border:0}
+.mem.mem-selectable input[type=checkbox]:focus-visible{outline:2px solid #777;outline-offset:2px}
+.mem.mem-selectable input[type=checkbox]:disabled{opacity:.4}
+.mem.mem-selectable input:disabled{cursor:default}
+.mem.mem-selectable .tbl .hd>span:first-child{display:flex;align-items:center}
+.mem.mem-selectable .tbl .rw .us{grid-template-columns:145px 1fr}
+.mem.mem-selectable .tbl .hd span em.em2{left:145px}
+.mem.mem-selectable .tbl .rw .us .nm{margin-left:0}
+.mem-confirm .box .bt button.pri{background:#d32f2f;color:#fff;border:1px solid #d32f2f}
+
+.mem.mem-selectable .tbl .hd>span:first-child>em:first-of-type{left:21px}
 </style>
 <style id="nb-style">
 /* ===== body editor (schema v2). Everything is scoped to .nb-doc (document) or .nb-pop / .nb-float (menus on <body>). ===== */
@@ -4869,7 +4946,8 @@ const item=id=>ITEMS.find(i=>i.id===id)||(typeof id==='string'&&id.startsWith('a
 const NOPROJ={id:'',tag:'미지정',full:'미지정',cls:'pj-k',color:'#8e8e8e',status:'',stColor:'#8e8e8e',grad:'#d1d0d0'};
 const proj=id=>PROJECTS[id]||NOPROJ;
 const av=(cls='')=>`<span class="avatar ${cls}"></span>`;
-const avstack=(ppl,n)=>`<span class="avstack">${(ppl||[]).slice(0,n||9).map(()=>'<span class="avatar"></span>').join('')}</span>`;
+const emptyPerson=()=>'<span class="person-empty" role="img" aria-label="담당자 미지정" title="담당자 미지정">'+av()+'</span>';
+const avstack=(ppl,n)=>`<span class="avstack">${(ppl||[]).slice(0,n||9).map(()=>'<span class="avatar"></span>').join('')||emptyPerson()}</span>`;
 const svg=(id,w,h,style='')=>`<svg width="${w}" height="${h}" style="${style}"><use href="#${id}"/></svg>`;
 const plusBtn=(cls='',title='추가')=>`<button class="sh-btn plus-btn ${cls}" title="${title}">${svg('i-plus',11.8,11.8)}</button>`;
 const pict=name=>`<svg class="pict" aria-hidden="true"><use href="#pic-${esc(name)}"/></svg>`;
@@ -5049,7 +5127,7 @@ function actionTable(rows,opts){ // opts: {noproj}
   const np=opts.noproj; const sk=S.sort.k, sd=S.sort.dir; const th=(k,t)=>`<span data-sort="${k}" class="${sk===k?'sorted':''}" title="눌러서 정렬"><em>${t}${sk===k?`<i class="sa">${sd>0?'▲':'▼'}</i>`:''}</em></span>`;
   let h=`<div class="tbl actions ${np?'noproj':''}"><div class="hd">${np?'':th('proj','프로젝트')}${th('who','담당자')}${th('title','제목')}${th('date','기한')}${th('pri','중요도')}${th('st','상태 ')}<span><em>URL</em></span>${th('mod','최종수정일자')}</div>`;
   rows.forEach(r=>{const p=proj(r.proj); const u=urlHref(r.url);
-    h+=`<div class="rw" data-open="${r.id}">${np?'':`<div>${pill(p,'nosq')}</div>`}<div class="who" style="margin-left:-1.3px">${(r.people||[]).map(k=>`<span data-user="${esc(k)}">${av()}${esc(userName(k))}</span>`).join('')}</div>
+    h+=`<div class="rw" data-open="${r.id}">${np?'':`<div>${pill(p,'nosq')}</div>`}<div class="who" style="margin-left:-1.3px">${(r.people||[]).map(k=>`<span data-user="${esc(k)}">${av()}${esc(userName(k))}</span>`).join('')||emptyPerson()}</div>
       <div class="ttl" style="margin-left:-0.4px"><span class="tx">${esc((r.title||'').split('\n').join(' '))}</span><span class="acts"><button class="sh-btn" data-act="open" data-id="${r.id}">열기</button>${hasFiles(r)?`<button class="sh-btn" data-act="dl" data-id="${r.id}">다운로드 ${svg('i-dl',10,11,'color:#4f4f4f;margin-top:1px')}</button>`:''}</span></div>
       <div class="d" style="margin-left:-1.3px">${esc(itemEnd(r)>r.date?fmtDateDot(itemEnd(r)):(dateShow(r)))}</div><div class="pri pri-${r.pri||'mid'}" style="margin-left:-1px">${priTxt[r.pri||'mid']}</div><div class="stt" style="margin-left:-0.6px">${stIcon(r.st)}</div>
       <div class="url" style="margin-left:-0.4px">${u?`<a href="${esc(u)}" target="_blank" rel="noopener" data-stop>${esc(r.url)}</a>`:'<span style="color:#c4c4c4">-</span>'}</div><div class="mod" style="margin-left:-0.4px">${esc(modTxt(r,true))}</div></div>`;});
@@ -5058,7 +5136,7 @@ function actionTable(rows,opts){ // opts: {noproj}
 }
 const cardTitle=t=>{t=(t||'').trim();const m=t.match(/^([\[(][^\])\n]{1,24}[\])])[ \t]*\n?/);return m?m[1]+'\n'+t.slice(m[0].length).replace(/^\s+/,''):t;};
 // preview: a tag in front ("[REF]", "(Energy)") keeps a line of its own, the title after it never takes more than two lines
-function resCardTitle(r){return `<div class="tt two research-preview-title" title="${esc(schResearchPreviewText(r))}">${schResearchPreviewTitle(r)}</div>`; }
+function resCardTitle(r){return `<div class="tt two research-preview-title" title="${esc(schResearchPreviewText(r))}">${schResearchPreviewTitle(r,true)}</div>`; }
 function researchGrid(rows){const sl=S._slide&&S._slide.key==='resPage'?S._slide:null; S._slide=null; const cls=`rgrid${sl?' slide':''}`, st=sl?` style="--rg-dx:${sl.dir>0?44:-44}px"`:''; if(!rows.length)return `<div class="${cls}"${st}><div class="none">${S.q.research?'검색 결과가 없습니다.':PREVIEW_ON&&Object.keys(S.rf||{}).some(k=>k!=='sort')?'조건에 맞는 리서치가 없습니다.':'등록된 리서치가 없습니다.'}</div></div>`;return `<div class="${cls}"${st}>${rows.map(r=>{const f=hasFiles(r), ds=r.desc||(r.card?'':snippet(r));return `<div class="rcard ${ds?'':'nodesc'} ${f?'':'nobtn'} ${!PREVIEW_ON&&(r.title||'').split('\n').length>=4?'t4':''}" data-open="${r.id}">
   ${dotsHtml(r)}<div class="dt">${esc(dateShow(r))}</div>${PREVIEW_ON?resCardTitle(r):`<div class="tt">${esc(cardTitle(r.title)||'(제목 없음)')}</div>`}${ds?`<div class="ds">${esc(ds)}</div>`:''}
   ${f?`<button class="ln-btn" data-act="dl" data-id="${r.id}">다운로드 ${svg('i-dl',10,11,'color:#3d3d3d')}</button>`:''}</div>`;}).join('')}</div>`;}
@@ -5346,7 +5424,7 @@ function renderArchive(){
   h+=`<button class="sh-btn newsec" data-newsec>구분 새로 만들기</button>
    <div class="tabs" style="margin-top:197.3px;--tabn:${ARCH_TABS.length};--tabidx:${Math.max(0,ARCH_TABS.indexOf(S.archTab))}">${plusBtn('addtab','이 구분에 자료 추가').replace('class="sh-btn','data-addrow class="sh-btn')}<button class="tabmenu" data-tabmenu title="탭 추가 · 이름 변경 · 삭제">${svg('i-more2',2.5,13.7)}</button><ul style="height:53.5px">${ARCH_TABS.map(t=>`<li class="${t===S.archTab?'on':''}" data-tab="${esc(t)}">${esc(t)}</li>`).join('')}</ul><div class="bar"><i style="left:calc(100%/${ARCH_TABS.length}*${Math.max(0,ARCH_TABS.indexOf(S.archTab))})"></i></div></div>
    <div class="tbl archive" style="margin-top:56px"><div class="hd"><span><em>제목</em></span><span><em>담당자</em></span><span><em>기한</em></span><span><em>최종수정일자</em></span><span><em>출처</em></span></div>
-   ${page.map(r=>{const u=urlHref(r.url);return `<div class="rw" data-open="${r.id}"><div class="ttl">${(r.dot||isFresh(r)||(r.dots||[]).includes('g'))?'<i class="gd"></i>':''}${u&&!/^dropbox\.com\.{3,}$/.test((r.url||'').trim())?`<a class="tx ttl-link" href="${esc(u)}" target="_blank" rel="noopener" data-stop title="사이트 열기">${esc((r.title||'').split('\n').join(' '))}</a>`:`<span class="tx">${esc((r.title||'').split('\n').join(' '))}</span>`}<span class="acts"><button class="sh-btn" data-act="open" data-id="${r.id}">열기</button>${hasFiles(r)?`<button class="sh-btn" data-act="dl" data-id="${r.id}">다운로드 ${svg('i-dl',10,11,'color:#4f4f4f;margin-top:1px')}</button>`:''}</span></div><div class="who" style="margin-left:-2.5px">${(r.people||[]).map(k=>`<span data-user="${esc(k)}">${av()}${esc(userName(k))}</span>`).join('')||'<span class="nil">-</span>'}</div><div class="d" style="margin-left:-1.3px">${esc(dateShow(r))}</div><div class="mod" style="margin-left:-0.5px">${esc(modTxt(r,true))}</div><div class="src" style="margin-left:-0.4px">${u?`<a data-stop href="${esc(u)}" target="_blank" rel="noopener">${esc(r.src||hostOf(r.url)||r.url)}</a>`:esc(r.src||'')}</div></div>`;}).join('')}
+   ${page.map(r=>{const u=urlHref(r.url);return `<div class="rw" data-open="${r.id}"><div class="ttl">${(r.dot||isFresh(r)||(r.dots||[]).includes('g'))?'<i class="gd"></i>':''}${u&&!/^dropbox\.com\.{3,}$/.test((r.url||'').trim())?`<a class="tx ttl-link" href="${esc(u)}" target="_blank" rel="noopener" data-stop title="사이트 열기">${esc((r.title||'').split('\n').join(' '))}</a>`:`<span class="tx">${esc((r.title||'').split('\n').join(' '))}</span>`}<span class="acts"><button class="sh-btn" data-act="open" data-id="${r.id}">열기</button>${hasFiles(r)?`<button class="sh-btn" data-act="dl" data-id="${r.id}">다운로드 ${svg('i-dl',10,11,'color:#4f4f4f;margin-top:1px')}</button>`:''}</span></div><div class="who" style="margin-left:-2.5px">${(r.people||[]).map(k=>`<span data-user="${esc(k)}">${av()}${esc(userName(k))}</span>`).join('')||emptyPerson()}</div><div class="d" style="margin-left:-1.3px">${esc(dateShow(r))}</div><div class="mod" style="margin-left:-0.5px">${esc(modTxt(r,true))}</div><div class="src" style="margin-left:-0.4px">${u?`<a data-stop href="${esc(u)}" target="_blank" rel="noopener">${esc(r.src||hostOf(r.url)||r.url)}</a>`:esc(r.src||'')}</div></div>`;}).join('')}
    ${page.length?'':'<div class="none">등록된 자료가 없습니다. 탭 위의 + 버튼으로 추가하세요.</div>'}<div class="ft"></div></div>${pager(S.archPage,total,'pg-arch').replace('class="pager','style="margin-top:69.7px" class="pager')}${partnerSection('margin-top:137.6px;padding-bottom:206.7px')}</div>`;
   $('#arch-pw').innerHTML=h;
 }
@@ -5505,7 +5583,7 @@ function itemHtml(it,mode){ // mode 'panel'|'full'
   const pk=k=>E?`data-pick="${k}"`:'';
   const last=`<span class="last">최종: ${esc(modTxt(it))}${lastBy(it)}</span>`;
   let head='';
-  if(lock) head=`<button class="lock sh-btn" disabled>${esc(userName(lock.employee))}님${lock.co&&lock.co.length?` 외 ${lock.co.length}명`:''}이 수정 중입니다</button>${nbCanJoin(it)?'<button class="sh-btn pub edit nb-join" data-ed="join" title="같은 본문을 동시에 수정합니다">함께 수정</button>':''}${last}`;
+  if(lock) head=`<button class="lock sh-btn editing-lock" disabled>${sharedLockLabel(lock)}</button>${nbCanJoin(it)?'<button class="sh-btn pub edit nb-join" data-ed="join" title="같은 본문을 동시에 수정합니다">함께 수정</button>':''}${last}`;
   else if(it.editing) head=`<button class="sh-btn pub edit save" data-ed="save">저장</button><button class="cancel" data-ed="cancel">취소</button><span class="nb-co" data-co="${esc(it.id)}">${nbCoHtml(it.id)}</span>`;
   else if(isPub(it)) head=`<button class="sh-btn pub edit" data-ed="edit">수정</button>${last}`;
   else if(E) head=`<button class="sh-btn pub ${it.title?'ready':''}" data-ed="publish">게시</button><span class="last">${it.status==='draft'?'초안 · 게시하기 전에는 목록에 보이지 않습니다':'게시하면 다른 멤버에게 보입니다'}</span>`;
@@ -5519,7 +5597,7 @@ function itemHtml(it,mode){ // mode 'panel'|'full'
   const titleEmpty=!it.title; const title=`<div class="ititle ${titleEmpty?'empty':''} ${E?'ed':''}" ${E?'contenteditable="true"':''} data-f="title" data-ph="${ph}"${typeof schTitleAttr==='function'?schTitleAttr(it):''}>${titleEmpty?ph:esc(typeof schResearchBodyTitle==='function'?schResearchBodyTitle(it):(E?it.title:it.title.split('\n').join(' ')))}</div>`;
   const V=(k,inner,cls='')=>`<div class="pr"><span class="k">${k}</span><span class="v ${cls} ${E?'pk':''}" data-pf="${k}">${inner}</span></div>`;
   const none=t=>`<span class="plain" style="color:#c4c4c4">${t}</span>`;
-  const who=ppl=>(ppl||[]).length?ppl.map(k=>`<span class="who" data-user="${esc(k)}">${av()}${esc(userName(k))}</span>`).join(''):none(PREVIEW_ON?'미지정':E?'선택':'없음');
+  const who=ppl=>(ppl||[]).length?ppl.map(k=>`<span class="who" data-user="${esc(k)}">${av()}${esc(userName(k))}</span>`).join(''):emptyPerson();
   // preview: the project is a plain tag (no pictogram); while editing a click on it lists the projects as tags and the x beside it takes the project off
   const PT=PREVIEW_ON?'nosq':'';
   const projV=E?(PREVIEW_ON?`<span class="proj-pick">${pill(p,PT).replace('class="pill','data-pick="proj" title="프로젝트 선택" class="pill')}${PROJECTS[it.proj]?`<button class="px" data-pick="proj-x" title="사업명 지우기" aria-label="사업명 지우기">${svg('i-x',8,8)}</button>`:''}</span>`:pill(p).replace('class="pill','data-pick="proj" class="pill')):(PROJECTS[it.proj]?pill(p,PT).replace('class="pill',`data-go="project:${esc(it.proj)}" title="프로젝트 페이지로 이동" class="pill`):pill(p,PT));
@@ -5548,7 +5626,7 @@ function itemHtml(it,mode){ // mode 'panel'|'full'
   const cmts=(it.comments||[]).map((c,ci)=>{const mine=!!c.authorId&&c.authorId===sharedUser; const tm=c.ts?relTime(c.ts):(c.at&&c.at!=='방금'?c.at:'');
     return `<div class="c ${c.resolved?'resolved':''}" data-ci="${ci}">${av()}<span class="cb"><b>${esc(c.authorId?userName(c.authorId):c.who)}</b>${c.block?`<span class="cquote" data-cjump="${esc(c.block)}" title="이 댓글이 달린 블록으로 이동">${esc(c.quote||'블록')}</span>`:''}<span class="ct">${mentionHtml(c.text)}</span>${c.resolved?'<span class="cdone">해결됨</span>':''}${tm||c.edited?`<time title="${c.ts?esc(fmtStamp(new Date(c.ts))):''}">${esc(tm)}${c.edited?(tm?' · ':'')+'수정됨':''}</time>`:''}${mine?`<span class="cact"><button data-cedit="${ci}">수정</button><button data-cdel="${ci}">삭제</button></span>`:''}</span></div>`;}).join('');
   const bodyEmpty=!it.body&&!(it.files||[]).length;
-  return `${full?'':trailHtml()}<div class="itype"><i>${pict(tab?'research':it.type)}</i>${esc(typeName(it))}</div><div class="ihead">${head}</div>${title}${props}
+  return `${full?'':trailHtml()}<div class="itype"><i>${pict(tab?'research':it.type)}</i>${esc(typeName(it))}</div><div class="ihead">${head}</div>${title}${it.type==='action'?props.replace('class="props','class="props action-props'):props}
    <div class="cmt-row" style="top:calc(${cmtTop}px + var(--pshift,0px))" data-cmt>${av()}<span class="tx">댓글 추가</span></div><div class="ihr" style="top:calc(${hrTop}px + var(--pshift,0px))"></div>
    ${cmts?`<div class="cmt-list" style="top:calc(${hrTop+10}px + var(--pshift,0px));left:${full?7:115.3}px;right:${full?0:84}px">${cmts}</div>`:''}
    ${nbUse(it,E)?(E?`<div class="ibody ed" style="top:calc(${bodyTop}px + var(--pshift,0px) + var(--cshift,0px))" data-f="body" data-nb="edit"></div>`
@@ -6087,6 +6165,11 @@ function swallowClick(){const stop=e=>{e.stopPropagation();e.preventDefault();};
 /* sidebar width drag handle (kept outside the LOGIN block, which the shared build replaces) */
 (function(){const h=$('#sb-resize'),app=$('#app');if(!h)return;const saved=+localStorage.getItem('aidc-sbw');if(saved>=220&&saved<=440)app.style.setProperty('--sbw',saved+'px');
  h.addEventListener('mousedown',e=>{e.preventDefault();app.classList.add('resizing');const move=ev=>{const w=Math.min(440,Math.max(220,ev.clientX/LAYOUT.zoom));app.style.setProperty('--sbw',w+'px');};const up=()=>{app.classList.remove('resizing');onLayout();document.removeEventListener('mousemove',move);document.removeEventListener('mouseup',up);localStorage.setItem('aidc-sbw',parseInt(getComputedStyle(app).getPropertyValue('--sbw'))||292);swallowClick();};document.addEventListener('mousemove',move);document.addEventListener('mouseup',up);});})();
+
+function sharedLockLabel(lock){
+ const icon='<svg class="editing-lock-icon" width="13" height="14" viewBox="0 0 16 18" aria-hidden="true"><rect x="2" y="7" width="12" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4.5 7V4.5a3.5 3.5 0 0 1 7 0V7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 10v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+ return icon+'<span class="editing-lock-text"><strong class="editing-lock-name">'+esc(userName(lock.employee))+'</strong>님'+(lock.co&&lock.co.length?' 외 '+lock.co.length+'명':'')+'이 수정 중입니다</span>';
+}
 /* Shared client: login, server sync, edit locks, conflict recovery and routing.
    build-shared.mjs injects this file into the app script at the LOGIN marker, so it uses the app's globals (ITEMS, S, render, …). */
 const CLIENT_VERSION=4;                       // must be >= MIN_CLIENT in shared-worker.mjs
@@ -6509,7 +6592,7 @@ setInterval(sharedFlush,250);setInterval(sharedRefresh,15000);window.addEventLis
 window.addEventListener('beforeunload',()=>{preserveLocal(true);saveRoute();});
 setInterval(async()=>{if(!sharedReady)return;try{const r=await apiFetch('/api/heartbeat',{method:'POST'});if(r.status===401){sharedEnd();return;}sharedMeta(await r.json());}catch{}},20000);
 setInterval(()=>{if(sharedPendingRedraw)sharedRedraw();saveRoute();},600);
-function sharedMeta(data){const changed=data.locks&&!same(data.locks,sharedLocks);if(data.users){sharedUsers=data.users;Object.assign(PEOPLE,sharedUsers);}
+function sharedMeta(data){if(data.formerUsers)Object.assign(PEOPLE,data.formerUsers);const changed=data.locks&&!same(data.locks,sharedLocks);if(data.users){sharedUsers=data.users;Object.assign(PEOPLE,sharedUsers);}
  if(data.minClient>CLIENT_VERSION&&sessionStorage.getItem('aidc-reloaded-for')!==String(data.minClient)){ // a newer build is live
   if(!openItems().some(x=>x.editing||x.status==='new')&&!S.editProj){sessionStorage.setItem('aidc-reloaded-for',String(data.minClient));location.reload();}else toast('새 버전이 배포되었습니다. 저장한 뒤 새로고침해 주세요.',5000);}
  if(data.locks){sharedLocks=data.locks;for(const id of [...ownedLocks])if(!lockMine(sharedLocks[id])){ownedLocks.delete(id);const it=id.startsWith('item:')?item(id.slice(5)):null;
@@ -6534,10 +6617,10 @@ async function sharedBeginEdit(id){if(!sharedReady)return false;if(!sharedBase[i
 async function sharedRelease(id){if(!ownedLocks.has(id))return;try{const r=await postJson('/api/lock',{id,action:'release'});if(r.ok){ownedLocks.delete(id);sharedMeta(await r.json());}}catch{}}
 function sharedUi(){if(!sharedReady)return;
  for(const [id,pin] of [[S.panel,$('#panel-pin')],[S.full,$('#item-pin')]]){const it=id&&ITEMS.find(x=>x.id===id);if(!it||pin.dataset.id!==id)continue;const l=otherLock('item:'+id);
-  for(const b of $$('[data-ed="edit"]',pin)){b.disabled=!!l;b.textContent=l?userName(l.employee)+'님이 수정 중입니다':'수정';b.title=l?'다른 사용자의 편집이 끝나면 수정할 수 있습니다.':'';}
+  for(const b of $$('[data-ed="edit"]',pin)){b.disabled=!!l;b.classList.toggle('editing-lock',!!l);if(l)b.innerHTML=sharedLockLabel(l);else b.textContent='수정';b.title=l?'다른 사용자의 편집이 끝나면 수정할 수 있습니다.':'';}
   for(const el of $$('.ititle[data-f="title"],.ibody[data-f="body"]:not([data-nb])',pin))el.contentEditable=canEditItem(it)?'true':'false';
   for(const b of $$('[data-pick], [data-ed="trash"]',pin)){b.style.opacity=l?'.5':'';b.title=l?userName(l.employee)+'님이 수정 중입니다':'';}}
- const p=otherLock('project:'+S.proj);for(const b of $$('[data-editproj]')){b.disabled=!!p;b.textContent=p?userName(p.employee)+'님이 수정 중입니다':S.editProj?'저장':'수정';}
+ const p=otherLock('project:'+S.proj);for(const b of $$('[data-editproj]')){b.disabled=!!p;b.classList.toggle('editing-lock',!!p);if(p)b.innerHTML=sharedLockLabel(p);else b.textContent=S.editProj?'저장':'수정';}
  $('#tb-user .nm').textContent=sharedName;const n=$('#mnav .me .nm');if(n)n.textContent=sharedName;
 }
 let renewTimer=0;
@@ -6990,6 +7073,19 @@ const schKeyNo=t=>Number(String(t&&t.wbs||'').split('.')[1])||0;
 const schNoOf=t=>(t&&Number(t.no))||schKeyNo(t);
 const schWk=t=>t?(Number(t.no)?String(t.wbs).split('.')[0]+'.'+Number(t.no):String(t.wbs||'')):'';     // in the workbook's form (W1.5)
 const schNo=t=>schWbs(schWk(t));
+
+const SCH_WBS_COLLATOR=new Intl.Collator('ko',{numeric:true,sensitivity:'base'});
+function schWbsCompare(a,b,dir=1){
+ const normalize=v=>String(v??'').trim().replace(/^W/i,'').replace(/-/g,'.');
+ const x=normalize(a),y=normalize(b),empty=v=>!v||v==='.';
+ if(empty(x)||empty(y))return empty(x)===empty(y)?0:empty(x)?1:-1;
+ const xs=x.split('.'),ys=y.split('.');
+ for(let i=0;i<Math.max(xs.length,ys.length);i++){
+  if(i>=xs.length)return -dir;if(i>=ys.length)return dir;
+  const n=SCH_WBS_COLLATOR.compare(xs[i],ys[i]);if(n)return n*dir;
+ }return 0;
+}
+
 const schPhaseNo=c=>String(c||'').replace(/^W/,'');
 const schPhaseName=l=>String(l||'').replace(/^\d+\s*/,'');                          // "1 사업정의·RFP" -> "사업정의·RFP"
 const schPhaseLabel=g=>`${schPhaseNo(g.code)}) ${schPhaseName(g.label)}`;
@@ -7004,7 +7100,7 @@ const SCH_MARK_OF={'확인 전':'ask','준비 중':'plan','검토 요청':'prog'
 const schMark=(kind,label,cls,attrs)=>`<span class="sch-st st-${kind} ${cls||''}" ${attrs||''}><i class="si"><svg class="si-${kind}" aria-hidden="true"><use href="#i-st-${kind}"/></svg></i>${esc(label)}</span>`;
 const schStateMark=(label,cls,attrs)=>schMark(SCH_MARK_OF[label]||'plan',label,cls,attrs);
 const schStatus=t=>{const P=AIDCSchedule.progress;return P.isDone(t)?'완료':(t.status==='완료'?'진행':t.status||'계획');};
-const schStIcon=st=>schMark((SCH_ST[st]||SCH_ST['계획']).c,st);
+const schStIcon=st=>schMark((SCH_ST[st]||SCH_ST['계획']).c,st,'action-state');
 // D-day of a task that is not finished: against its forecast finish. Late ones read "n일 지연".
 function schDday(finish,done){ if(done||!finish)return null; const n=AIDCSchedule.dates.diffDays(finish,schToday()); return {n,txt:n===0?'D-Day':n>0?'D-'+n:Math.abs(n)+'일 지연',hot:n<=30,late:n<0}; }
 // The "n일 지연" mark of a panel: while the panel is being edited (수정) a press on it asks for the reason of the delay (owner, 2026-11-23).
@@ -7017,7 +7113,7 @@ const schPeople=t=>Array.isArray(t.people)?t.people:[];
 // Assignees: members once they are set, else the role that carries the task out in the source plan, in grey.
 const schRole=t=>((t.roles||{}).R||'').trim();
 function schWhoHtml(t,mode){ const ppl=schPeople(t); if(ppl.length)return mode==='stack'?avstack(ppl,3):ppl.map(k=>`<span data-user="${esc(k)}">${av()}${esc(userName(k))}</span>`).join('');
-  return '<span class="sch-role none">미지정</span>'; }   // owner, 2026-11-19: nothing else is written where nobody is assigned
+  return emptyPerson(); }   // owner, 2026-11-19: nothing else is written where nobody is assigned
 // the whole page knows that the preview is on (styles of the item panel that only the preview changes hang on this)
 if(schPreview())document.documentElement.classList.add('sch-on');
 const schTaskTitle=t=>`${schNo(t)}) ${t.name}`;
@@ -7179,7 +7275,7 @@ function schActionBody(pid){ const m=schModel(pid);
   else f=`<div class="seg"><button class="${SCHU.netMode==='all'?'on':''}" data-sch="netmode" data-k="all">${g?esc(schPhaseLabel(g)):'전체 단계'}</button><button class="${SCHU.netMode==='focus'?'on':''}" data-sch="netmode" data-k="focus">선택 업무 중심</button></div>`
     +(SCHU.netMode==='focus'?sf('netDepth',SCHU.netDepth+'단계 연결',false)+sf('netDir',({both:'선행+후행',before:'선행만',after:'후행만'})[SCHU.netDir],false):sf('phase',g?schPhaseLabel(g):'전체 단계',!!g));
   const note=m.err?`<div class="sch-note">일정 관계가 서로 맞지 않아 최근에 추가한 관계 일부를 빼고 계산했습니다: ${esc(m.err)}</div>`:(schScenario(pid)?`<div class="sch-note">시나리오 “${esc((SCHED[pid]['sc:'+schScenario(pid)]||{}).name||'')}”를 보고 있습니다. 여기서 고친 내용은 기본 계획에 반영되지 않습니다. <button class="sh-btn" data-sch="scn-off" style="margin-left:8px;height:22px;padding:0 9px;font-size:12px">기본 계획으로</button></div>`:'');
-  return `<div class="sch-filters ${SCHU.tab==='net'?'net':''}">${f}<div class="right">${SCH_SOLO?schSoloTools():schInfo('all')+schUpBtn('act')}</div></div>${note}${SCHU.tab==='gantt'?'<div class="sch-gantt" id="sch-gantt"><div class="sg-scroll"></div>'+schActPopBtn()+'</div>':SCHU.tab==='list'?schListHtml(pid,m):schNetShell(pid,m)}`; }
+  return `<div class="sch-filters ${SCHU.tab==='net'?'net':''}">${f}<div class="right">${SCH_SOLO?schSoloTools():schInfo('all')+schUpBtn('act')+schUp2Btn()}</div></div>${note}${SCHU.tab==='gantt'?'<div class="sch-gantt" id="sch-gantt"><div class="sg-scroll"></div>'+schActPopBtn()+'</div>':SCHU.tab==='list'?schListHtml(pid,m):schNetShell(pid,m)}`; }
 
 // The page's pager look, but with its own attribute (the page's own handler would take data-pg for one of its lists).
 // Pages: the first and the last one ("<<", ">>"), one back and one on, and the numbers ten at a time (1-10, 11-20, ...).
@@ -7206,9 +7302,9 @@ function schLateWhy(m,t){ const P=AIDCSchedule.progress, r=m.res.tasks[t.id], to
 function schLateWhyItem(i){ const end=itemEnd(i), today=schToday(); if(!i||i.st==='done'||!end||!(end<today))return ''; const out=[]; if(i.why)out.push(i.why);
   out.push(i.actualStart?`${schD(i.actualStart)} 착수 · 기한 ${schD(end)} 경과 (완료 처리 전)`:`기한 ${schD(end)} 경과 · 실제 시작일 미입력`); const s=schItemSt(i); if(s==='보류'||s==='확인 전')out.push('상태: '+s); return out.join('\n'); }
 /* ---------- list ---------- */
-const SCH_SORT={wbs:(m,t)=>t.order,name:(m,t)=>t.name,plan:(m,t)=>t.plannedStart+t.plannedFinish,fin:(m,t)=>t.kind==='milestone'?'9':t.plannedFinish||'9',pri:(m,t)=>({high:0,mid:1,low:2})[schPri(m,t)],st:(m,t)=>SCH_STATUSES.indexOf(schStatus(t)),
+const SCH_SORT={wbs:(m,t)=>schNo(t),name:(m,t)=>t.name,plan:(m,t)=>t.plannedStart+t.plannedFinish,fin:(m,t)=>t.kind==='milestone'?'9':t.plannedFinish||'9',pri:(m,t)=>({high:0,mid:1,low:2})[schPri(m,t)],st:(m,t)=>SCH_STATUSES.indexOf(schStatus(t)),
   who:(m,t)=>schPeople(t).map(userName).join(',')||'~',due:(m,t)=>m.res.tasks[t.id].finish};
-const SCH_SORT_I={wbs:i=>i._ord||1e9,name:i=>i.title||'',plan:i=>(i.date||'')+(itemEnd(i)||''),fin:i=>i.end&&i.end>i.date&&!i.ms?i.end:'9',pri:i=>({high:0,mid:1,low:2})[i.pri||'mid'],st:i=>SCH_STATUSES.indexOf(schItemSt(i)),who:i=>(i.people||[]).map(userName).join(',')||'~',due:i=>itemEnd(i)||''};
+const SCH_SORT_I={wbs:i=>i.phase?schPhaseNo(i.phase):'',name:i=>i.title||'',plan:i=>(i.date||'')+(itemEnd(i)||''),fin:i=>i.end&&i.end>i.date&&!i.ms?i.end:'9',pri:i=>({high:0,mid:1,low:2})[i.pri||'mid'],st:i=>SCH_STATUSES.indexOf(schItemSt(i)),who:i=>(i.people||[]).map(userName).join(',')||'~',due:i=>itemEnd(i)||''};
 const schLoose=(pid,m)=>schUnlinked(pid).filter(i=>!(i.phase&&m.phases.some(g=>g.code===i.phase)));   // actions that belong to no phase and no task
 // One table: the tasks of the schedule (their linked actions under them) and, after them, the actions that are not linked to it.
 // The latter are also a choice of their own in the phase picker ("일정 미연결", below the last phase).
@@ -7217,7 +7313,7 @@ function schListHtml(pid,m){ const P=AIDCSchedule.progress, q=(SCHU.q||'').trim(
   { const end=new Map(m.phases.map(g=>[g.code,g.tasks.length?Math.max(...g.tasks.map(t=>t.order))+.9:1e8+(Number(schPhaseNo(g.code))||0)]));
     rows=rows.concat(schUnlinked(pid).filter(i=>{const ph=i.phase&&end.has(i.phase)?i.phase:'';i._ord=ph?end.get(ph):1e9;return (none?!ph:!SCHU.phase||ph===SCHU.phase)&&schItemTest(i,q);}).sort(newestFirst).map(i=>({i}))); }
   const fT=SCH_SORT[SCHU.sort]||SCH_SORT.wbs, fI=SCH_SORT_I[SCHU.sort]||SCH_SORT_I.wbs;
-  rows=rows.map((r,n)=>({...r,n,key:r.t?fT(m,r.t):fI(r.i)})).sort((a,b)=>(a.key<b.key?-1:a.key>b.key?1:0)*SCHU.dir||a.n-b.n);
+  rows=rows.map((r,n)=>({...r,n,key:r.t?fT(m,r.t):fI(r.i)})).sort((a,b)=>(SCHU.sort==='wbs'||!SCH_SORT[SCHU.sort]?schWbsCompare(a.key,b.key,SCHU.dir):(a.key<b.key?-1:a.key>b.key?1:0)*SCHU.dir)||a.n-b.n);
   const total=Math.max(1,Math.ceil(rows.length/SCHU.per)); SCHU.page=Math.min(Math.max(1,SCHU.page),total); const page=rows.slice((SCHU.page-1)*SCHU.per,SCHU.page*SCHU.per);
   const on={wbs:!!SCHU.phase,name:!!c.kind,plan:!!c.plan,pri:!!c.pri,st:!!c.st,who:!!SCHU.who,due:!!c.due,url:!!c.url};
   const th=(k,t)=>`<span data-sch="col" data-k="${k}" class="${SCHU.sort===k?'sorted':''} ${SCHU.sort===k&&SCHU.dir<0?'up':''} ${on[k]?'flt':''}" title="눌러서 정렬 · 조건 선택">${t}${svg('i-chev-d',8,4)}</span>`;
@@ -7254,7 +7350,7 @@ function schColMenu(el,pid,m,v){ const c=schCf(), go=()=>{SCHU.page=1;schRefresh
 function schItemRow(x,cls,wbs){ const done=x.st==='done', end=itemEnd(x), u=urlHref(x.url);
   return `<div class="rw ${cls} ${S.panel===x.id?'sel':''}" data-open="${x.id}"><div class="w">${esc(wbs)}</div><div class="nm">${PROJECTS[x.proj]?schDotsHtml(schNotices(x.proj),x.id):''}<span class="gut">${x.ms?'<i class="sch-ms" style="margin:0"></i>':''}</span><span class="tx">${esc((x.title||'(제목 없음)').split('\n').join(' '))}</span></div>
     <div class="rg">${schD(x.date)||'<span class="nil">-</span>'}</div><div class="rg">${end>x.date&&!x.ms?schD(end):'<span class="nil">-</span>'}</div><div><span class="pri pri-${x.pri||'mid'}">${priTxt[x.pri||'mid']}</span></div><div>${schStIcon(schItemSt(x))}</div>
-    <div class="who">${(x.people||[]).map(k=>`<span data-user="${esc(k)}">${av()}${esc(userName(k))}</span>`).join('')||'<span class="sch-role none">미지정</span>'}</div><div class="dd">${schDdayHtml(end,done,schLateWhyItem(x))}</div><div class="url">${schUrlCell(x.url)}</div></div>`; }
+    <div class="who">${(x.people||[]).map(k=>`<span data-user="${esc(k)}">${av()}${esc(userName(k))}</span>`).join('')||emptyPerson()}</div><div class="dd">${schDdayHtml(end,done,schLateWhyItem(x))}</div><div class="url">${schUrlCell(x.url)}</div></div>`; }
 
 /* ---------- gantt ---------- */
 // Sizes are those of the design file (261118, page 9), measured on a 4x render: the outline is 508 wide, the header 40.75
@@ -7322,7 +7418,7 @@ function schGanttBuild(pid){ const host=$('#sch-gantt .sg-scroll'); if(!host)ret
       if(!r.open)for(const t of g.tasks)if(t.kind==='milestone'){const x=X(m.res.tasks[t.id].start);if(x>=0&&x<=TW)R+=`<i class="sg-dia ${P.isDone(t)?'done':''} ${t.id===sel?'sel':''}" style="left:${x-3.6}px;top:${r.y+20.4}px" data-sch="pickrow" data-k="${t.id}" title="${esc(schTaskTitle(t))} · ${schD(m.res.tasks[t.id].start)}"></i>`;}
       continue; }
     const t=r.t, x=m.res.tasks[t.id], done=P.isDone(t), late=!done&&x.finish<today, isSel=t.id===sel, isNear=near.has(t.id), cls=`${isSel?'sel':''} ${isNear?'near':''} ${done?'done':''}`, ms=t.kind==='milestone';
-    L+=`<div class="sg-row tk ${isSel?'sel':''}" style="top:${r.y}px" data-sch="pickrow" data-k="${t.id}" data-row="${t.id}"><span class="bl"><i class="${ms?'ms':''}"></i></span><span class="nm" title="${esc(schTaskTitle(t))}"><b>${schNo(t)})</b>${esc(t.name)}</span>${schPeople(t).length?avstack(schPeople(t),3):''}${done?'':schDdayHtml(x.finish,false)}<span class="fill"></span>
+    L+=`<div class="sg-row tk ${isSel?'sel':''}" style="top:${r.y}px" data-sch="pickrow" data-k="${t.id}" data-row="${t.id}"><span class="bl"><i class="${ms?'ms':''}"></i></span><span class="nm" title="${esc(schTaskTitle(t))}"><b>${schNo(t)})</b>${esc(t.name)}</span>${avstack(schPeople(t),3)}${done?'':schDdayHtml(x.finish,false)}<span class="fill"></span>
       <span class="rg">${ms?schD(x.start):schRange(x.start,x.finish)}</span><span class="st" title="${esc(schStatus(t))}">${schStatus(t)==='조건부 미발동'?schMark('cond','조건부'):schStIcon(schStatus(t))}</span></div>`;
     const x1=X(x.start), x2=X(x.finish)+px, cy=r.y+r.h/2, top=cy-SG.bar/2, tip=`${schTaskTitle(t)}\n예상 ${schD(x.start)}${ms?'':' → '+schD(x.finish)+' ('+x.duration+'일)'} · ${schStatus(t)}${x.delta?`\n참조계획 대비 ${x.delta>0?'+':''}${x.delta}일`:''}${x.slack!==null?`\n운영개시 여유 ${x.slack}일`:''}${isSel?'\n한 번 더 누르면 상세가 열립니다':''}`;
     // (the reference plan is drawn on the bar itself, see below)
@@ -7509,7 +7605,7 @@ function schItemProps(it,E,full){ if(!schOwn(it))return null; const pid=it.proj,
     V('마일스톤',f('kind',`<span class="plain">${ms?'<i class="sch-ms" style="margin:0 7px 1px 1px"></i>예':'아니오'}</span>`,'마일스톤 여부')),
     V('참고 자료',`<span class="chips sl-refs">${refs.map(x=>`<span class="sl-ref">${chipFull(x)}${E?`<button data-schp="unref" data-k="${esc(x.id)}" title="연결 해제">${svg('i-x',7,7)}</button>`:''}</span>`).join('')}${E?'<span class="chip add" data-schp="addref">+ 미팅 · 리서치 연결</span>':(refs.length?'':none('없음'))}</span>`)];
   const ppl=schPeople(t);
-  const R=[V('담당자',f('people',ppl.length?`<span class="people">${ppl.map(k=>`<span class="who" data-user="${esc(k)}">${av()}${esc(userName(k))}</span>`).join('')}</span>`:'<span class="sch-role none" style="font-size:14px">미지정</span>','담당 멤버')),
+  const R=[V('담당자',f('people',ppl.length?`<span class="people">${ppl.map(k=>`<span class="who" data-user="${esc(k)}">${av()}${esc(userName(k))}</span>`).join('')}</span>`:emptyPerson(),'담당 멤버')),
     V('상태'+schInfo('status'),f('status',schStIcon(schStatus(t)))),V('중요도',f('pri',schPriHtml(m,t))),
     V('URL',t.url&&urlHref(t.url)?`<a class="url" href="${esc(urlHref(t.url))}" target="_blank" rel="noopener" data-stop>${esc(t.url)}</a>${E?`<button class="copy-url" data-schp="f" data-k="url" title="주소 변경">${schChev()}</button>`:''}`:f('url',ph('주소 입력')))];
   let more='';
@@ -7936,7 +8032,7 @@ function schProcHtml(pid,m){ const q=(SCHU.lq||'').trim(); const list=m.plan.pro
     h+=`<div class="rw ${S.panel===`sp-${pid}-${x.id}`?'sel':''}" data-open="sp-${pid}-${esc(x.id)}"><div class="w">${x.sourceIndex<0?'추가':esc(schPkgNo(x))}</div><div class="nm">${esc(x.name)}</div><div class="lk">${po?`<a data-open="${schItemId(po.id)}" title="${esc(schTaskTitle(po))}">${schNo(po)}${svg('i-sch-ext',9,9)}</a>`:'-'}</div>
       <div class="rg">${pr&&ins?schRange(pr.start,ins.finish):'-'}</div><div class="dl"><span class="sf-e" data-schc="pdelay" data-k="${esc(x.id)}" title="PO 추가지연 (일) 변경">${x.delay?x.delay+'일':'-'}</span></div>
       <div>${schStateMark(x.commitment||'미확약','sf-e',`data-schc="pcommit" data-k="${esc(x.id)}" title="확약 상태 변경"`)}</div>
-      <div class="who">${ppl.length?ppl.map(k=>`<span data-user="${esc(k)}">${av()}${esc(userName(k))}</span>`).join(''):'<span class="sch-role none">미지정</span>'}</div><div class="sl">${ins&&ins.slack!==null?ins.slack+'일':'<span style="color:#c4c4c4">대상 외</span>'}</div>
+      <div class="who">${ppl.length?ppl.map(k=>`<span data-user="${esc(k)}">${av()}${esc(userName(k))}</span>`).join(''):emptyPerson()}</div><div class="sl">${ins&&ins.slack!==null?ins.slack+'일':'<span style="color:#c4c4c4">대상 외</span>'}</div>
       <div class="lead">${x.leadWeeks!==null?`${+(+x.leadWeeks).toFixed(1)}주${dl?` <small>${schD(dl)} 납품</small>`:''}`:'-'}</div></div>`; }
   if(!list.length)h+=`<div class="none">조건에 맞는 설비가 없습니다.</div>`;
   return h+`<div class="ft"></div></div>`; }
@@ -7981,7 +8077,7 @@ function schPanelHtml(id){ const mm=/^s([pget])-([^-]+)-(.+)$/.exec(id||''); if(
     const ins=m.res.tasks[x.installTaskId], ppl=Array.isArray(x.people)?x.people:[], dl=m.res.deliveries[x.id];
     return wrap('action','외부설비 조달 · '+esc(x.sourceIndex<0?'추가':x.id),x.name,[
       ...(x.sourceIndex<0?[R('설비 이름',e('name',`<span class="plain wrap">${esc(x.name)}</span>`))]:[]),
-      R('확약 상태',e('commitment',schStateMark(x.commitment||'미확약'))),R('담당자',e('people',ppl.length?`<span class="people">${ppl.map(k=>`<span class="who" data-user="${esc(k)}">${av()}${esc(userName(k))}</span>`).join('')}</span>`:'<span class="sch-role none" style="font-size:14px">미지정</span>')),
+      R('확약 상태',e('commitment',schStateMark(x.commitment||'미확약'))),R('담당자',e('people',ppl.length?`<span class="people">${ppl.map(k=>`<span class="who" data-user="${esc(k)}">${av()}${esc(userName(k))}</span>`).join('')}</span>`:emptyPerson())),
       R('PO 추가지연',e('delay',x.delay?x.delay+'일':ph('없음'),'계약·PO 업무에 더하는 지연 일수')),R('확약 납기',e('leadWeeks',x.leadWeeks!==null?(+(+x.leadWeeks).toFixed(2))+'주':ph('미입력'),'공급사가 확약한 납기 (주)')+(dl?`<span class="plain" style="color:#8e8e8e;margin-left:8px">확약 기준 예상 납품 ${schD(dl)}</span>`:'')),
       R('납기 기산조건',e('trigger',esc(x.trigger||'미확정'))+(x.trigger&&x.trigger!=='PO 발행'&&x.trigger!=='미확정'?`<span class="plain" style="margin:0 6px;color:#c4c4c4">충족일</span>`+e('triggerDate',x.triggerDate?schD(x.triggerDate):ph('입력')):'')),R('별도 운송',e('transport',x.transport?x.transport+'일':ph('없음'))),
       R('공급사·계약상태',e('supplier',x.supplier?`<span class="plain wrap">${esc(x.supplier)}</span>`:ph('입력')),true),R('견적·조건 증빙',e('evidence',x.evidence?`<span class="plain wrap">${esc(x.evidence)}</span>`:ph('입력')),true),
@@ -8191,7 +8287,7 @@ function schMainTest(r){ const c=schMf();
   if(c.proj&&r.proj!==c.proj)return false; if(c.kind&&(c.kind==='ms')!==r.ms)return false; if(c.pri&&r.pri!==c.pri)return false; if(c.st&&r.st!==c.st)return false;
   if(c.who&&(c.who==='none'?r.ppl.length>0:!r.ppl.includes(c.who)))return false; if(c.url&&(c.url==='y')!==!!urlHref(r.url))return false;
   return schSpanTest(c,r.ps||'',r.pf||r.ps||'')&&schDueTest(c,r.end,r.done); }
-const SCH_MSORT={proj:r=>pname(proj(r.proj)),wbs:r=>r.order,name:r=>norm(r.title),plan:r=>(r.ps||'')+(r.pf||''),fin:r=>schMainFin(r)||'9',pri:r=>({high:0,mid:1,low:2})[r.pri]??9,st:r=>SCH_STATUSES.indexOf(r.st),who:r=>userName(r.ppl[0])||'~',due:r=>r.end||'9'};
+const SCH_MSORT={proj:r=>pname(proj(r.proj)),wbs:r=>r.wbs,name:r=>norm(r.title),plan:r=>(r.ps||'')+(r.pf||''),fin:r=>schMainFin(r)||'9',pri:r=>({high:0,mid:1,low:2})[r.pri]??9,st:r=>SCH_STATUSES.indexOf(r.st),who:r=>userName(r.ppl[0])||'~',due:r=>r.end||'9'};
 const SCH_MF_NAMES={...SCH_CF_NAMES};
 // the finish a row shows: none for a milestone and for an action without an end date
 const schMainFin=r=>r.ms?'':r.item?(r.item.end&&r.item.end>r.item.date?r.item.end:''):(r.pf||'');
@@ -8207,7 +8303,7 @@ function schMainActions(){ const all=schMainRows(), rows=all.filter(schMainTest)
   for(const r of rows){ const n=notes[r.proj]||(notes[r.proj]=schNotices(r.proj)); r.red=n.red.has(r.id); r.green=n.green.has(r.id); r.dots=schDotsHtml(n,r.id); }
   const key=SCH_MSORT[k];
   // without a chosen order: changed ones (red), those that start today (green), then what is not finished, nearest deadline first
-  rows.sort(key?(a,b)=>{const x=key(a),y=key(b);return (x<y?-1:x>y?1:0)*dir||(a.end||'').localeCompare(b.end||'');}:(a,b)=>(b.red-a.red)||(b.green-a.green)||(a.done-b.done)||(a.end||'9').localeCompare(b.end||'9')||a.order-b.order);
+  rows.sort(key?(a,b)=>{const x=key(a),y=key(b);return (k==='wbs'?schWbsCompare(x,y,dir):(x<y?-1:x>y?1:0)*dir)||(a.end||'').localeCompare(b.end||'');}:(a,b)=>(b.red-a.red)||(b.green-a.green)||(a.done-b.done)||(a.end||'9').localeCompare(b.end||'9')||a.order-b.order);
   const total=Math.max(1,Math.ceil(rows.length/S.actPer)); S.actPage=Math.min(Math.max(1,S.actPage),total); const page=rows.slice((S.actPage-1)*S.actPer,S.actPage*S.actPer);
   const on={proj:!!c.proj,name:!!c.kind,plan:!!c.plan,pri:!!c.pri,st:!!c.st,who:!!c.who,due:!!c.due,url:!!c.url};
   const th=(kk,t)=>`<span data-mcol="${kk}" class="${k===kk?'sorted':''} ${k===kk&&dir<0?'up':''} ${on[kk]?'flt':''}" title="눌러서 정렬 · 조건 선택">${t}${svg('i-chev-d',8,4)}</span>`;
@@ -8218,7 +8314,7 @@ function schMainActions(){ const all=schMainRows(), rows=all.filter(schMainTest)
   for(const r of page){ const p=proj(r.proj);
     h+=`<div class="rw ${S.panel===r.id?'sel':''}" data-open="${esc(r.id)}"><div class="pj">${pill(p,'nosq')}</div><div class="w">${esc(r.wbs||'-')}</div><div class="nm">${r.dots}<span class="gut">${r.ms?'<i class="sch-ms" style="margin:0"></i>':''}</span><span class="tx">${esc(r.title)}</span></div>
       <div class="rg">${schD(r.ps||r.pf)||'<span class="nil">-</span>'}</div><div class="rg">${schMainFin(r)?schD(schMainFin(r)):'<span class="nil">-</span>'}</div><div><span class="pri pri-${r.pri}">${priTxt[r.pri]}</span></div><div>${schStIcon(r.st)}</div>
-      <div class="who">${r.ppl.length?r.ppl.slice(0,2).map(u=>`<span data-user="${esc(u)}">${av()}${esc(userName(u))}</span>`).join(''):'<span class="sch-role none">미지정</span>'}</div><div class="dd">${r.done?'':schDdayHtml(r.end,false,schMainWhy(r))}</div><div class="url">${urlCell(r.url)}</div></div>`; }
+      <div class="who">${r.ppl.length?r.ppl.slice(0,2).map(u=>`<span data-user="${esc(u)}">${av()}${esc(userName(u))}</span>`).join(''):emptyPerson()}</div><div class="dd">${r.done?'':schDdayHtml(r.end,false,schMainWhy(r))}</div><div class="url">${urlCell(r.url)}</div></div>`; }
   if(!page.length)h+=`<div class="none">${S.q.action||Object.keys(c).length?'조건에 맞는 액션이 없습니다.':'등록된 액션이 없습니다.'}</div>`;
   return h+`<div class="ft"></div></div>${pager(S.actPage,total,'pg-act').replace('class="pager','style="margin-top:32px" class="pager')}`; }
 // A picker of the row of filters (the look of the project page's: a word, a line below, a chevron).
@@ -8258,7 +8354,7 @@ function schBackup(pid){ const root=SCHED[pid]||{}, A=AIDCSchedule, strip=o=>Obj
   return {schemaVersion:1,projectId:'pangyo-aidc',source:SCH.src[pid],scenarios:[base,...scs],activeId:'base',preferences:{view:'gantt',date:base.statusDate,scale:'month',collapsed:[...new Set(base.tasks.map(t=>t.phase))],masterTree:true,fitTimeline:true,showReference:true,showLinks:true,gridWidth:640},audit:[]}; }
 // The Excel reader / writer is a bundle of its own, fetched the first time it is needed.
 let schXlsxLoading=null;
-function schXlsx(){ return schXlsxLoading||(schXlsxLoading=new Promise((ok,no)=>{ if(window.AIDCScheduleXlsx){ok(window.AIDCScheduleXlsx);return;} const s=document.createElement('script'); s.src='/schedule-xlsx.js?v=b865779a89ff';
+function schXlsx(){ return schXlsxLoading||(schXlsxLoading=new Promise((ok,no)=>{ if(window.AIDCScheduleXlsx){ok(window.AIDCScheduleXlsx);return;} const s=document.createElement('script'); s.src='/schedule-xlsx.js?v=e691888b803e';
     s.onload=()=>window.AIDCScheduleXlsx?ok(window.AIDCScheduleXlsx):no(new Error('엑셀 기능을 불러오지 못했습니다.')); s.onerror=()=>{schXlsxLoading=null;no(new Error('엑셀 기능을 불러오지 못했습니다. 연결을 확인해 주세요.'));}; document.head.appendChild(s); })); }
 // A plan from a file carries its own ids when the file was made from another copy of the workbook. Its tasks are then matched
 // to this project's by WBS number, its relations by the two tasks they join, so that the same task stays the same task.
@@ -9233,7 +9329,7 @@ function schArchFind(q){ const docs=[], cards=[]; for(const t of ARCH_TABS)for(c
   ARCH_SECTIONS.forEach((sec,si)=>sec.cards.forEach(c=>{ if(!c.trash&&matchQ(q,c.name,c.desc,c.url,c.note,sec.name))cards.push({c,si}); })); return {docs,cards}; }
 function schArchRow(r,t){ const u=schArchLink(r), ttl=esc(oneLine(r.title)), dbx=schArchDbx(r);
   return `<div class="rw" data-open="${r.id}"><div class="ttl">${(r.dot||isFresh(r)||(r.dots||[]).includes('g'))?'<i class="gd"></i>':''}${hasMention(r)?'<i class="gd rd" title="나를 호출한 댓글 · 글이 있습니다"></i>':''}${t?`<span class="ar-cat">${esc(t)}</span>`:''}${u?`<a class="tx ttl-link" href="${esc(u)}" target="_blank" rel="noopener" data-stop title="사이트 열기">${ttl}</a><i class="ttl-ic" title="제목을 누르면 사이트가 새 탭에서 열립니다">${svg('i-sch-link',13,13)}</i>`:`<span class="tx">${ttl}</span>`}<span class="acts"><button class="sh-btn" data-act="open" data-id="${r.id}">열기</button>${hasFiles(r)?`<button class="sh-btn" data-act="dl" data-id="${r.id}">다운로드 ${svg('i-dl',10,11,'color:#4f4f4f;margin-top:1px')}</button>`:''}</span></div>
-    <div class="who">${(r.people||[]).map(k=>`<span data-user="${esc(k)}">${av()}${esc(userName(k))}</span>`).join('')||'<span class="nil">-</span>'}</div><div class="d">${esc(dateShow(r))}</div><div class="pr"><span class="pri pri-${r.pri||'mid'}">${priTxt[r.pri||'mid']}</span></div><div class="mod">${esc(modTxt(r,true))}</div><div class="src">${schUrlCell(dbx)}</div></div>`; }
+    <div class="who">${(r.people||[]).map(k=>`<span data-user="${esc(k)}">${av()}${esc(userName(k))}</span>`).join('')||emptyPerson()}</div><div class="d">${esc(dateShow(r))}</div><div class="pr"><span class="pri pri-${r.pri||'mid'}">${priTxt[r.pri||'mid']}</span></div><div class="mod">${esc(modTxt(r,true))}</div><div class="src">${schUrlCell(dbx)}</div></div>`; }
 function schArchDocsHtml(found){ const q=SCH_ARCH.q.trim(), c=SCH_ARCH.col, so=SCH_ARCH.sort, key=SCH_ASORT[so.k]; let rows=(q?found.docs:archList(S.archTab).map(r=>({r,t:''}))); const before=rows.length; rows=rows.filter(x=>schArchTest(x.r));
   if(key)rows=rows.map((x,i)=>({x,i,v:key(x.r)})).sort((a,b)=>((a.v<b.v?-1:a.v>b.v?1:0)*(so.dir||1))||a.i-b.i).map(o=>o.x);
   const on={who:!!c.who,due:!!c.due,pri:!!c.pri,dbx:!!c.dbx}, th=(k,t)=>`<span data-arcol="${k}" class="${so.k===k?'sorted':''} ${so.k===k&&so.dir<0?'up':''} ${on[k]?'flt':''}" title="눌러서 정렬 · 조건 선택"><em>${t}</em>${svg('i-chev-d',8,4)}</span>`, chips=schArchChips();
@@ -9640,6 +9736,241 @@ function schUpOpen(pid,mode){ if(!schHas(pid)||$('#dlg'))return; SCHUP.mode=mode
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-schup]'); if(!b)return; e.preventDefault(); schDocOpen(S.proj); });
 const schUpBtn=mode=>`<button class="sh-btn lib sch-xl sch-upb" data-sch="upload" data-k="${mode}" title="${mode==='ext'?'가이드 엑셀(.xlsx)로 외부설비 조달 · 승인게이트 · 근거 및 확약을 각각 올립니다':'일정 엑셀 파일(.xlsx) 하나로 액션 일정 · 리스트 · 관계도를 함께 채웁니다'}">${svg('i-sch-fup',12,12)}업로드</button>`;
 
+/* ---- schedule/ui/83-upload2.js ---- */
+/* Upload2: opt-in, mapped action rows; the original importer is untouched. */
+const U2_FIELDS=[
+ ['key','업무 번호',['wbs','업무번호','번호','id']],
+ ['name','업무명',['업무명','작업명','업무패키지','task','제목']],
+ ['plannedStart','시작일',['시작일','착수일','시작예정일','start','예상시작일']],
+ ['plannedFinish','완료일',['완료일','종료일','완료예정일','종료예정일','finish','end','예상완료일']],
+ ['people','담당자',['담당자','담당','주담당','assignee']],
+ ['status','상태',['상태','진행상태','status']],
+ ['progress','진척률',['진척률','진행률','progress']],
+ ['phaseLabel','단계',['개발단계','단계','phase']]
+];
+let SCHUP2=null;
+const schUp2Btn=()=>'<button class="sh-btn lib sch-xl sch-upb" data-upload2 title="열을 연결하고 변경 내용을 확인한 뒤 적용">업로드2</button>';
+const u2norm=v=>String(v??'').replace(/\s+/g,'').toLowerCase();
+const u2value=v=>Array.isArray(v)?v.map(userName).join(', '):v==null?'':String(v);
+function u2Day(v){
+ const s=String(v).trim();if(/^\d{5}(\.\d+)?$/.test(s)){const n=+s;if(n>20000&&n<80000)return new Date(Date.UTC(1899,11,30)+Math.floor(n)*86400000).toISOString().slice(0,10);}
+ const m=s.match(/^(\d{4})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})\s*일?$/);
+ if(!m)return null;const d=m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0'), t=new Date(d+'T00:00:00Z');return !isNaN(+t)&&t.toISOString().slice(0,10)===d?d:null;
+}
+function u2AutoMap(row){const out={};for(const [key,,aliases] of U2_FIELDS){const hits=row.map((v,i)=>aliases.includes(u2norm(v))?i:-1).filter(i=>i>=0);out[key]=hits.length===1?hits[0]:-1;}return out;}
+function u2Column(i){let out='';for(i++;i>0;i=Math.floor((i-1)/26))out=String.fromCharCode(65+(i-1)%26)+out;return out;}
+function u2DefaultSheet(book){
+ let best=-1,at=0;
+ book.sheets.forEach((sh,i)=>{let score=0;sh.rows.slice(0,100).forEach(r=>{const m=u2AutoMap(r);score=Math.max(score,Object.values(m).filter(c=>c>=0).length+(m.name>=0?3:0));});
+ if(/액션|업무|task|action/i.test(sh.name))score+=2;
+ if(score>best){best=score;at=i;}
+ });return at;
+}
+function u2Sheet(){return SCHUP2.book.sheets[SCHUP2.sheet];}
+function u2MapKey(){return 'aidc-upload2-map:'+JSON.stringify((u2Sheet().rows[SCHUP2.head]||[]).map(u2norm));}
+function u2ChooseSheet(){
+ const u=SCHUP2,s=u2Sheet();let best=-1,at=0;
+ s.rows.slice(0,100).forEach((r,i)=>{const m=u2AutoMap(r),score=Object.values(m).filter(c=>c>=0).length+(m.name>=0?3:0);if(score>best){best=score;at=i;}});
+ u.head=at;u2ChooseHeader();
+}
+function u2ChooseHeader(){
+ const u=SCHUP2;u.map=u2AutoMap(u2Sheet().rows[u.head]||[]);
+ try{const m=JSON.parse(localStorage.getItem(u2MapKey())||'null');if(m&&U2_FIELDS.every(([k])=>Number.isInteger(m[k])&&m[k]>=-1&&m[k]<(u2Sheet().rows[u.head]||[]).length))u.map=m;}catch(e){}
+ u.rows=null;u.fail='';
+}
+function u2ResetReview(){SCHUP2.rows=null;SCHUP2.removed=new Set();SCHUP2.fail='';}
+function u2ReadRows(){
+ const u=SCHUP2,sh=u2Sheet(),m=schModel(u.pid);if(!m)throw Error('일정을 불러오지 못했습니다.');
+ if(u.map.name<0)throw Error('업무명 열을 연결해주세요.');
+ const cols=Object.values(u.map).filter(c=>c>=0);if(new Set(cols).size!==cols.length)throw Error('같은 엑셀 열을 여러 항목에 연결할 수 없습니다.');
+ const keys=(SCHED[u.pid]||{}).up2keys||{}, seen=new Map();u.snapshot=JSON.stringify(SCHED[u.pid]||{});u.rows=[];
+ for(let i=u.head+1;i<sh.rows.length;i++){
+  const raw=sh.rows[i];if(!raw.some(v=>String(v).trim()))continue;
+  const get=k=>u.map[k]>=0?String(raw[u.map[k]]??'').trim():'';
+  const r={row:i+1,key:get('key'),values:{},blank:[],errors:[],target:'new',choices:{},id:crypto.randomUUID()};
+  for(const [k,label] of U2_FIELDS){
+   if(u.map[k]<0||k==='key')continue;
+   const error=sh.errors[(i+1)+':'+(u.map[k]+1)];if(error){r.errors.push(label+': '+error);continue;}
+   let v=get(k);
+   if(!v){r.blank.push(k);continue;}
+   if(k==='plannedStart'||k==='plannedFinish'){v=u2Day(v);if(!v)r.errors.push(label+': 날짜 형식을 확인해주세요.');}
+   if(k==='progress'){const str=v;v=Number(str.replace(/%$/,''));if(!Number.isFinite(v)||v<0||v>100)r.errors.push('진척률: 0~100%로 입력해주세요.');else if(str.endsWith('%')||v>1)v/=100;}
+   if(k==='status'){v=({'예정':'계획','진행중':'진행','진행 중':'진행','완료됨':'완료'})[v]||v;if(!['계획','확인 전','진행','완료','보류','조건부 미발동'].includes(v))r.errors.push('상태: 계획·확인 전·진행·완료·보류·조건부 미발동 중 하나로 입력해주세요.');}
+   if(k==='people'){const ids=[];for(const name of v.split(/[,;\n]/).map(s=>s.trim()).filter(Boolean)){const hits=Object.keys(sharedUsers).filter(id=>id===name||userName(id)===name);if(hits.length!==1)r.errors.push('담당자 “'+name+'”: 등록 멤버의 이름 또는 사번을 확인해주세요.');else ids.push(hits[0]);}v=[...new Set(ids)];}
+   r.values[k]=v;
+  }
+  if(u.map.key>=0){const er=sh.errors[(i+1)+':'+(u.map.key+1)];if(er)r.errors.push('업무 번호: '+er);}
+  if(r.key){const normalized=u2norm(r.key);if(seen.has(normalized)){r.errors.push('중복 업무 번호: '+r.key);seen.get(normalized).errors.push('중복 업무 번호: '+r.key);}else seen.set(normalized,r);
+   const alias=keys[normalized],hits=m.plan.tasks.filter(t=>u2norm(t.wbs)===normalized||t.id===alias);
+   if(hits.length===1)r.target=hits[0].id;else if(hits.length>1)r.target='choose';
+  }
+  if(r.target==='new'&&r.values.name&&m.plan.tasks.some(t=>u2norm(t.name)===u2norm(r.values.name)))r.target='choose';
+  u.rows.push(r);
+ }
+ if(!u.rows.length)throw Error('머리글 아래에 읽을 행이 없습니다.');
+ u.removed=new Set();u.reviewPage=1;u.reviewFilter='all';u.fail='';
+}
+function u2Build(){
+ const u=SCHUP2,m=schModel(u.pid),draft=copy(m.plan),by=new Map(draft.tasks.map(t=>[t.id,t])),used=new Set(),errors=[],diff=[],aliases={...((SCHED[u.pid]||{}).up2keys||{})};
+ const phases=new Map(m.phases.map(g=>[u2norm(g.label),{code:g.code,label:g.label}]));
+ let nextPhase=Math.max(0,...m.phases.map(g=>Number(g.code.replace(/^W/,''))||0));
+ const phaseFor=label=>{const code=m.phases.find(g=>u2norm(g.code)===u2norm(label));if(code)return {code:code.code,label:code.label};const key=u2norm(label);if(!phases.has(key))phases.set(key,{code:'W'+(++nextPhase),label});return phases.get(key);};
+ let adds=0,updates=0,skips=0;const fields=U2_FIELDS.filter(x=>x[0]!=='key');
+ for(const r of u.rows||[]){
+  if(r.target==='skip'){skips++;continue;}
+  const bad=r.errors.slice();if(r.target==='choose')bad.push('기존 업무 연결 또는 새 업무 추가를 선택해주세요.');
+  let t=by.get(r.target),isNew=r.target==='new';
+  if(!isNew&&!t&&r.target!=='choose')bad.push('연결한 업무가 없어졌습니다.');
+  if(t&&used.has(t.id))bad.push('같은 기존 업무에 두 행을 연결할 수 없습니다.');
+  if(t)used.add(t.id);
+  if(isNew){
+   if(!r.values.name)bad.push('새 업무는 업무명이 필요합니다.');
+   if(!r.values.plannedStart||!r.values.plannedFinish)bad.push('새 업무는 시작일과 완료일이 필요합니다.');
+   const phase=r.values.phaseLabel?phaseFor(r.values.phaseLabel).code:'W1';
+   t=AIDCSchedule.newTask(draft,phase);t.id=r.id;t.order=Math.max(0,...draft.tasks.map(q=>+q.order||0))+1;
+   if(/^W\d+\.\d+$/i.test(r.key)&&!draft.tasks.some(q=>u2norm(q.wbs)===u2norm(r.key))){t.wbs=r.key.toUpperCase();t.phase=t.wbs.split('.')[0];}
+  }
+  const changes=[];
+  if(t)for(const [key,label] of fields){
+   const blank=r.blank.includes(key);if(!(key in r.values)&&!blank)continue;
+   const clearable=['people','status','progress'].includes(key);
+   if(blank&&!clearable)continue;
+   const next=blank?(key==='people'?[]:key==='progress'?null:'계획'):r.values[key];
+   if(same(t[key]??null,next??null))continue;
+   const selected=r.choices[key]===undefined?!blank:r.choices[key];
+   changes.push({key,label,old:t[key],next,blank,selected});
+   if(isNew||selected){if(key==='phaseLabel'){const ph=phaseFor(next);t.phase=ph.code;t.phaseLabel=ph.label;}else t[key]=copy(next);}
+  }
+  if(t&&t.plannedFinish<t.plannedStart)bad.push('완료일이 시작일보다 빠릅니다.');
+  if(t&&t.kind==='milestone'&&t.plannedStart!==t.plannedFinish)bad.push('마일스톤은 시작일과 완료일이 같아야 합니다.');
+  if(bad.length){errors.push(...bad.map(s=>r.row+'행: '+s));}
+  else if(t){
+   if(isNew){t.referenceStart=t.plannedStart;t.referenceFinish=t.plannedFinish;t.sourceSheet='업로드2: '+u2Sheet().name;t.sourceRow=r.row;draft.tasks.push(t);adds++;}
+   else if(changes.some(c=>c.selected))updates++;
+   if(r.key)aliases[u2norm(r.key)]=t.id;
+  }
+  diff.push({r,t,isNew,changes,errors:bad});
+ }
+ const missing=m.plan.tasks.filter(t=>!used.has(t.id));
+ const remove=[...u.removed].filter(id=>missing.some(t=>t.id===id));
+ if(remove.length){try{AIDCSchedule.removeTasks(draft,remove);}catch(e){errors.push(e.message);}}
+ for(const k of Object.keys(aliases))if(!draft.tasks.some(t=>t.id===aliases[k]))delete aliases[k];
+ let result=null;
+ if(!errors.length)try{AIDCSchedule.validatedPlan(m.plan,d=>Object.assign(d,draft));result=schCalc(draft);}catch(e){errors.push(e.message);}
+ const mappingChanged=!same(aliases,(SCHED[u.pid]||{}).up2keys||{});
+ return {draft,aliases,errors,diff,missing,remove,adds,updates,skips,result,mappingChanged,oldResult:m.res};
+}
+function u2Close(){if(SCHUP2?.busy)return;SCHUP2=null;$('#dlg.sch-up2')?.remove();}
+async function u2File(file){
+ const u=SCHUP2;if(!file||u.busy)return;u.busy=true;u.fail='';u2Draw();
+ try{const X=await schXlsx(),book=await X.readUpload2(file);if(SCHUP2!==u)return;u.book=book;u.sheet=u2DefaultSheet(book);u2ChooseSheet();}
+ catch(e){u.fail=e.message;}finally{if(SCHUP2===u){u.busy=false;u2Draw();}}
+}
+
+const u2Display=(key,value)=>value==null||value===''||(Array.isArray(value)&&!value.length)?'(없음)':key==='progress'?Math.round(value*100)+'%':u2value(value);
+function u2RowKind(d){return d.errors.length?'error':d.isNew?'new':d.changes.some(c=>!c.blank||c.selected)?'changed':'same';}
+const U2_KIND={all:'전체',new:'추가',changed:'변경',same:'동일',error:'확인 필요'};
+function u2CompareRow(d,tasks){
+ const {r,t,isNew,changes,errors}=d,kind=u2RowKind(d),old=tasks.find(q=>q.id===r.target);
+ const mapped=U2_FIELDS.filter(([k])=>k!=='key'&&SCHUP2.map[k]>=0);
+ let h='<section class="u2-row u2-'+kind+'" data-kind="'+kind+'"><div class="u2-rowtitle"><b>'+r.row+'행 · '+esc(r.values.name||r.key||'(업무명 없음)')+'</b><span class="u2-badge">'+U2_KIND[kind]+'</span></div>';
+ h+='<p class="u2-muted">엑셀 번호: '+esc(r.key||'(없음)')+' · 기존 액션: '+esc(old?old.wbs+' · '+old.name:isNew?'없음 · 신규 생성':'연결 필요')+'</p>';
+ h+='<select aria-label="'+r.row+'행 연결할 액션" data-u2target="'+r.row+'"><option value="choose" '+(r.target==='choose'?'selected':'')+'>연결할 업무를 선택해주세요</option><option value="new" '+(isNew?'selected':'')+'>새 업무 추가</option><option value="skip">이 행 제외</option>'+tasks.map(q=>'<option value="'+esc(q.id)+'" '+(r.target===q.id?'selected':'')+'>'+esc(q.wbs+' · '+q.name)+'</option>').join('')+'</select>';
+ h+=errors.map(e=>'<p class="u2-error">'+esc(e)+'</p>').join('');
+ h+='<div class="u2-compare-wrap"><table class="u2-compare"><thead><tr><th>반영</th><th>항목</th><th>기존 액션 값</th><th>업로드2 엑셀 값</th><th>적용 후 값</th></tr></thead><tbody>';
+ for(const [key,label] of mapped){
+  const c=changes.find(c=>c.key===key),blank=r.blank.includes(key),rawError=u2Sheet().errors[r.row+':'+(SCHUP2.map[key]+1)];
+  const incoming=rawError?'셀 오류':blank?'(빈칸)':u2Display(key,r.values[key]);
+  const changed=!!c&&(!c.blank||c.selected),checked=isNew||!!c?.selected;
+  h+='<tr class="'+(changed?'u2-different':'')+'"><td>'+(c?'<input aria-label="'+r.row+'행 '+label+' 반영" type="checkbox" data-u2choice="'+r.row+'" data-field="'+key+'" '+(checked?'checked':'')+' '+(isNew?'disabled':'')+'>':isNew?'추가':'—')+'</td><th>'+label+'</th><td>'+esc(isNew?'(기존 업무 없음)':u2Display(key,old?.[key]))+'</td><td>'+esc(incoming)+'</td><td>'+esc(u2Display(key,t?.[key]))+(!isNew&&c&&!checked?'<small>기존 값 유지</small>':!isNew&&blank&&!c?'<small>빈칸 · 기존 값 유지</small>':!isNew&&!c?'<small>동일</small>':c?.blank?'<small>'+(key==='status'?'계획으로 초기화':'값 지우기')+'</small>':'')+'</td></tr>';
+ }
+ h+='</tbody></table></div>';
+ if(isNew)h+='<p class="u2-muted">연결하지 않은 항목은 새 액션의 기본값을 사용합니다.</p>';
+ return h+'</section>';
+}
+
+function u2Draw(){
+ const u=SCHUP2,box=$('#dlg.sch-up2 .box');if(!u||!box)return;const top=box.scrollTop;
+ let h='<h3>액션 업로드2</h3><p class="u2-muted">파일 선택 → 열 연결 → 변경 내용 확인 → 적용</p>';
+ if(u.book?.skipped?.length)h+='<details class="u2-sheet-warnings"><summary>읽기 제외 시트 '+u.book.skipped.length+'개 · 다른 시트는 사용 가능</summary>'+u.book.skipped.map(s=>'<p>'+esc(s.name)+' — '+esc(s.reason)+'</p>').join('')+'</details>';
+ if(!u.book){h+='<label class="u2-drop">엑셀(.xlsx) 파일 선택<input type="file" data-u2file accept=".xlsx"></label><p>기존 업로드와 별개로 액션 목록을 가져옵니다. 관계도·조달·게이트는 기존 업로드를 사용해주세요.</p>';}
+ else if(!u.rows){
+  const sheets=u.book.sheets,sh=u2Sheet(),head=sh.rows[u.head]||[];
+  h+='<p>'+esc(u.book.name)+'</p><div class="u2-controls"><label>시트 <select data-u2sheet>'+sheets.map((s,i)=>'<option value="'+i+'" '+(i===u.sheet?'selected':'')+'>'+esc(s.name)+'</option>').join('')+'</select></label><label>머리글 행 <input data-u2head type="number" min="1" max="'+Math.max(1,sh.rows.length)+'" value="'+(u.head+1)+'"></label><button data-u2="file">다른 파일</button></div>';
+  h+='<div class="u2-map">'+U2_FIELDS.map(([k,label])=>'<label>'+label+'<select data-u2map="'+k+'"><option value="-1">연결 안 함 · 기존값 유지</option>'+head.map((v,i)=>'<option value="'+i+'" '+(u.map[k]===i?'selected':'')+'>'+u2Column(i)+'열 · '+esc(v||'(제목 없음)')+'</option>').join('')+'</select></label>').join('')+'</div>';
+  h+='<p class="u2-muted">업무명 열은 필수입니다. 신규 업무는 시작일·완료일도 필요합니다. 연결하지 않은 열은 변경하지 않습니다. 같은 열 구성의 연결 설정은 이 브라우저에서 기억합니다.</p><details><summary>원본 미리보기</summary><div class="u2-scroll"><table>'+sh.rows.slice(u.head,u.head+6).map((r,i)=>'<tr><th>'+(u.head+i+1)+'</th>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</table></div></details>';
+ }else{
+  const p=u2Build();u.preview=p;
+  const counts={new:0,changed:0,same:0,error:0};p.diff.forEach(d=>counts[u2RowKind(d)]++);
+  h+='<p>'+esc(u.book.name)+' · '+esc(u2Sheet().name)+'</p><p class="u2-count">추가 '+counts.new+' · 변경 '+counts.changed+' · 동일 '+counts.same+' · 엑셀에 없음 '+p.missing.length+' · 확인 필요 '+counts.error+' · 제외 '+p.skips+'</p>';
+  h+='<p class="u2-muted">아래 표에서 기존 액션과 엑셀 값을 비교하세요. 체크한 항목만 반영하며, 빈칸과 엑셀에 없는 업무는 기본 유지합니다. 열 연결을 하지 않은 항목은 비교·수정하지 않습니다.</p>';
+  h+='<p class="u2-apply-summary">현재 적용 예정: 추가 '+p.adds+'건 / 수정 '+p.updates+'건 / 삭제 '+p.remove.length+'건</p>';
+  const tasks=schModel(u.pid).plan.tasks;
+  h+='<div class="u2-controls">'+Object.entries(U2_KIND).map(([k,label])=>'<button data-u2filter="'+k+'" aria-pressed="'+((u.reviewFilter||'all')===k)+'">'+label+' '+(k==='all'?p.diff.length:counts[k])+'</button>').join('')+'</div>';
+  const filtered=p.diff.filter(d=>!u.reviewFilter||u.reviewFilter==='all'||u2RowKind(d)===u.reviewFilter);
+  const pages=Math.max(1,Math.ceil(filtered.length/20));u.reviewPage=Math.min(pages,Math.max(1,u.reviewPage||1));
+  h+='<div class="u2-controls"><button data-u2="prev" '+(u.reviewPage===1?'disabled':'')+'>이전</button><span>'+u.reviewPage+' / '+pages+' · 행별 검토 (필터는 표시만 변경)</span><button data-u2="next" '+(u.reviewPage===pages?'disabled':'')+'>다음</button></div>';
+  h+=filtered.slice((u.reviewPage-1)*20,u.reviewPage*20).map(d=>u2CompareRow(d,tasks)).join('')||'<p>해당하는 행이 없습니다.</p>';
+  const skipped=u.rows.filter(r=>r.target==='skip');if(skipped.length)h+='<details><summary>제외한 행 '+skipped.length+'개</summary>'+skipped.map(r=>'<p>'+r.row+'행 '+esc(r.values.name||r.key)+' <button data-u2restore="'+r.row+'">다시 검토</button></p>').join('')+'</details>';
+  h+='<details><summary>파일에 없는 기존 업무 '+p.missing.length+'개 · 유지가 기본</summary><p>삭제를 선택하면 연결 관계도 제거됩니다. 조달 등에 연결된 업무는 삭제가 차단됩니다.</p>'+p.missing.map(t=>'<label class="u2-change"><input type="checkbox" data-u2delete="'+esc(t.id)+'" '+(u.removed.has(t.id)?'checked':'')+'>삭제 선택: '+esc(t.wbs+' · '+t.name)+'</label>').join('')+'</details>';
+  if(p.result)h+='<p>운영개시 예상: '+esc(p.oldResult.operationDate||'미정')+' → '+esc(p.result.operationDate||'미정')+'</p>';
+  if(p.errors.length)h+='<div class="u2-error">적용 전 확인이 필요합니다.<br>'+p.errors.map(esc).join('<br>')+'</div>';
+ }
+ if(u.fail)h+='<p class="u2-error" role="alert">'+esc(u.fail)+'</p>';
+ h+='<div class="bt"><button data-u2="close" '+(u.busy?'disabled':'')+'>닫기</button>'+(u.rows?'<button data-u2="back">열 연결로 돌아가기</button>':'')+(u.book?'<button class="pri" data-u2="'+(u.rows?'apply':'review')+'" '+(u.busy||(u.rows&&(u.preview.errors.length||!(u.preview.adds+u.preview.updates+u.preview.remove.length+Number(u.preview.mappingChanged))))?'disabled':'')+'>'+(u.busy?'처리 중…':u.rows?'선택한 내용 적용':'변경 내용 확인')+'</button>':'')+'</div>';
+ box.innerHTML=h;box.scrollTop=top;
+}
+async function u2Apply(){
+ const u=SCHUP2;if(!u||u.busy)return;
+ if(schScenario(u.pid)){u.fail='기본 일정에서 적용해주세요.';u2Draw();return;}
+ if(JSON.stringify(SCHED[u.pid]||{})!==u.snapshot){u.fail='검토 중 일정이 변경되었습니다. 열 연결로 돌아가 최신 내용과 다시 비교해주세요.';u2Draw();return;}
+ const p=u2Build();if(p.errors.length||!(p.adds+p.updates+p.remove.length+Number(p.mappingChanged)))return;
+ if(p.remove.length&&!window.confirm('선택한 기존 업무 '+p.remove.length+'개와 연결 관계를 삭제하고 적용하시겠습니까?'))return;
+ u.busy=true;u2Draw();
+ const root=SCHED[u.pid]||(SCHED[u.pid]={}),beforeMeta={up2keys:copy(root.up2keys||null),up2last:copy(root.up2last||null)};
+ try{
+  const previousUndo=SCH.undo[SCH.undo.length-1];
+  if(!schCommit(u.pid,d=>Object.assign(d,p.draft),'업로드2',true,true))throw Error('변경을 적용하지 못했습니다.');
+  const last={file:u.book.name,sheet:u2Sheet().name,at:new Date().toISOString(),by:sharedUser,added:p.adds,updated:p.updates,removed:p.remove.length};
+  root.up2keys=p.aliases;root.up2last=last;
+  const undo=SCH.undo[SCH.undo.length-1];if(undo!==previousUndo&&undo?.pid===u.pid){Object.assign(undo.before,beforeMeta);Object.assign(undo.after,{up2keys:copy(p.aliases),up2last:copy(last)});}else{SCH.undo.push({pid:u.pid,sc:'',before:beforeMeta,after:{up2keys:copy(p.aliases),up2last:copy(last)},label:'업로드2'});SCH.redo.length=0;}
+  try{localStorage.setItem(u2MapKey(),JSON.stringify(u.map));}catch(e){}
+  const saved=await sharedFlush(true);
+  u.busy=false;u2Close();schRedraw(true);
+  toast(saved?'업로드2 내용을 저장했습니다.':'화면에 반영했지만 서버 저장을 확인하지 못했습니다. 연결 후 저장 상태를 확인해주세요.',6000,{t:'되돌리기',fn:schUndo,keep:true});
+ }catch(e){u.busy=false;u.fail=e.message;u2Draw();}
+}
+function u2Open(pid){
+ if($('#dlg'))return;if(!schReady(pid)){toast('일정을 불러온 뒤 다시 눌러주세요.');return;}
+ if(schScenario(pid)){toast('업로드2는 기본 일정에서 사용해주세요.');return;}
+ closePop();SCHUP2={pid,book:null,sheet:0,head:0,map:{},rows:null,removed:new Set(),busy:false,fail:''};
+ const d=document.createElement('div');d.id='dlg';d.className='dlg sch-dlg sch-up2';d.innerHTML='<div class="box" role="dialog" aria-modal="true" aria-label="액션 업로드2"></div>';document.body.append(d);
+ d.addEventListener('dragover',e=>e.preventDefault());
+ d.addEventListener('drop',e=>{e.preventDefault();if(!SCHUP2.busy&&e.dataTransfer?.files.length){SCHUP2.book=null;u2ResetReview();u2File(e.dataTransfer.files[0]);}});
+ d.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();u2Close();}});
+ d.addEventListener('change',e=>{
+  const t=e.target,u=SCHUP2;if(!u||u.busy)return;
+  if(t.matches('[data-u2file]')){u2File(t.files[0]);return;}
+  if(t.matches('[data-u2sheet]')){u.sheet=+t.value;u2ChooseSheet();}
+  if(t.matches('[data-u2head]')){u.head=Math.max(0,Math.min(u2Sheet().rows.length-1,(+t.value||1)-1));u2ChooseHeader();}
+  if(t.matches('[data-u2map]'))u.map[t.dataset.u2map]=+t.value;
+  if(t.matches('[data-u2target]')){const r=u.rows.find(r=>r.row===+t.dataset.u2target);r.target=t.value;r.choices={};u.removed.clear();}
+  if(t.matches('[data-u2choice]'))u.rows.find(r=>r.row===+t.dataset.u2choice).choices[t.dataset.field]=t.checked;
+  if(t.matches('[data-u2delete]'))t.checked?u.removed.add(t.dataset.u2delete):u.removed.delete(t.dataset.u2delete);
+  u2Draw();
+ });
+ d.addEventListener('click',e=>{
+  const b=e.target.closest('[data-u2],[data-u2restore],[data-u2filter]');if(!b||SCHUP2?.busy)return;
+  if(b.dataset.u2filter){SCHUP2.reviewFilter=b.dataset.u2filter;SCHUP2.reviewPage=1;u2Draw();return;}
+  if(b.dataset.u2restore){SCHUP2.rows.find(r=>r.row===+b.dataset.u2restore).target='choose';u2Draw();return;}
+  const k=b.dataset.u2;if(k==='prev'||k==='next'){SCHUP2.reviewPage+=(k==='next'?1:-1);u2Draw();return;}if(k==='close')u2Close();else if(k==='file'){SCHUP2.book=null;u2ResetReview();u2Draw();}
+  else if(k==='back'){u2ResetReview();u2Draw();}else if(k==='review'){try{u2ReadRows();}catch(e){SCHUP2.fail=e.message;}u2Draw();}else if(k==='apply')u2Apply();
+ });
+ u2Draw();
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-upload2]')){e.preventDefault();e.stopPropagation();u2Open(S.proj);}});
+(function(){const s=document.createElement('style');s.textContent='.sch-up2 .box{width:min(1000px,calc(100vw - 48px));max-height:90vh;overflow:auto;padding:24px}.sch-up2 h3{font-size:21px;margin:0 0 12px}.sch-up2 p{font-size:13px;line-height:1.6;margin:8px 0}.sch-up2 select,.sch-up2 input[type=number]{border:1px solid #ccc;border-radius:4px;background:#fff;color:#333;padding:7px;font:inherit;max-width:100%}.u2-controls,.u2-map{display:flex;flex-wrap:wrap;gap:14px;margin:16px 0}.u2-map>label{display:grid;gap:5px;width:calc(50% - 14px);font-size:13px}.u2-controls input{width:70px}.u2-drop{display:block;border:1px dashed #aaa;padding:30px;margin:20px 0}.u2-drop input{display:block;margin-top:14px}.u2-muted{color:#888}.u2-row{border:1px solid #ddd;border-radius:6px;padding:14px;margin:12px 0}.u2-row>select{display:block;width:100%;margin:10px 0}.u2-change{display:flex;align-items:center;gap:10px;font-size:13px;margin:9px 0}.u2-change input{appearance:auto;flex:none;width:14px;height:14px;accent-color:#777}.u2-change b{min-width:65px}.u2-error{color:#c33;font-size:13px;line-height:1.6}.u2-scroll{overflow:auto;max-height:220px}.u2-scroll td,.u2-scroll th{padding:6px;border:1px solid #ddd;white-space:nowrap;font-size:12px}.sch-up2 details{margin:14px 0;font-size:13px}.sch-up2 .bt{position:sticky;bottom:-24px;background:white;padding:15px 0;margin-top:18px;display:flex;justify-content:flex-end;gap:10px}.sch-up2 button:disabled{opacity:.45;cursor:default}.u2-rowtitle{display:flex;justify-content:space-between;gap:12px;align-items:center}.u2-badge{border-radius:4px;padding:3px 9px;white-space:nowrap;background:#eee;color:#555;font-size:12px}.u2-new .u2-badge{background:#e7f4e9;color:#25633a}.u2-changed .u2-badge{background:#fff1d7;color:#865500}.u2-error .u2-badge{background:#ffe8e8;color:#a32222}.u2-compare-wrap{overflow:auto}.u2-compare{border-collapse:collapse;table-layout:fixed;width:100%;min-width:680px;font-size:13px}.u2-compare td,.u2-compare th{padding:9px;border:1px solid #e2e2e2;vertical-align:top;text-align:left;overflow-wrap:anywhere;white-space:pre-wrap;font-weight:400}.u2-compare thead th{background:#f5f5f5;font-weight:600}.u2-compare th:first-child{width:42px}.u2-compare th:nth-child(2){width:65px}.u2-compare input{appearance:auto;width:14px;height:14px;accent-color:#666}.u2-compare tr.u2-different td:nth-child(4){background:#fff6e4}.u2-compare tr.u2-different td:last-child{background:#eef7ed}.u2-compare small{display:block;color:#777;margin-top:5px}.u2-controls button[aria-pressed=true]{background:#333;color:#fff}.u2-apply-summary{font-weight:600}.u2-sheet-warnings{background:#fff6e4;padding:10px}.sch-up2 .u2-count{font-weight:600}@media(max-width:600px){.sch-up2 .box{width:calc(100vw - 20px);padding:14px}.u2-map>label{width:100%}.sch-up2 select,.sch-up2 input[type=number]{font-size:16px}}';document.head.append(s);})();
+
 /* ---- schedule/ui/84-tables.js ---- */
 // Twenty-first round (owner, 2026-11-24): the meetings of a project and the projects of the main page can be seen as a table too
 // ("많아졌을 때를 대비해서 표 형태로도", in the design of the 외부설비 조달 table), each with a search box; the meetings with filters
@@ -9686,7 +10017,7 @@ function schMeetTable(pid){ const rows=schMeetRows(pid), total=Math.max(1,Math.c
   let h=`<div class="tbl sch-proc sch-vtbl vt-meet"><div class="hd">${tm('date','날짜',!!c.when,c.sort==='old')}${th('시간')}${tm('name','미팅명',false,c.sort==='name')}${th('장소')}${th('안건')}${tm('who','참석자',!!c.who,false)}${tm('guest','외부 참석',!!c.guest,false)}${tm('file','회의록',!!c.file,false)}</div>`;
   for(const m of page){ const p=meetParts(m), ppl=m.people||[], cell=v=>{const t=oneLine(v);return `<div class="tx" title="${esc(t)}"><span class="e">${esc(t)}</span></div>`;};   // (thirty-eighth round, owner: "써진 항목없으면 -로 표기하지 말고 그냥 비워놔") nothing is written for what is not there
     h+=`<div class="rw ${S.panel===m.id?'sel':''}" data-open="${esc(m.id)}"><div class="w">${esc(schD(m.date)||'-')}</div><div class="tm">${esc(meetTimeTxt(p.time))}</div><div class="nm" title="${esc(oneLine(m.title))}">${dotsHtml(m,'tdots')}<span class="e">${esc(oneLine(m.title)||'(제목 없음)')}</span></div>${cell(p.place)}${cell(p.agenda)}
-      <div class="who" title="${esc(ppl.map(userName).join(', '))}">${ppl.length?ppl.slice(0,2).map(k=>`<span data-user="${esc(k)}">${av()}${esc(userName(k))}</span>`).join('')+(ppl.length>2?`<em class="more-n">+${ppl.length-2}</em>`:''):'<span class="sch-role none">미지정</span>'}</div>${cell(p.guests)}
+      <div class="who" title="${esc(ppl.map(userName).join(', '))}">${ppl.length?ppl.slice(0,2).map(k=>`<span data-user="${esc(k)}">${av()}${esc(userName(k))}</span>`).join('')+(ppl.length>2?`<em class="more-n">+${ppl.length-2}</em>`:''):emptyPerson()}</div>${cell(p.guests)}
       <div class="fl">${hasFiles(m)?`<button class="sh-btn" data-act="dl" data-id="${esc(m.id)}" title="회의록 다운로드">다운로드 ${svg('i-dl',10,11,'color:#4f4f4f;margin-top:1px')}</button>`:''}</div></div>`; }
   if(!rows.length)h+=`<div class="none">${schMeetFiltered()?'조건에 맞는 미팅이 없습니다.':'등록된 미팅이 없습니다. + 버튼으로 새 미팅을 만드세요.'}</div>`;
   return h+`<div class="ft"></div></div>${rows.length>SCH_V_PER?schVPager('meet',S.mtPage,total):''}`; }
@@ -9705,7 +10036,7 @@ function schResTable(rows){ const th=t=>`<span><em>${t}</em></span>`;
   for(const r of rows){ const ppl=r.people||[], ttl=schResearchBodyTitle(r);
     h+=`<div class="rw ${S.panel===r.id?'sel':''}" data-open="${esc(r.id)}"><div class="w">${esc(dateShow(r))}</div><div class="nm" title="${esc(ttl)}">${dotsHtml(r,'tdots')}<span class="e">${schResearchPreviewTitle(r)}</span></div>
       <div class="res-state">${stIcon(r.st||'prog')}</div><div class="res-priority"><span class="pri pri-${esc(r.pri||'mid')}">${esc(priTxt[r.pri||'mid']||'중간')}</span></div>
-      <div class="who" title="${esc(ppl.map(userName).join(', '))}">${ppl.slice(0,2).map(k=>`<span data-user="${esc(k)}">${av()}${esc(userName(k))}</span>`).join('')+(ppl.length>2?`<em class="more-n">+${ppl.length-2}</em>`:'')}</div>
+      <div class="who" title="${esc(ppl.map(userName).join(', '))}">${ppl.slice(0,2).map(k=>`<span data-user="${esc(k)}">${av()}${esc(userName(k))}</span>`).join('')+(ppl.length>2?`<em class="more-n">+${ppl.length-2}</em>`:ppl.length?'':emptyPerson())}</div>
       <div class="tx"><span class="e">${esc(modDate(r)?modTxt(r,true):'')}</span></div>
       <div class="fl url">${r.url?schUrlCell(r.url):''}${hasFiles(r)?`<button class="sh-btn" data-act="dl" data-id="${esc(r.id)}" title="첨부 다운로드">다운로드 ${svg('i-dl',10,11,'color:#4f4f4f;margin-top:1px')}</button>`:''}</div></div>`; }
   if(!rows.length)h+=`<div class="none">${S.q.research?'검색 결과가 없습니다.':Object.keys(S.rf||{}).some(k=>k!=='sort')?'조건에 맞는 리서치가 없습니다.':'등록된 리서치가 없습니다.'}</div>`;
@@ -9816,7 +10147,7 @@ function schContractTable(pid){
  const th=([k,t])=>'<span data-contract-col="'+k+'" class="'+(c[k]||(k==='date'&&(c.from||c.to))?'flt ':'')+(c.sort===k?'sorted':'')+'" role="button" tabindex="0" title="정렬 · 필터"><em>'+t+'</em>'+svg('i-chev-d',8,4)+'</span>';
  return '<div class="tbl sch-proc contract-table"><div class="hd">'+SCH_CONTRACT_COLS.map(th).join('')+'</div>'+rows.map(it=>{
   const meetings=(it.meetings||[]).map(item).filter(x=>x&&x.type==='meeting'&&isLive(x)),actions=(it.actions||[]).map(item).filter(x=>x&&x.type==='action'&&isLive(x)),ppl=it.people||[];
-  return '<div class="rw" data-open="'+esc(it.id)+'"><div class="nm" title="'+esc(oneLine(it.title))+'"><span class="e">'+esc(oneLine(it.title)||'(제목 없음)')+'</span></div><div>'+esc(dateShow(it))+'</div><div>'+schStIcon(it.st==='done'?'완료':'진행')+'</div><div><span class="pri pri-'+esc(it.pri||'mid')+'">'+esc(priTxt[it.pri||'mid'])+'</span></div><div class="who">'+(ppl.length?ppl.map(k=>'<span data-user="'+esc(k)+'">'+av()+esc(userName(k))+'</span>').join(''):'<span class="sch-role none">미지정</span>')+'</div><div class="contract-links contract-meetings">'+meetings.map(m=>chipFull(m)).join('')+'</div><div class="contract-links contract-actions">'+actions.map(a=>chipFull(a)).join('')+'</div></div>';
+  return '<div class="rw" data-open="'+esc(it.id)+'"><div class="nm" title="'+esc(oneLine(it.title))+'"><span class="e">'+esc(oneLine(it.title)||'(제목 없음)')+'</span></div><div>'+esc(dateShow(it))+'</div><div>'+schStIcon(it.st==='done'?'완료':'진행')+'</div><div><span class="pri pri-'+esc(it.pri||'mid')+'">'+esc(priTxt[it.pri||'mid'])+'</span></div><div class="who">'+(ppl.length?ppl.map(k=>'<span data-user="'+esc(k)+'">'+av()+esc(userName(k))+'</span>').join(''):emptyPerson())+'</div><div class="contract-links contract-meetings">'+meetings.map(m=>chipFull(m)).join('')+'</div><div class="contract-links contract-actions">'+actions.map(a=>chipFull(a)).join('')+'</div></div>';
  }).join('')+(rows.length?'':'<div class="none">'+(schContractActive(c)?'조건에 맞는 계약서가 없습니다.':'등록된 계약서가 없습니다.')+'</div>')+'<div class="ft"></div></div>';
 }
 const schContractStyle=document.createElement('style');schContractStyle.textContent=`
@@ -10050,12 +10381,24 @@ const schRepTxt=s=>esc(s||'').replace(/(확인 필요|보완 필요)/g,'<em clas
 // (twenty-sixth round: the overview no longer shows these cells as a block of their own — "요약쪽은 메인페이지 … 그 내용이 같이 연동되기만
 // 하면 돼". A cell left empty follows the sheet: the rows 위치 · 사업주체 · 대지면적 · 연면적 of the table, the first 핵심 지표 that speaks of IT /
 // 수전; a cell that is filled in — the short form the list has — wins.)
+// Keep the full address in the overview; only derive the administrative area for lists.
+function schRepShortAddress(value){
+ const full=String(value||'').trim(), clean=full.replace(/^대한민국\s+/,'').split(/[\n(（]/)[0].trim(), parts=clean.split(/\s+/);
+ const province=/^(서울(?:특별시|시)?|부산(?:광역시|시)?|대구(?:광역시|시)?|인천(?:광역시|시)?|광주(?:광역시|시)?|대전(?:광역시|시)?|울산(?:광역시|시)?|세종(?:특별자치시)?|경기(?:도)?|강원(?:도|특별자치도)?|충북|충남|충청북도|충청남도|전북|전남|전라북도|전라남도|전북특별자치도|경북|경남|경상북도|경상남도|제주(?:도|특별자치도)?)$/;
+ if(!province.test(parts[0]||''))return full;
+ const out=[parts[0]];
+ if(parts[1]&&/^[가-힣]+[시군구]$/.test(parts[1])){
+  out.push(parts[1]);
+  if(/시$/.test(parts[1])&&parts[2]&&/^[가-힣]+구$/.test(parts[2]))out.push(parts[2]);
+ }
+ return out.join(' ');
+}
 function schRepOf(k){ const p=PROJECTS[k]||{}, h=PHEAD[k]||{}, s=x=>typeof x==='string'?x.trim():'', sc=i=>scaleOf(h,i,p[SCALE_FB[i]]), it=sc(1), pw=sc(2);
-  const rows=Array.isArray(h.rows)?h.rows.filter(Array.isArray):[], row=l=>s((rows.find(r=>norm(r[0])===norm(l))||[])[1]);
+  const rows=Array.isArray(h.rows)?h.rows.filter(Array.isArray):[], row=l=>{const found=rows.find(r=>norm(r[0])===norm(l));return found?s(found[1]):null;};
   const kp=(Array.isArray(h.kpi)?h.kpi.filter(Array.isArray):[]).find(r=>/IT|수전|전력/i.test(String(r[1]||'')));
   return { grp:REP_GRPS.includes(h.grp)?h.grp:'', focus:!!h.focus, sub:s(h.sub), first:s(h.first), asof:s(h.asof), stage:normStatus(p.status),
-    site:s(h.lsite)||row('위치')||siteOf(p,h), dev:s(h.ldev)||row('사업주체')||s(h.dev), area:s(h.larea)||row('대지면적'), gfa:s(h.lgfa)||row('연면적')||sc(0),
-    load:s(h.lload)||s(kp&&kp[0])||(it&&pw?`${it} (수전 ${pw})`:it||pw), memo:s(h.memo), owner:s(h.owner)||s(p.owner) }; }
+    site:schRepShortAddress(row('위치')??(s(h.loc)||s(h.lsite)||siteOf(p,h))), dev:row('사업주체')??(s(h.ldev)||s(h.dev)), area:row('대지면적')??s(h.larea), gfa:row('연면적')??(s(h.lgfa)||sc(0)),
+    load:row('IT LOAD')??(kp?s(kp[0]):s(h.lload)||(it&&pw?`${it} (수전 ${pw})`:it||pw)), memo:s(h.memo), owner:s(h.owner)||s(p.owner) }; }
 // 2024.04.22 / 2025.12 / "2026.11.12 수신" -> a key that orders them (a month alone comes before its days, as in the list)
 const schRepKey=s=>{ const m=String(s||'').match(/(\d{4})(?:\D{1,3}(\d{1,2}))?(?:\D{1,3}(\d{1,2}))?/); return m?[m[1],m[2],m[3]].filter(Boolean).map(x=>x.padStart(2,'0')).join('.'):'9999'; };
 function schRepSort(ids){ const o=id=>{const i=PROJ_ORDER.indexOf(id);return i<0?1e6:i;}, g=id=>{const i=REP_GRPS.indexOf((PHEAD[id]||{}).grp);return i<0?REP_GRPS.length:i;}, f=id=>schRepKey((PHEAD[id]||{}).first);
@@ -10067,6 +10410,63 @@ const schRepRegion=k=>(schRepOf(k).site.replace(/^[^가-힣A-Za-z]+/,'').split(/
 // in the title 프로젝트: how many are listed — the number alone, in the title's size, light grey (owner, 2026-11-24: "프로젝트 17 +";
 // the day the list is of is no longer written there, the Excel file still names it)
 function schRepCount(){ return `<span class="rep-n" title="목록에 있는 프로젝트 수">${schProjFilter(orderedProjects()).length}</span>`; }
+
+
+const REP_SHARED_FIELDS={
+ lsite:{label:'위치',row:'위치'},ldev:{label:'사업주체',row:'사업주체'},
+ larea:{label:'대지면적',row:'대지면적'},lgfa:{label:'연면적',row:'연면적'},lload:{label:'IT LOAD',row:'IT LOAD'}
+};
+function schRepSharedGroup(label){
+ const s=String(label||'').replace(/\s+/g,'').toUpperCase();
+ if(/^(위치|대상위치|소재지|주소)(?:$|[:(（])/.test(s))return 'lsite';
+ if(/^(사업주체|사업시행자)(?:$|[:(（])/.test(s))return 'ldev';
+ if(/^대지면적(?:$|[:(（㎡]|M[²2])/.test(s))return 'larea';
+ if(/^연면적(?:$|[:(（㎡]|M[²2])/.test(s))return 'lgfa';
+ if(/^IT(?:LOAD|용량|부하|\/|·)/.test(s))return 'lload';
+ return '';
+}
+function schRepSharedKey(h,key,root){
+ if(REP_SHARED_FIELDS[key])return key;
+ const m=/^rows:(\d+):1$/.exec(key||'');if(!m)return '';
+ const label=root?.querySelector('[data-k="rows:'+m[1]+':0"]');
+ return schRepSharedGroup(label?.textContent??h.rows?.[+m[1]]?.[0]);
+}
+function schRepSharedField(h,key,root){
+ const m=/^kpi:(\d+):0$/.exec(key||'');
+ if(m){const label=root?.querySelector('[data-k="kpi:'+m[1]+':1"]');return schRepSharedGroup(label?.textContent??h.kpi?.[+m[1]]?.[1]);}
+ return schRepSharedKey(h,key,root);
+}
+function schRepEditSharedValue(h,key){
+ const row=(h.rows||[]).find(r=>schRepSharedGroup(r[0])===key);
+ if(row)return String(row[1]||'');
+ const kp=(h.kpi||[]).find(r=>schRepSharedGroup(r[1])===key);
+ return String(kp?kp[0]:h[key]||'');
+}
+function schRepSyncSharedInput(e){
+ const el=e.target?.closest?.('.phead.rep:not(.ai-overview) [contenteditable="true"][data-k]');
+ if(!el||!S.editProj||e.isComposing)return;
+ const h=PHEAD[S.proj],root=el.closest('.phead'),key=el.dataset.k,group=schRepSharedField(h,key,root);if(!group)return;
+ const value=el.textContent.replace(/\u00a0/g,' '),trimmed=value.trim();
+ h[group]=trimmed;
+ if(group==='lsite')h.loc=trimmed;if(group==='ldev')h.dev=trimmed;
+ for(const [arr,labelIndex,valueIndex] of [['rows',0,1],['kpi',1,0]]){
+  (h[arr]||[]).forEach((row,i)=>{
+   const label=root.querySelector('[data-k="'+arr+':'+i+':'+labelIndex+'"]')?.textContent??row[labelIndex];
+   if(schRepSharedGroup(label)===group)row[valueIndex]=trimmed;
+  });
+ }
+ // If a new overview has no corresponding row or metric, keep the value in its normal overview table.
+ if(!(h.rows||[]).some(r=>schRepSharedGroup(r[0])===group)&&!(h.kpi||[]).some(r=>schRepSharedGroup(r[1])===group)){
+  h.rows=h.rows||[];const i=h.rows.length;h.rows.push([REP_SHARED_FIELDS[group].row,trimmed]);
+  const table=root.querySelector('.rcols .rc1 .rtb');
+  if(table){const row=document.createElement('div');row.className='r';row.innerHTML='<b class="editable" contenteditable="true" data-k="rows:'+i+':0" data-ph="구분">'+esc(REP_SHARED_FIELDS[group].row)+'</b><span class="editable" contenteditable="true" data-k="rows:'+i+':1" data-ph="내용">'+esc(trimmed)+'</span><button class="rx" data-repdel="rows:'+i+'" title="이 줄 삭제" aria-label="이 줄 삭제">✕</button>';const add=table.querySelector('[data-repadd="rows"]');table.insertBefore(row,add);}
+ }
+ root.querySelectorAll('[contenteditable="true"][data-k]').forEach(other=>{
+  if(other!==el&&schRepSharedField(h,other.dataset.k,root)===group)other.textContent=value;
+ });
+}
+document.addEventListener('input',schRepSyncSharedInput);
+document.addEventListener('compositionend',schRepSyncSharedInput);
 
 /* ---------- the overview of a project ---------- */
 // the blocks of the sheet and the titles they have unless the project gave one its own (`ttl` in the record: {<block>: title})
@@ -10093,21 +10493,21 @@ function schRepHead(pid){ if(schAIProject(pid))return schRepTitleTools(schAIHead
   const kp=(a,cls)=>`<div class="rkp ${cls}">${d[a].map((r,i)=>`<div class="k">${cell('b',`${a}:${i}:0`,'값',r[0])}${cell('span',`${a}:${i}:1`,'무엇의 값인지',r[1])}${del(a,i)}</div>`).join('')}${!d[a].length&&!E?nil:''}${add(a,'지표')}</div>`;
   // The cells of the main page's list are not a block of the overview (twenty-sixth round): read, they follow the sheet (schRepOf); while
   // the overview is edited they can be given a short form of their own, the placeholder showing what the list uses otherwise.
-  const R=schRepOf(pid), lf=(label,k,rk,ph)=>`<label><b>${label}</b>${cell('span',k,R[rk]&&!d[k]?R[rk]:(ph||'입력'),d[k],'v')}</label>`;
+  const R=schRepOf(pid), lf=(label,k,rk,ph)=>`<label><b>${label}</b>${cell('span',k,ph||'입력',schRepEditSharedValue(d,k),'v')}</label>`;
   const lk=(t,k)=>`<span class="lk">${schPartnerMark(t)}<a class="${EC}" ${E?edk(k,'업체명'):`data-partnername="${esc(t)}" title="협력업체 정보 보기"`}>${esc(t)}</a>${E&&k.startsWith('partner:')?`<button type="button" class="partner-unlink" data-partner-unlink="${k.slice(8)}" title="협력업체 연결 제거" aria-label="협력업체 연결 제거">×</button>`:''}</span>`;
   // a block: `t` is one of the sheet's blocks (a key of REP_TTL) or, for a block of the page's own, its title as it is. A block of
   // the sheet writes the title the project gave it (schRepTtl), which can be changed while the overview is edited (thirty-sixth
   // round, owner: "수정 눌렀을때 핵심 지표, 사업성 지표같은 소제목들 텍스트도 수정가능하게"); `fk` says that files can be put to it.
-  const blk=(t,body,cls,fk)=>{ const key=REP_TTL[t]?t:'', ttl=key?schRepTtl(d,key):t;
-    return `<div class="rb ${cls||''}"${fk&&E?` data-fzone="${fk}"`:''}><div class="rt">${key&&E?`<span class="editable" contenteditable="true" data-k="ttl:${key}" data-ph="${esc(REP_TTL[key])}" title="소제목 수정">${esc(ttl)}</span>`:esc(ttl)}</div>${body}${key?schRepFileRows(d,key,E,!!fk):''}</div>`; };
+  const blk=(t,body,cls,fk,hint)=>{ const key=REP_TTL[t]?t:'', ttl=key?schRepTtl(d,key):t;
+    return `<div class="rb ${cls||''}"${fk&&E?` data-fzone="${fk}"`:''}><div class="rt">${key&&E?`<span class="editable" contenteditable="true" data-k="ttl:${key}" data-ph="${esc(REP_TTL[key])}" title="소제목 수정">${esc(ttl)}</span>`:esc(ttl)}${hint?`<small class="rhint rep-inline-hint">${esc(hint)}</small>`:''}</div>${body}${key?schRepFileRows(d,key,E,!!fk):''}</div>`; };
   // (thirty-fourth round, owner: "수정이랑 개요업로드를 최초자료일, 기준일 있는 곳으로 … 최초자료일이랑 기준일은 버튼 아래에 오게 하고 두 줄짜리로")
   // the first line: what the project is at the left (.rml); at the right (.rmr) the two buttons and, below them, the two dates, a line each.
   const meta=`<div class="rmeta"><div class="rml">${no?`<span class="m no">No. ${no}</span>`:''}<span class="m grp ${E?'pk':''}" ${E?'data-reppick="grp"':''}>${esc(REP_GRPS.includes(d.grp)?d.grp:'구분 없음')}${chev}</span>${E?`<button type="button" class="m fo ${d.focus?'on':''}" data-repfocus title="현재 집중 추진 중인 프로젝트로 표시합니다">집중 추진</button>`:d.focus?'<span class="m fo on">집중 추진</span>':''}
      <span class="m st ${E?'stpick':''}" ${E?'data-pickstatus':''}><b>추진 단계</b>${statusBadge(p.status)}${chev}</span><i class="sep"></i>
-     <span class="m who ${E?'pk':''}" ${E?'data-pickowner':''}><b>담당자</b>${av()}<span>${esc(d.owner)||'<span class="nil">미지정</span>'}</span>${chev}</span></div>
+     <span class="m who ${E?'pk':''}" ${E?'data-pickowner':''}><b>담당자</b>${av()}<span>${esc(d.owner)}</span>${chev}</span></div>
      <div class="rmr"><div class="rbt"><button class="sh-btn edit ${E?'on save':''}" data-editproj>${E?'저장':'수정'}</button>${E?`<button class="cancel" data-canceledit>취소</button>`:`<button class="sh-btn upx" data-schup title="PDF 또는 엑셀 문서로 이 프로젝트의 사업개요를 채웁니다">${svg('i-sch-fup',13,13)}개요 업로드</button>`}</div>
        <div class="rdt"><b>최초자료일</b>${cell('span','first','2026.01.01',d.first||(E?'':'-'))}<b>기준일</b>${cell('span','asof','2026.01.01',d.asof||(E?'':'-'))}</div></div></div>`;
-  const list=E?blk('메인 페이지 목록에 표시되는 값',`<div class="rlf">${lf('위치','lsite','site','시·도 시·군·구')}${lf('사업주체','ldev','dev')}${lf('대지면적(m²)','larea','area')}${lf('연면적(m²)','lgfa','gfa')}${lf('IT LOAD (수전용량)','lload','load')}</div><small class="rhint">프로젝트 카드와 표에 나오는 값입니다. 비워 두면 아래 표 · 지표의 값(흐리게 보이는 값)을 그대로 씁니다.</small>`,'rcells'):'';
+  const list=E?blk('메인 페이지 목록에 표시되는 값',`<div class="rlf">${lf('위치','lsite','site','시·도 시·군·구')}${lf('사업주체','ldev','dev')}${lf('대지면적(m²)','larea','area')}${lf('연면적(m²)','lgfa','gfa')}${lf('IT LOAD (수전용량)','lload','load')}</div>`,'rcells',null,'아래 사업 개요 표와 핵심 지표에서 수정하면 자동 반영됩니다. 위치는 메인 목록에서 시·군·구까지만 표시합니다.'):'';
   // the two rows of figures
   const stats=`<div class="rstats">${blk('kpi',kp('kpi',''))}${blk('fin',`<div style="--pc:${esc(p.color||'#1c1c1c')}">${kp('fin','fin')}</div>`)}</div>`;   // (thirty-sixth round) no files on the two rows of figures   // (twenty-ninth round) the note under the figures (finNote) and the line 출처 (src) are not shown or edited any more; both stay in the record
   // the map stands where the place is written: inside the row 위치 of the table (not for a place that is not known)
@@ -10332,7 +10732,7 @@ function schAIHead(pid){
  const p=PROJECTS[pid],d=headOf(pid),saved=d.aiOverview,E=!!schAIDraft;
  const report=E?schAIDraft.report:saved?.report;
  const no=schRepNos()[pid]||'';
- return '<div class="phead rep ai-overview '+(schProjectCompact(pid,E)?'collapsed ':'')+(E?'ed':'')+'"'+schRepPc(p)+'><div class="ttl"><h1 style="color:'+esc(p.color)+'">'+esc(p.full)+'</h1></div>'+schProjectDetailButton(pid,E)+'<div class="hr"></div><div class="rep-in"><div class="rmeta"><div class="rml"><span class="m no">No. '+no+'</span><span class="m grp">'+esc(d.grp||'구분 없음')+'</span>'+(d.focus?'<span class="m fo on">집중 추진</span>':'')+'<span class="m st"><b>추진 단계</b>'+statusBadge(p.status)+'</span><i class="sep"></i><span class="m who"><b>담당자</b>'+av()+'<span>'+esc(d.owner||p.owner||'미지정')+'</span></span></div><div class="rmr"><div class="rbt">'+(E?'<button type="button" class="sh-btn edit on" data-ai-direct="save">저장</button><button type="button" class="cancel" data-ai-direct="cancel">취소</button>':'<button type="button" class="sh-btn edit" data-ai-direct="edit">수정</button><button type="button" class="sh-btn upx" data-ai-open="upload">'+svg('i-sch-fup',13,13)+'AI 개요 업로드</button>')+'</div><div class="rdt"><b>최초자료일</b><span>'+esc(d.first||'-')+'</span><b>기준일</b><span>'+esc(d.asof||'-')+'</span></div></div></div>'+schAIReport(report,E)+(E?'<div class="ai-add-section"><select data-ai-new-type aria-label="추가할 내용 형식"><option value="paragraphs">문단</option><option value="bullets">목록</option><option value="metrics">지표</option><option value="table">표</option></select><button type="button" class="sh-btn" data-ai-action="add">＋ 항목 추가</button></div>':'')+'</div><div class="hr bt"></div></div>';
+ return '<div class="phead rep ai-overview '+(schProjectCompact(pid,E)?'collapsed ':'')+(E?'ed':'')+'"'+schRepPc(p)+'><div class="ttl"><h1 style="color:'+esc(p.color)+'">'+esc(p.full)+'</h1></div>'+schProjectDetailButton(pid,E)+'<div class="hr"></div><div class="rep-in"><div class="rmeta"><div class="rml"><span class="m no">No. '+no+'</span><span class="m grp">'+esc(d.grp||'구분 없음')+'</span>'+(d.focus?'<span class="m fo on">집중 추진</span>':'')+'<span class="m st"><b>추진 단계</b>'+statusBadge(p.status)+'</span><i class="sep"></i><span class="m who"><b>담당자</b>'+av()+'<span>'+esc(d.owner||p.owner||'')+'</span></span></div><div class="rmr"><div class="rbt">'+(E?'<button type="button" class="sh-btn edit on" data-ai-direct="save">저장</button><button type="button" class="cancel" data-ai-direct="cancel">취소</button>':'<button type="button" class="sh-btn edit" data-ai-direct="edit">수정</button><button type="button" class="sh-btn upx" data-ai-open="upload">'+svg('i-sch-fup',13,13)+'AI 개요 업로드</button>')+'</div><div class="rdt"><b>최초자료일</b><span>'+esc(d.first||'-')+'</span><b>기준일</b><span>'+esc(d.asof||'-')+'</span></div></div></div>'+schAIReport(report,E)+(E?'<div class="ai-add-section"><select data-ai-new-type aria-label="추가할 내용 형식"><option value="paragraphs">문단</option><option value="bullets">목록</option><option value="metrics">지표</option><option value="table">표</option></select><button type="button" class="sh-btn" data-ai-action="add">＋ 항목 추가</button></div>':'')+'</div><div class="hr bt"></div></div>';
 }
 function schAISetField(report,path,value){
  const keys=path.split('.');let node=report;for(const k of keys.slice(0,-1))node=node[k];const key=keys.at(-1);
@@ -11237,6 +11637,25 @@ function schLinkPick(el, it, k, candidates, word){
 }
 
 /* ---- schedule/ui/94-partner-projects.js ---- */
+// Column filters use live list data across all pages, never unused category history.
+function schPartnerFilterRows(except){
+ return PARTNERS.filter(p=>!p.trash&&
+  (except==='project'||!S.partnerProject||schPartnerProjects(p).includes(S.partnerProject))&&
+  (except==='category'||!S.partnerCat||partnerCategories(p.cat).includes(S.partnerCat))&&
+  matchQ(S.q.partner,p.name,p.cat,p.desc,p.body,p.site));
+}
+function schPartnerFilterProjects(){
+ const used=new Set(schPartnerFilterRows('project').flatMap(schPartnerProjects));
+ return orderedProjects().filter(id=>!PROJECTS[id].trash&&used.has(id));
+}
+function schPartnerFilterCategories(){
+ return [...new Set(schPartnerFilterRows('category').flatMap(p=>partnerCategories(p.cat)))].sort((a,b)=>a.localeCompare(b,'ko'));
+}
+const schPartnerCategoryTableBase=partnerTable;
+partnerTable=function(rows){
+ return schPartnerCategoryTableBase(rows).replace('<span><em>구분</em></span>',
+ '<span data-pt-category-filter><em>구분</em>'+svg('i-chev-d',8,4)+'</span>');
+};
 /* Research preview and shared partner/project relationships.
    PHEAD[project].partners is the single source of membership; partner rows derive their project tags. */
 function schResearchLeading(it){
@@ -11255,8 +11674,9 @@ function schResearchCategoryLabel(key,it){
 }
 function schResearchPreviewTags(it){return schResTagsOf(it).map(t=>schResearchCategoryLabel(t,it));}
 function schResearchPreviewText(it){return schResearchPreviewTags(it).map(t=>'['+t+']').concat(schResearchBodyTitle(it)).join(' ');}
-function schResearchPreviewTitle(it){
- return schResearchPreviewTags(it).map(t=>'<strong class="research-prefix">['+esc(t)+']</strong> ').join('')+
+function schResearchPreviewTitle(it,card=false){
+ const tags=schResearchPreviewTags(it);
+ return tags.map(t=>'<strong class="research-prefix">['+esc(t)+']</strong> ').join('')+(card&&tags.length?'<br class="research-title-break">':'')+
  '<span class="research-title-text">'+esc(schResearchBodyTitle(it)||'(제목 없음)')+'</span>';
 }
 function schResearchPrepareEdit(it){
@@ -11320,12 +11740,16 @@ document.addEventListener('click',async e=>{
  const off=e.target.closest&&e.target.closest('[data-pt-project-off]');
  if(off){e.preventDefault();e.stopImmediatePropagation();if(off.disabled)return;off.disabled=true;const pt=PARTNERS.find(p=>p.id===off.dataset.ptProjectOff&&!p.trash);
   try{if(pt&&await schPartnerToggleProject(pt,off.dataset.pid)){const scroll=$('#content').scrollTop;render(true);$('#content').scrollTop=scroll;if(S.panel===pt.id){const tags=$('#panel-pin .pt-projects');if(tags)tags.innerHTML=schPartnerProjectTags(pt,true);}}}finally{off.disabled=false;}return;}
- const el=e.target.closest&&e.target.closest('[data-pt-project-pick],[data-pt-project-filter],[data-pt-project-clear]');if(!el)return;
+ const el=e.target.closest&&e.target.closest('[data-pt-project-pick],[data-pt-project-filter],[data-pt-project-clear],[data-pt-category-filter]');if(!el)return;
  e.preventDefault();e.stopImmediatePropagation();
+ if(el.hasAttribute('data-pt-category-filter')){
+  menuPop(el,[{t:'전체 구분',k:'all',sel:!S.partnerCat,fn:()=>{S.partnerCat=null;S.ptPage=1;ptKeep(()=>render(true));}},
+   ...schPartnerFilterCategories().map((cat,i)=>({t:cat,k:'cat'+i,sel:S.partnerCat===cat,fn:()=>{S.partnerCat=cat;S.ptPage=1;ptKeep(()=>render(true));}}))],{cls:'sch-colmenu'});return;
+ }
  if(el.hasAttribute('data-pt-project-pick')){schPartnerProjectPick(el,PARTNERS.find(p=>p.id===el.dataset.ptProjectPick&&!p.trash));return;}
  if(el.hasAttribute('data-pt-project-clear')){S.partnerProject='';S.ptPage=1;ptKeep(()=>render(true));return;}
  menuPop(el,[{t:'전체 프로젝트',k:'all',sel:!S.partnerProject,fn:()=>{S.partnerProject='';S.ptPage=1;ptKeep(()=>render(true));}},
- ...orderedProjects().filter(id=>!PROJECTS[id].trash).map(id=>({t:PROJECTS[id].full||PROJECTS[id].tag,k:id,sel:S.partnerProject===id,fn:()=>{S.partnerProject=id;S.ptPage=1;ptKeep(()=>render(true));}}))],{cls:'sch-colmenu'});
+ ...schPartnerFilterProjects().map(id=>({html:pill({...PROJECTS[id],tag:PROJECTS[id].full||PROJECTS[id].tag},'nosq'),k:id,sel:S.partnerProject===id,fn:()=>{S.partnerProject=id;S.ptPage=1;ptKeep(()=>render(true));}}))],{cls:'sch-colmenu'});
 },true);
 
 document.addEventListener('click',e=>{
@@ -11984,6 +12408,97 @@ document.addEventListener('keydown',e=>{ if(!MP.open)return; const pv=$('#mp-pre
   if(e.key==='Enter'&&!e.isComposing&&e.target.dataset&&e.target.dataset.mpf){e.preventDefault();mpSave(e.target.dataset.mpf.split('.')[0]);return;}
   if(e.key!=='Tab'||popEl||$('#dlg'))return; const root=pv||$('#modal'); const f=[...root.querySelectorAll('button,input,select,textarea,a[href],[tabindex]:not([tabindex="-1"])')].filter(n=>!n.disabled&&!n.hidden&&n.type!=='hidden'&&n.offsetParent!==null); if(!f.length)return;
   const first=f[0], last=f[f.length-1], cur=document.activeElement; if(!root.contains(cur)){e.preventDefault();first.focus();} else if(e.shiftKey&&cur===first){e.preventDefault();last.focus();} else if(!e.shiftKey&&cur===last){e.preventDefault();first.focus();} },true);
+
+/* ---- mypage/20-members.js ---- */
+/* Member selection is transient; no live record is changed before confirmation. */
+const MEM_SELECTION = new Set();
+let memDeleting = false;
+const memCanDelete = id => canAdmin() && id !== sharedUser && (canOwner() || roleOf(id) !== '소유자');
+const memIds = () => Object.keys(sharedUsers).sort((a,b) => ({소유자:0,관리자:1,멤버:2}[roleOf(a)] - {소유자:0,관리자:1,멤버:2}[roleOf(b)]) || userName(a).localeCompare(userName(b),'ko'));
+const memRenderBase = renderPaneBase;
+renderPaneBase = function(pane) {
+  memRenderBase(pane);
+  if(pane !== 'members' || !canAdmin())return;
+  const ids=memIds(), eligible=ids.filter(memCanDelete);
+  for(const id of MEM_SELECTION)if(!eligible.includes(id))MEM_SELECTION.delete(id);
+  const root=$('#mbody .mem'); if(!root)return;
+  root.classList.add('mem-selectable');
+  const tools=root.querySelector('.tools');
+  tools.innerHTML='<span class="mem-count" aria-live="polite"></span><button type="button" class="mem-delete" data-member-delete>삭제</button>';
+  const head=root.querySelector('.tbl .hd > span');
+  const all=document.createElement('input'); all.type='checkbox'; all.dataset.memberAll=''; all.setAttribute('aria-label','전체 사용자 선택'); all.title='모든 페이지의 삭제 가능한 사용자 전체 선택';
+  head.prepend(all);
+  const pageIds=ids.slice((S.memPage-1)*10,S.memPage*10);
+  root.querySelectorAll('.tbl .rw').forEach((row,i)=>{
+    const id=pageIds[i]; if(!id)return;
+    const box=document.createElement('input'); box.type='checkbox'; box.dataset.memberCheck=id;
+    box.setAttribute('aria-label',userName(id)+' 선택'); box.disabled=!memCanDelete(id)||memDeleting;
+    if(!memCanDelete(id))box.title=id===sharedUser?'현재 로그인한 사용자는 삭제할 수 없습니다.':'소유자는 소유자만 삭제할 수 있습니다.';
+    row.querySelector('.nm').prepend(box);
+  });
+  memSyncSelection();
+};
+function memSyncSelection() {
+  const root=$('#mbody .mem'); if(!root)return;
+  const ids=memIds().filter(memCanDelete);
+  for(const id of MEM_SELECTION)if(!ids.includes(id))MEM_SELECTION.delete(id);
+  root.querySelectorAll('[data-member-check]').forEach(b=>{b.checked=MEM_SELECTION.has(b.dataset.memberCheck);b.disabled=memDeleting||!memCanDelete(b.dataset.memberCheck);});
+  const all=root.querySelector('[data-member-all]');
+  if(all){all.checked=!!ids.length&&ids.every(id=>MEM_SELECTION.has(id));all.indeterminate=MEM_SELECTION.size>0&&!all.checked;all.disabled=memDeleting||!ids.length;}
+  const del=root.querySelector('[data-member-delete]');if(del){del.disabled=memDeleting||!MEM_SELECTION.size;del.textContent=memDeleting?'삭제 중…':'삭제';}
+  const count=root.querySelector('.mem-count');if(count)count.textContent=MEM_SELECTION.size?MEM_SELECTION.size+'명 선택':'';
+}
+document.addEventListener('change',e=>{
+  const b=e.target;
+  if(b.matches('[data-member-all]')){MEM_SELECTION.clear();if(b.checked)memIds().filter(memCanDelete).forEach(id=>MEM_SELECTION.add(id));memSyncSelection();}
+  else if(b.matches('[data-member-check]')){if(b.checked&&memCanDelete(b.dataset.memberCheck))MEM_SELECTION.add(b.dataset.memberCheck);else MEM_SELECTION.delete(b.dataset.memberCheck);memSyncSelection();}
+});
+document.addEventListener('click',e=>{
+  if(!e.target.closest('[data-member-delete]')||memDeleting||!canAdmin())return;
+  const ids=[...MEM_SELECTION].filter(memCanDelete);if(!ids.length)return;
+  confirmDlg('선택한 사용자를 삭제하시겠습니까?',[
+    {t:'취소',fn:()=>{}},
+    {t:'삭제',pri:true,fn:()=>memDeleteSelected(ids)}
+  ]);
+  const d=$('#dlg');if(d){d.classList.add('mem-confirm');const b=d.querySelector('button');if(b)b.focus();}
+});
+async function memDeleteSelected(ids) {
+  if(memDeleting)return;memDeleting=true;memSyncSelection();
+  try {
+    const r=await apiFetch('/api/members/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ids})});
+    const data=await r.json();if(!r.ok)throw Error(data.error||'멤버를 삭제하지 못했습니다.');
+    sharedSeq++; sharedMeta(data);
+    for(const id of data.deleted||[]){delete MEMBERS_META[id];if(sharedBase['meta:members'])delete sharedBase['meta:members'][id];MEM_SELECTION.delete(id);}
+    sharedApply(data.records||{});
+    toast((data.deleted||[]).length+'명의 사용자를 삭제했습니다.');
+  } catch(err) {toast(err.message||'멤버를 삭제하지 못했습니다.');}
+  finally {memDeleting=false;if($('#mbody .mem'))renderPaneBase('members');}
+}
+/* Keep an open portal attached to its trigger, not to the viewport.
+   Preserve the initial placement (including above-trigger menus), without clamping it back
+   into view while scrolling. The menu's own option scrolling does not move it. */
+const memAnchoredOpenPop = openPop;
+openPop = function(anchor,html,opt={}) {
+  const p=memAnchoredOpenPop(anchor,html,opt);
+  if(p._anchor) {
+    const r=p._anchor.getBoundingClientRect();
+    p._scrollOrigin={left:r.left,top:r.top,x:parseFloat(p.style.left)||0,y:parseFloat(p.style.top)||0};
+  }
+  return p;
+};
+function memPositionOpenPop() {
+  const p=popEl, a=p&&p._anchor, o=p&&p._scrollOrigin;
+  if(!a||!o||!a.isConnected)return;
+  const r=a.getBoundingClientRect();
+  p.style.left=(o.x+r.left-o.left)+'px';
+  p.style.top=(o.y+r.top-o.top)+'px';
+}
+document.addEventListener('scroll',e=>{
+  if(!popEl||popEl.contains(e.target))return;
+  const a=popEl._anchor;
+  if(a&&(e.target===document||e.target===window||(e.target.contains&&e.target.contains(a))))memPositionOpenPop();
+},true);
+window.addEventListener('resize',memPositionOpenPop);
 </script><script>/* Test-only selection toolbar. Rollback: remove the build injection and this file.
    No settings, records or UI outside the single trial record are changed. */
 (()=>{
