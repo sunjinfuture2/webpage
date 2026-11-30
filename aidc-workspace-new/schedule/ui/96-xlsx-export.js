@@ -108,6 +108,6 @@ function schXlSpec(pid,parts,forms){ const P=PROJECTS[pid], name=P.full||pname(P
   sheets.sort((a,b)=>ORDER.indexOf(a.name)-ORDER.indexOf(b.name));
   for(const s of sheets)if(s.type==='table'&&!s.title)s.title=s.name;
   const fs=Object.values(form), kind=fs.length&&fs.every(f=>f==='full')?'FULL':fs.every(f=>f==='sum')?'요약':'맞춤';
-  return {project:name,exported:today,forms:form,sheets,file:`${schXSafe(pname(P))}_엑셀(${kind})_${today.replace(/-/g,'')}`}; }
+  return {project:name,exported:today,forms:form,sheets,kind,file:schXFileName(P,parts)}; }
 async function schXlGuideSave(pid,parts,forms){ const spec=schXlSpec(pid,parts,forms); if(!spec.sheets.length){ toast('엑셀로 낼 내용이 없습니다. 일정 · 조달 · 승인게이트 같은 항목을 골라주세요.',3600); return false; }
   toast('엑셀 파일을 만드는 중입니다…',20000); const X=await schXlsx(), bytes=await X.makeGuideBook(spec); schExpSave(spec.file+'.xlsx',new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})); return true; }

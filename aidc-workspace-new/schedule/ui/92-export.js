@@ -13,6 +13,14 @@ const schXLines=s=>Array.isArray(s)?s:String(s||'').split('\n').map(x=>x.trim())
 const schXDay=d=>d?dateDot(d):'';
 const schXHead=()=>`${SETTINGS.org||SETTINGS.wsName||'AIDC WorkSpace'}  Rev. Date: ${dateDot(TODAY)}`;
 const schXSafe=s=>String(s||'').replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim().slice(0,60)||'문서';
+// (fifty-second round) the name of every file a project's export gives, whatever its format: "<project> <part>_<the day it is
+// downloaded>" — owner, 2026-11-30: "파일명은 판교AIDC 마스터스케쥴 업무분장_(내려받는 날짜) 이런식으로 하고, 다른 파트 다운받을때도
+// 이런식으로". The project's name as the page shows it, written without spaces (판교AIDC, as the master workbook is named); one part
+// gives its own name (액션 일정 = 마스터스케쥴 업무분장, the master workbook's), several parts "프로젝트 보고서". 요약 / FULL is not in
+// the name (it is in the file: the Excel's __AIDC_EXPORT, the report's cover).
+const SCH_XFILE_PART={state:'진행 현황 요약',ov:'사업 개요',act:'마스터스케쥴 업무분장',proc:'외부설비 조달',gate:'승인게이트',evid:'근거 및 확약',meet:'미팅',part:'협력업체'};
+function schXFileName(P,parts){ const ps=(parts||[]).filter(k=>SCH_XFILE_PART[k]), proj=String(pname(P)||'').replace(/\s+/g,'')||'프로젝트';
+  return schXSafe(`${proj} ${ps.length===1?SCH_XFILE_PART[ps[0]]:'프로젝트 보고서'}`)+'_'+TODAY.replace(/-/g,''); }
 
 /* ---------- the overview of one project as blocks ---------- */
 function schXOverview(pid,full){ const h=headOf(pid), out=[];
@@ -127,7 +135,7 @@ function schXProjDoc(pid,opt){ const P=PROJECTS[pid], h=headOf(pid), r=schRepOf(
   const fs=sections.map(s=>fullOf(s.k)), kind=fs.length&&fs.every(Boolean)?'full':fs.some(Boolean)?'mix':'sum';
   sections.forEach((s,i)=>{ s.h=`${i+1}. ${s.h}`; });
   const no=schRepNos()[pid];
-  return {file:`${schXSafe(pname(P))}_보고서(${({sum:'요약',full:'FULL',mix:'맞춤'})[kind]})_${TODAY.replace(/-/g,'')}`,head:schXHead(),title:[P.full||pname(P),`프로젝트 보고서 · ${({sum:'요약형',full:'FULL',mix:'맞춤 구성'})[kind]}`],label:[no?'No. '+no:'',r.grp,r.stage].filter(Boolean).join('  |  '),sections}; }
+  return {file:schXFileName(P,opt.parts),head:schXHead(),title:[P.full||pname(P),`프로젝트 보고서 · ${({sum:'요약형',full:'FULL',mix:'맞춤 구성'})[kind]}`],label:[no?'No. '+no:'',r.grp,r.stage].filter(Boolean).join('  |  '),sections}; }
 // how much a document holds, section by section (the window's right side says it before the file is made)
 const schXMeasure=doc=>doc.sections.map(s=>{ let tables=0, lines=0, charts=0; for(const b of s.blocks){ if(b.k==='tbl'){ tables++; lines+=b.rows.length; } else if(b.k==='p'||b.k==='stat'||b.k==='note')lines++; else if(b.k==='img'&&b.gantt)charts++; } return {k:s.k||'',tables,lines,charts}; });
 

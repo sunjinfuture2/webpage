@@ -1632,3 +1632,31 @@ only in spaces, indents and empty lines (schDocBare) or when a cell of the list 
 
 - The overview's 개요 업로드 (`.rmeta .rbt .upx`) is drawn in the red of 내보내기 (#C4302B): its words, its pictogram and a frame of
   that red at 38 %, a pale red ground on hover. 수정 beside it stays grey.
+
+## The guides of 액션 일정's Excel, and the names of the files (owner, 2026-11-30, fifty-second round: "액션일정에서 엑셀로
+## 내보낼때는 이것들중에서 골라서 요약인지 풀인지 맞는 가이드에 따라 내보내게 … 파일명은 판교AIDC 마스터스케쥴 업무분장_(내려받는 날짜)
+## 이런식으로 하고, 다른 파트 다운받을때도 이런식으로")
+
+The owner sent three workbooks (NOT in the repository — they hold the project's data and people's names):
+
+| file | what it is | the guide of |
+|---|---|---|
+| 판교AIDC 마스터스케쥴 업무분장 v0.9.1 (2026-11-03) | the original master workbook, thirteen sheets (the fifteenth / forty-ninth rounds' guide workbook) | the source of both forms |
+| 판교 AIDC … 20261130 | the app's 액션 일정 in 요약: 마스터스케줄 with the phases only (rows 1–46, 127 merges) | **요약** |
+| 판교 AIDC … FULL 20261127 | the app's 액션 일정 in FULL: 마스터스케줄 (phases and tasks), 단계별업무분장 (32 columns), 업무연결 (19 columns) — the master's three sheets of the schedule, same heads and frozen corners | **FULL** (loads back unchanged) |
+
+Both were written by the app unchanged (ExcelJS's properties, nobody saved them in Excel). Compared cell by cell with what the
+app writes now: the same sheets, widths, heights, merges, fonts, fills and frames; only the data differs (the live 판교 has one
+task more). So schXlSpec / makeGuideBook stand as they are and are the guide: 요약 / FULL of 액션 일정 in the window of its own
+(내보내기 → 엑셀) and in the project's export window give exactly these. Change their look only to the owner's word.
+
+The name of every file of a project's export (schXFileName in 92-export.js; Excel, Word, PPT, and the title of the PDF's print
+window — the browser names the PDF after it, so the page lends the frame's title while it prints):
+
+- `<project><space><part>_<yyyymmdd>`: the project's name as the page shows it written without spaces (live: 판교AIDC), the day
+  it is downloaded (TODAY).
+- one part: 진행 현황 요약 / 사업 개요 / **마스터스케쥴 업무분장** (액션 일정, the owner's spelling and the master workbook's name) /
+  외부설비 조달 / 승인게이트 / 근거 및 확약 / 미팅 / 협력업체; several parts: 프로젝트 보고서.
+- 요약 / FULL is no longer in the name (the Excel keeps it in `__AIDC_EXPORT`, the report on its cover).
+- The A1 PDF of the window of its own is 마스터스케쥴 업무분장 too. The main page's export (AIDC 프로젝트 개발검토 리스트_…) and a
+  content panel's own export keep their names.

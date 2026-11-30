@@ -168,5 +168,5 @@ function schA1Fit(d){ for(const lw of d.querySelectorAll('.a1-lw')){ const p=lw.
     const top=ms.getBoundingClientRect().bottom-p.getBoundingClientRect().top+2.5*3.78, room=p.getBoundingClientRect().height-top-(A1.B+5)*3.78; lw.style.height=Math.max(20,room)+'px'; lk.style.height=Math.max(10,room-7*3.78-2)+'px';
     for(let s=1;s<=3&&lk.scrollWidth>lk.clientWidth+2;s++)lk.dataset.s=String(s); } }
 function schA1Doc(pid,opt,font){ const pages=schA1Pages(pid,opt); if(!pages.length)return ''; const c=PROJECTS[pid]||{};
-  return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${esc((c.tag||pname(c)||'')+' 액션 일정 A1')}</title><style>${font||''}html,body{margin:0;padding:0;background:#fff}${schA1Css(false)}<\/style><\/head><body>${pages.join('')}<\/body><\/html>`; }
+  return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${esc(schXFileName(c,['act']))}</title><style>${font||''}html,body{margin:0;padding:0;background:#fff}${schA1Css(false)}<\/style><\/head><body>${pages.join('')}<\/body><\/html>`; }
 function schA1Print(pid,opt){ const m=schModel(pid); if(!m||!m.plan.tasks.length){ toast('내보낼 일정이 없습니다.',2600); return; } schPrintFrame(font=>schA1Doc(pid,opt||{form:'sum'},font),'인쇄 창이 열립니다. 대상에서 ‘PDF로 저장’을 고르면 A1 가로 PDF가 됩니다.'); }

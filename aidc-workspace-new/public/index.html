@@ -9209,7 +9209,10 @@ function schExpPrint(doc){ schPrintFrame(font=>schExpHtml(doc,font),'인쇄 창�
 function schPrintFrame(htmlOf,say){ let font=''; try{ for(const sh of document.styleSheets){ let rules; try{rules=sh.cssRules;}catch(e){continue;} for(const r of rules)if(r.type===5&&/Pretendard/.test(r.cssText)){font+=r.cssText;} if(font)break; } }catch(e){}
   const old=document.getElementById('sch-print'); if(old)old.remove(); const fr=document.createElement('iframe'); fr.id='sch-print'; fr.setAttribute('aria-hidden','true'); fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden'; document.body.appendChild(fr);
   const d=fr.contentDocument; d.open(); d.write(htmlOf(font)); d.close(); toast(say,5200);
-  const go=()=>{ try{ if(typeof schA1Fit==='function')schA1Fit(d); fr.contentWindow.focus(); fr.contentWindow.print(); }catch(e){ toast('인쇄 창을 열지 못했습니다.',3200); } };
+  // the PDF is named by the browser after the title: the frame's (schXFileName) is lent to the page while the print window is open
+  const go=()=>{ const t0=document.title, back=()=>{ if(document.title!==t0)document.title=t0; };
+    try{ if(typeof schA1Fit==='function')schA1Fit(d); if(d.title)document.title=d.title; fr.contentWindow.addEventListener('afterprint',back); fr.contentWindow.focus(); fr.contentWindow.print(); }catch(e){ toast('인쇄 창을 열지 못했습니다.',3200); }
+    setTimeout(back,1500); };
   const imgs=[...d.images].filter(i=>!i.complete), ready=Promise.all([d.fonts&&d.fonts.ready?d.fonts.ready.catch(()=>{}):null,...imgs.map(i=>new Promise(ok=>{i.onload=i.onerror=ok;}))]);
   Promise.race([ready,new Promise(ok=>setTimeout(ok,2500))]).then(()=>setTimeout(go,60)); }
 
@@ -11447,6 +11450,14 @@ const schXLines=s=>Array.isArray(s)?s:String(s||'').split('\n').map(x=>x.trim())
 const schXDay=d=>d?dateDot(d):'';
 const schXHead=()=>`${SETTINGS.org||SETTINGS.wsName||'AIDC WorkSpace'}  Rev. Date: ${dateDot(TODAY)}`;
 const schXSafe=s=>String(s||'').replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim().slice(0,60)||'문서';
+// (fifty-second round) the name of every file a project's export gives, whatever its format: "<project> <part>_<the day it is
+// downloaded>" — owner, 2026-11-30: "파일명은 판교AIDC 마스터스케쥴 업무분장_(내려받는 날짜) 이런식으로 하고, 다른 파트 다운받을때도
+// 이런식으로". The project's name as the page shows it, written without spaces (판교AIDC, as the master workbook is named); one part
+// gives its own name (액션 일정 = 마스터스케쥴 업무분장, the master workbook's), several parts "프로젝트 보고서". 요약 / FULL is not in
+// the name (it is in the file: the Excel's __AIDC_EXPORT, the report's cover).
+const SCH_XFILE_PART={state:'진행 현황 요약',ov:'사업 개요',act:'마스터스케쥴 업무분장',proc:'외부설비 조달',gate:'승인게이트',evid:'근거 및 확약',meet:'미팅',part:'협력업체'};
+function schXFileName(P,parts){ const ps=(parts||[]).filter(k=>SCH_XFILE_PART[k]), proj=String(pname(P)||'').replace(/\s+/g,'')||'프로젝트';
+  return schXSafe(`${proj} ${ps.length===1?SCH_XFILE_PART[ps[0]]:'프로젝트 보고서'}`)+'_'+TODAY.replace(/-/g,''); }
 
 /* ---------- the overview of one project as blocks ---------- */
 function schXOverview(pid,full){ const h=headOf(pid), out=[];
@@ -11561,7 +11572,7 @@ function schXProjDoc(pid,opt){ const P=PROJECTS[pid], h=headOf(pid), r=schRepOf(
   const fs=sections.map(s=>fullOf(s.k)), kind=fs.length&&fs.every(Boolean)?'full':fs.some(Boolean)?'mix':'sum';
   sections.forEach((s,i)=>{ s.h=`${i+1}. ${s.h}`; });
   const no=schRepNos()[pid];
-  return {file:`${schXSafe(pname(P))}_보고서(${({sum:'요약',full:'FULL',mix:'맞춤'})[kind]})_${TODAY.replace(/-/g,'')}`,head:schXHead(),title:[P.full||pname(P),`프로젝트 보고서 · ${({sum:'요약형',full:'FULL',mix:'맞춤 구성'})[kind]}`],label:[no?'No. '+no:'',r.grp,r.stage].filter(Boolean).join('  |  '),sections}; }
+  return {file:schXFileName(P,opt.parts),head:schXHead(),title:[P.full||pname(P),`프로젝트 보고서 · ${({sum:'요약형',full:'FULL',mix:'맞춤 구성'})[kind]}`],label:[no?'No. '+no:'',r.grp,r.stage].filter(Boolean).join('  |  '),sections}; }
 // how much a document holds, section by section (the window's right side says it before the file is made)
 const schXMeasure=doc=>doc.sections.map(s=>{ let tables=0, lines=0, charts=0; for(const b of s.blocks){ if(b.k==='tbl'){ tables++; lines+=b.rows.length; } else if(b.k==='p'||b.k==='stat'||b.k==='note')lines++; else if(b.k==='img'&&b.gantt)charts++; } return {k:s.k||'',tables,lines,charts}; });
 
@@ -12096,7 +12107,7 @@ function schXlSpec(pid,parts,forms){ const P=PROJECTS[pid], name=P.full||pname(P
   sheets.sort((a,b)=>ORDER.indexOf(a.name)-ORDER.indexOf(b.name));
   for(const s of sheets)if(s.type==='table'&&!s.title)s.title=s.name;
   const fs=Object.values(form), kind=fs.length&&fs.every(f=>f==='full')?'FULL':fs.every(f=>f==='sum')?'요약':'맞춤';
-  return {project:name,exported:today,forms:form,sheets,file:`${schXSafe(pname(P))}_엑셀(${kind})_${today.replace(/-/g,'')}`}; }
+  return {project:name,exported:today,forms:form,sheets,kind,file:schXFileName(P,parts)}; }
 async function schXlGuideSave(pid,parts,forms){ const spec=schXlSpec(pid,parts,forms); if(!spec.sheets.length){ toast('엑셀로 낼 내용이 없습니다. 일정 · 조달 · 승인게이트 같은 항목을 골라주세요.',3600); return false; }
   toast('엑셀 파일을 만드는 중입니다…',20000); const X=await schXlsx(), bytes=await X.makeGuideBook(spec); schExpSave(spec.file+'.xlsx',new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})); return true; }
 
@@ -12343,7 +12354,7 @@ function schA1Fit(d){ for(const lw of d.querySelectorAll('.a1-lw')){ const p=lw.
     const top=ms.getBoundingClientRect().bottom-p.getBoundingClientRect().top+2.5*3.78, room=p.getBoundingClientRect().height-top-(A1.B+5)*3.78; lw.style.height=Math.max(20,room)+'px'; lk.style.height=Math.max(10,room-7*3.78-2)+'px';
     for(let s=1;s<=3&&lk.scrollWidth>lk.clientWidth+2;s++)lk.dataset.s=String(s); } }
 function schA1Doc(pid,opt,font){ const pages=schA1Pages(pid,opt); if(!pages.length)return ''; const c=PROJECTS[pid]||{};
-  return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${esc((c.tag||pname(c)||'')+' 액션 일정 A1')}</title><style>${font||''}html,body{margin:0;padding:0;background:#fff}${schA1Css(false)}<\/style><\/head><body>${pages.join('')}<\/body><\/html>`; }
+  return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${esc(schXFileName(c,['act']))}</title><style>${font||''}html,body{margin:0;padding:0;background:#fff}${schA1Css(false)}<\/style><\/head><body>${pages.join('')}<\/body><\/html>`; }
 function schA1Print(pid,opt){ const m=schModel(pid); if(!m||!m.plan.tasks.length){ toast('내보낼 일정이 없습니다.',2600); return; } schPrintFrame(font=>schA1Doc(pid,opt||{form:'sum'},font),'인쇄 창이 열립니다. 대상에서 ‘PDF로 저장’을 고르면 A1 가로 PDF가 됩니다.'); }
 </script><script>
 /* ---- mypage/10-mypage.js ---- */

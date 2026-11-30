@@ -218,6 +218,9 @@ function schExpPrint(doc){ schPrintFrame(font=>schExpHtml(doc,font),'인쇄 창�
 function schPrintFrame(htmlOf,say){ let font=''; try{ for(const sh of document.styleSheets){ let rules; try{rules=sh.cssRules;}catch(e){continue;} for(const r of rules)if(r.type===5&&/Pretendard/.test(r.cssText)){font+=r.cssText;} if(font)break; } }catch(e){}
   const old=document.getElementById('sch-print'); if(old)old.remove(); const fr=document.createElement('iframe'); fr.id='sch-print'; fr.setAttribute('aria-hidden','true'); fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden'; document.body.appendChild(fr);
   const d=fr.contentDocument; d.open(); d.write(htmlOf(font)); d.close(); toast(say,5200);
-  const go=()=>{ try{ if(typeof schA1Fit==='function')schA1Fit(d); fr.contentWindow.focus(); fr.contentWindow.print(); }catch(e){ toast('인쇄 창을 열지 못했습니다.',3200); } };
+  // the PDF is named by the browser after the title: the frame's (schXFileName) is lent to the page while the print window is open
+  const go=()=>{ const t0=document.title, back=()=>{ if(document.title!==t0)document.title=t0; };
+    try{ if(typeof schA1Fit==='function')schA1Fit(d); if(d.title)document.title=d.title; fr.contentWindow.addEventListener('afterprint',back); fr.contentWindow.focus(); fr.contentWindow.print(); }catch(e){ toast('인쇄 창을 열지 못했습니다.',3200); }
+    setTimeout(back,1500); };
   const imgs=[...d.images].filter(i=>!i.complete), ready=Promise.all([d.fonts&&d.fonts.ready?d.fonts.ready.catch(()=>{}):null,...imgs.map(i=>new Promise(ok=>{i.onload=i.onerror=ok;}))]);
   Promise.race([ready,new Promise(ok=>setTimeout(ok,2500))]).then(()=>setTimeout(go,60)); }
