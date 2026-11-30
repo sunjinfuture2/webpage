@@ -1627,3 +1627,8 @@ only in spaces, indents and empty lines (schDocBare) or when a cell of the list 
   loads back), 내보내기. Both files can go at once (the Excel first, then the print window).
 - The export window: the row 액션 일정 has a button 워크 (`[data-xwwk]`, "워크 전체" / "W3" / "워크 n개") with the same list
   (`.xw-wk-pop`, above the dialog); the PDF prints the part as the A1 sheets of those works. Word, PPT and 엑셀 keep the whole schedule.
+
+### 개요 업로드 in red (owner, 2026-11-30: "개요업로드 버튼 빨간색으로 칠해줘")
+
+- The overview's 개요 업로드 (`.rmeta .rbt .upx`) is drawn in the red of 내보내기 (#C4302B): its words, its pictogram and a frame of
+  that red at 38 %, a pale red ground on hover. 수정 beside it stays grey.
