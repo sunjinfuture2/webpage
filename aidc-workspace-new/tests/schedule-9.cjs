@@ -147,7 +147,7 @@ function unzip(buf) { const out = {}; let p = buf.lastIndexOf(Buffer.from([0x50,
   check('the switch to the dark mode is a moon in the top bar, beside the member\'s profile (no 미리보기 badge any more; not an entry of the profile menu); it turns the whole page dark through one filter, the setting is the member\'s own and this browser remembers it; the button then shows a sun, the way back', th0.btn && th0.between && !th0.dark && /다크 모드로/.test(th0.title) && th1.dark && /invert\(0\.93\) hue-rotate\(180deg\)/.test(th1.root) && th1.pref === 'dark' && th1.ls === 'dark' && /라이트 모드로/.test(th1.title) && th1.sun && th1b.join() === '계정,수신함,설정,휴지통,로그아웃', { th0, th1, th1b });
   await ev(() => themeSet('light')); await flush(); await sleep(400);
   const captured=Promise.withResolvers(), release=Promise.withResolvers();
-  await a.route('**/api/state',async route=>{
+  await a.route(/\/api\/state(\?|$)/,async route=>{
     const snapshot=await route.fetch();
     captured.resolve();
     await release.promise;
