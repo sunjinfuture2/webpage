@@ -56,7 +56,7 @@ const xlsxV=createHash('sha256').update(xlsx.outputFiles[0].text).digest('hex').
 {const dir=path.join(here,'node_modules/exceljs');const meta=JSON.parse(await fs.readFile(path.join(dir,'package.json'),'utf8'));
  await fs.writeFile(new URL('public/schedule.licenses.txt',root),`Third-party software bundled in schedule-xlsx.js\n\n${'='.repeat(78)}\n${meta.name} ${meta.version} (${meta.license})\n${'='.repeat(78)}\n${(await fs.readFile(path.join(dir,'LICENSE'),'utf8')).trim()}\n\nThe ExcelJS browser build contains its own dependencies (JSZip, saxes, readable-stream and others), each under the licence stated in its source header.\n`);}
 const schedCss=await fs.readFile(new URL('schedule/schedule.css',root),'utf8'), mobileCss=await fs.readFile(new URL('schedule/mobile.css',root),'utf8');   // mobile.css: the page on a phone (html.mob), after every other sheet
-const myCss=await fs.readFile(new URL('mypage/mypage.css',root),'utf8');
+const myCss=(await fs.readFile(new URL('mypage/mypage.css',root),'utf8'))+'\n'+await fs.readFile(new URL('mypage/audit.css',root),'utf8');
 let schedUi='';
 for(const f of (await fs.readdir(new URL('schedule/ui/',root))).filter(n=>n.endsWith('.js')).sort())schedUi+='\n/* ---- schedule/ui/'+f+' ---- */\n'+await fs.readFile(new URL('schedule/ui/'+f,root),'utf8');
 if(/<\/script/i.test(schedUi))throw new Error('build-shared: schedule/ui must not contain a closing script tag');
@@ -98,3 +98,6 @@ console.log(`Built and syntax checked. Seed records: ${Object.keys(JSON.parse(se
 
 // PPTX text reader, loaded only by the AI trial overview.
 await build({entryPoints:[path.join(here,'ai-documents.js')],absWorkingDir:here,bundle:true,format:'iife',minify:true,target:['es2020'],outfile:path.join(here,'public/ai-documents.js')});
+
+// Lazy Excel export for administrator audit records; no external service receives logs.
+await build({entryPoints:[path.join(here,'audit-export.js')],absWorkingDir:here,bundle:true,format:'iife',minify:true,target:['es2020'],platform:'browser',outfile:path.join(here,'public/audit-export.js')});

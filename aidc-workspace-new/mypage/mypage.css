@@ -154,7 +154,7 @@ html.mp-calm *,html.mp-calm *::before,html.mp-calm *::after{transition:none!impo
 .mp-n.unread .ln .ti{font-weight:600}
 .mp-n .ln .ti:hover{background:#e6e6e6}
 .mp-n .ln .gone{color:#939393}
-.mp-n .cm{margin:6px 0 0 29px;font-size:14px;color:#939393;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:900px}
+.mp-n .cm{margin:6px 0 0 29px;font-size:14px;color:#939393;white-space:pre-wrap;overflow-wrap:anywhere;max-width:900px}
 .mp-n .cm b{font-weight:500}
 .mp-n .rp{display:flex;align-items:center;margin:6px 0 0 29px;height:26px;cursor:pointer}
 .mp-n .rp .avatar{width:22px;height:22px;margin-left:4px}

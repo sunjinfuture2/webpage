@@ -705,7 +705,7 @@ html.tok-wait #login > *{visibility:hidden}
 .props .pr .v .copy-url:hover{color:#4f4f4f;background:#f3f3f3}
 .props .pr .v .cmt{color:var(--t2)}
 .props .pr .v input,.props .pr .v select{font-size:15px;color:var(--t2);border:1px solid #e3e3e3;border-radius:3px;padding:1px 6px;outline:none;background:#fff}
-.cmt-row{position:absolute;left:-0.5px;display:flex;align-items:flex-start;cursor:pointer}
+.cmt-row{position:absolute;left:-0.5px;right:0;min-height:24px;display:flex;align-items:flex-start;cursor:text}
 .cmt-row .avatar{width:21.6px;height:21.6px}
 .cmt-row .tx{margin:0.7px 0 0 8.9px;font-size:15px;color:#939393}
 .cmt-row input{margin:-1px 0 0 8.9px;font-size:15px;border:0;outline:none;width:600px;color:var(--ink)}
@@ -723,7 +723,7 @@ html.tok-wait #login > *{visibility:hidden}
 .panel .ititle{left:113.5px;top:137.9px;right:116px}
 .props .rcol{margin-top:-1px}
 .panel .props{left:114.8px;top:calc(224.9px + var(--tshift,0px))}
-.panel .cmt-row{left:114.3px}
+.panel .cmt-row{left:114.3px;right:87px}
 .panel .ihr{left:116px;right:87px;width:auto}
 .panel .ibody{left:115.3px;right:84px;width:auto;padding-bottom:114px}
 .panel .ibody.ed{padding-bottom:114px}
@@ -731,7 +731,7 @@ html.tok-wait #login > *{visibility:hidden}
 .ipage .ihead{top:87.1px;left:-8px;width:calc(1344.2px + var(--d))}
 .ipage .ititle{left:-2.9px;top:125.7px;right:60px}
 .ipage .props{left:-1.6px;top:calc(212.7px + var(--tshift,0px));grid-template-columns:562.5px 449px}
-.ipage .cmt-row{left:-2.1px}
+.ipage .cmt-row{left:-2.1px;right:auto;width:calc(1337.3px + var(--d))}
 .ipage .ihr{left:-0.3px;width:calc(1337.3px + var(--d))}
 .ipage .ibody{left:-1px;width:calc(1337px + var(--d));padding-bottom:145px}
 /* partner / archive detail panel variants */
@@ -785,7 +785,7 @@ html.tok-wait #login > *{visibility:hidden}
 .inb .ln .ti:hover{background:#f2f2f2}
 .inb.unread .ln .ti:hover{background:#e6e6e6}
 .inb .ln .dlbtn{position:absolute;left:654.1px;top:-1.5px;width:157px;height:32.1px;font-size:14px;gap:6.9px}
-.inb .cm{margin:11.4px 0 0 0;font-size:15px;color:#939393;white-space:nowrap}
+.inb .cm{margin:11.4px 0 0 0;font-size:15px;color:#939393;white-space:pre-wrap;overflow-wrap:anywhere}
 .inb.stack .cm{margin-top:7.8px}
 .inb .cm b{font-weight:500}
 .inb.reply{padding-bottom:24.4px}
@@ -1072,7 +1072,7 @@ html{overflow:hidden}
 .props .pr .v [data-pick="end"]:hover,.props .pr .v [data-pick="date"]:hover{background:#efefef}
 .ititle.ed{white-space:pre-wrap}
 .cmt-list .c .cb{min-width:0;line-height:21px}
-.cmt-list .c .ct{word-break:break-word}
+.cmt-list .c .ct{word-break:break-word;white-space:pre-wrap}
 .cmt-list .c .cact{margin-left:10px;display:none;gap:2px}
 .cmt-list .c:hover .cact{display:inline-flex}
 .cmt-list .c .cact button{font-size:12px;color:#8e8e8e;padding:0 5px;border-radius:3px}
@@ -1198,7 +1198,7 @@ html{overflow:hidden}
 .partner-body .editable{outline:none}
 .partner-body .editable:empty:before{content:attr(data-ph);color:#b5b5b5}
 
-.comment-compose{font:inherit;color:var(--ink);background:transparent;border:0;outline:none;resize:none;overflow:hidden;box-sizing:border-box;min-height:44px;max-width:100%;width:600px;margin-left:9px;white-space:pre-wrap}
+.comment-compose{font:inherit;color:var(--ink);background:transparent;border:0;outline:none;resize:none;overflow:hidden;box-sizing:border-box;min-height:24px;height:24px;line-height:24px;padding:0;max-width:100%;width:600px;margin-left:9px;white-space:pre-wrap}
 .upd-tabs{display:flex;gap:8px;overflow-x:auto;border-bottom:1px solid #ddd;margin-bottom:18px}
 .upd-tabs button{font:inherit;white-space:nowrap;border:0;background:transparent;color:inherit;padding:10px 12px;cursor:pointer}
 .upd-tabs [aria-selected="true"]{font-weight:700;border-bottom:2px solid currentColor}
@@ -1209,6 +1209,8 @@ html{overflow:hidden}
 #up-status{padding:12px 0;color:#888}#up-more[hidden]{display:none}
 
 .mp-n .rp:has(.comment-compose),.inb .rp:has(.comment-compose){height:auto;min-height:28px;align-items:flex-start}
+.cmt-row .comment-compose{flex:1;min-width:0;width:0}
+.cmt-row .avatar{flex-shrink:0}
 </style>
 </head>
 <body>
@@ -2611,7 +2613,7 @@ document.addEventListener('click',async e=>{
   if(el=q('[data-inbox-cb]')){const id=el.dataset.inboxCb;const on=(INBOX_STATE.checked||[]).includes(id);INBOX_STATE.checked=on?INBOX_STATE.checked.filter(x=>x!==id):(INBOX_STATE.checked||[]).concat(id);if(!on)markRead([id]);renderPane('inbox');return;}
   if(el=q('[data-readall]')){markRead(notifications().map(n=>n.id));renderPane('inbox');toast('모두 읽음으로 표시했습니다.');return;}
   if(el=q('[data-inbox-open]')){const n=notifications().find(x=>x.id===el.dataset.inboxOpen);if(!n)return;markRead([n.id]);closeModal();openPanel(n.item);return;}
-  if(el=q('[data-inbox-reply]')){if(el.querySelector('textarea'))return;const n=notifications().find(x=>x.id===el.dataset.inboxReply);const it=n&&ITEMS.find(x=>x.id===n.item);if(!it)return;el.innerHTML=`${svg('i-reply',11.6,19.2,'')}${av()}<textarea class="comment-compose" rows="2" placeholder="답글을 입력하고 ${cmtHint()} · 해당 글의 댓글로 등록됩니다"></textarea>`;const inp=el.querySelector('textarea');inp.focus();commentGrow(inp);inp.onkeydown=ev=>{if(ev.isComposing)return; if(ev.key==='Enter'&&ev.shiftKey){return;}if(cmtSend(ev)&&inp.value.trim()){ev.preventDefault();it.comments=(it.comments||[]).concat({id:'c'+crypto.randomUUID().slice(0,8),authorId:sharedUser,who:sharedName,text:inp.value.trim(),ts:new Date().toISOString()});markRead([n.id]);renderPane('inbox');toast('댓글을 등록했습니다.');}if(ev.key==='Escape'){ev.stopPropagation();renderPane('inbox');}};return;}
+  if(el=q('[data-inbox-reply]')){const existing=el.querySelector('textarea');if(existing){existing.focus({preventScroll:true});return;}const n=notifications().find(x=>x.id===el.dataset.inboxReply);const it=n&&ITEMS.find(x=>x.id===n.item);if(!it)return;el.innerHTML=`${svg('i-reply',11.6,19.2,'')}${av()}<textarea class="comment-compose" rows="1" aria-label="답글 작성" title="Enter 등록 · Shift+Enter 줄바꿈" placeholder="답글 추가"></textarea>`;const inp=el.querySelector('textarea');inp.focus({preventScroll:true});commentGrow(inp);inp.onkeydown=ev=>{if(ev.isComposing)return; if(ev.key==='Enter'&&ev.shiftKey){return;}if(cmtSend(ev)&&inp.value.trim()){ev.preventDefault();it.comments=(it.comments||[]).concat({id:'c'+crypto.randomUUID().slice(0,8),authorId:sharedUser,who:sharedName,text:inp.value.trim(),ts:new Date().toISOString()});markRead([n.id]);renderPane('inbox');toast('댓글을 등록했습니다.');}if(ev.key==='Escape'){ev.stopPropagation();renderPane('inbox');}};return;}
   if(el=q('[data-role]')){const id=el.dataset.role;if(!canOwner())return;menuPop(el,['소유자','관리자','멤버'].map(r=>({t:r,k:r,sel:roleOf(id)===r,fn:()=>{if(roleOf(id)==='소유자'&&r!=='소유자'&&Object.keys(MEMBERS_META).filter(k=>roleOf(k)==='소유자').length<=1){toast('소유자는 한 명 이상 있어야 합니다. 먼저 다른 멤버를 소유자로 지정하세요.',2800);return;}MEMBERS_META[id]={...(MEMBERS_META[id]||{}),role:r};renderPane('members');}})));return;}
   if(el=q('[data-addmember]')){openPop(el,`<div class="hd">멤버 추가</div><div class="msg" style="padding-top:0;max-width:300px">미리 등록해 두면 그 사번으로 바로 로그인할 수 있습니다.<input id="nm-id" placeholder="사번" style="margin-top:8px"><input id="nm-name" placeholder="이름 (예: 홍길동 대리)" style="margin-top:6px"><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button class="it" data-nm="cancel">취소</button><button class="it" data-nm="ok" style="background:#0068ff;color:#fff">추가</button></div></div>`);$('#nm-id').focus();return;}
   if(el=q('[data-nm]')){if(el.dataset.nm==='ok'){const id=$('#nm-id').value.trim(),n=$('#nm-name').value.trim();if(!id){$('#nm-id').focus();return;}if(!n){$('#nm-name').focus();return;}try{await sharedAddUser(id,n);closePop();S.memPage=1;renderPane('members');toast('멤버를 추가했습니다.');}catch(err){toast(err.message||'멤버를 추가하지 못했습니다.',2600);}}else closePop();return;}
@@ -2908,7 +2910,7 @@ function commentGrow(inp){
 document.addEventListener('input',e=>commentGrow(e.target),true);
 window.addEventListener('resize',()=>document.querySelectorAll('.comment-compose').forEach(commentGrow));
 
-function startComment(el,it){ if(el.querySelector('textarea'))return; el.innerHTML=`${av()}<textarea class="comment-compose" rows="2" placeholder="댓글을 입력하고 ${cmtHint()} · @로 멘션"></textarea>`; const inp=el.querySelector('textarea'); inp.focus();commentGrow(inp);
+function startComment(el,it){ const existing=el.querySelector('textarea');if(existing){existing.focus({preventScroll:true});return;} el.innerHTML=`${av()}<textarea class="comment-compose" rows="1" aria-label="댓글 작성" title="Enter 등록 · Shift+Enter 줄바꿈 · @로 멘션" placeholder="댓글 추가"></textarea>`; const inp=el.querySelector('textarea'); inp.focus({preventScroll:true});commentGrow(inp);
   let mp=null; const closeMp=()=>{if(mp){mp.remove();mp=null;}};
   const showMp=()=>{const v=inp.value.slice(0,inp.selectionStart); const m=v.match(/@([^@\s]*)$/); if(!m){closeMp();return;} const q=m[1]; const list=Object.keys(PEOPLE).filter(k=>PEOPLE[k].includes(q)); if(!list.length){closeMp();return;} if(!mp){mp=document.createElement('div');mp.className='pop mention-pop';document.body.appendChild(mp);} const r=inp.getBoundingClientRect(); mp.style.left=r.left+'px'; mp.style.top=(r.bottom+6)+'px'; mp.innerHTML=`<div class="hd">멤버 멘션</div>${list.map((k,i)=>`<div class="it ${i===0?'sel':''}" data-mk="${k}">${av('av15')}${esc(PEOPLE[k])}</div>`).join('')}`;
     mp.querySelectorAll('.it').forEach(x=>x.onmousedown=ev=>{ev.preventDefault();pick(x.dataset.mk);});};

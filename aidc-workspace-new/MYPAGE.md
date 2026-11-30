@@ -119,3 +119,7 @@ Done = built and covered by `tests/mypage-1.cjs` (82 checks). Part = the part th
 - **The v2 REST API of chapter 18**: the page still syncs through `/api/change`; the rules of the specification were put into
   that path instead of adding a second API beside it.
 - **Automatic purge**: not covered by a test (it runs at most hourly inside the Worker); read `purgeTrash()`.
+
+
+## Audit log, 2026-11-30
+Administrator audit UI and server storage are described in AUDIT.md. mypage/30-audit.js replaces the legacy audit pane; audit-service.mjs owns authorization, filtering, history migration, retention and immutable records.

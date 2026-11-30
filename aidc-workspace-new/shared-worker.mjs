@@ -1,3 +1,4 @@
+import {auditInit,auditContext,auditWrite,auditChange,auditRoute,auditMaintenance,auditAdmin} from './audit-service.mjs';
 import { movePartnerDescriptions } from './partner-description-migration.mjs';
 import { ensureAIProject, aiProjectRoute } from './ai-project.mjs';
 import seedText from './seed.json';
@@ -99,6 +100,7 @@ export class Workspace {
     try { this.sql.exec("UPDATE live_sessions SET sid=lower(hex(randomblob(8))) WHERE sid IS NULL OR sid=''"); } catch { }
     this.sql.exec('CREATE TABLE IF NOT EXISTS edit_locks (id TEXT PRIMARY KEY, token TEXT, employee TEXT, expires INTEGER)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS history (id INTEGER PRIMARY KEY AUTOINCREMENT, employee TEXT, changed TEXT, at TEXT)');
+    auditInit(this);
     this.sql.exec('CREATE TABLE IF NOT EXISTS files (id TEXT PRIMARY KEY, name TEXT NOT NULL, type TEXT, size INTEGER, item TEXT, employee TEXT, at TEXT, data BLOB)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS versions (id INTEGER PRIMARY KEY AUTOINCREMENT, item TEXT, at TEXT, employee TEXT, title TEXT, body TEXT, ed INTEGER, kind TEXT)');
     this.sql.exec('CREATE INDEX IF NOT EXISTS versions_item ON versions (item, id)');
@@ -223,7 +225,7 @@ export class Workspace {
     this.sql.exec('DELETE FROM live_sessions WHERE expires<?', now);
     this.sql.exec('DELETE FROM edit_locks WHERE expires<? OR token NOT IN (SELECT token FROM live_sessions WHERE seen>?)', now, now - PRESENCE_MS);
     this.sql.exec('DELETE FROM co_locks WHERE expires<? OR token NOT IN (SELECT token FROM live_sessions WHERE seen>?)', now, now - PRESENCE_MS); this.promote();
-    if (now - this.lastPurge > 3600000) { this.lastPurge = now; this.purgeTrash(); }
+    if (now - this.lastPurge > 3600000) { this.lastPurge = now; this.purgeTrash(); auditMaintenance(this); }
   }
   // Items that have sat in the trash for TRASH_DAYS are removed for good, together with their attachments.
   purgeTrash() {
@@ -304,13 +306,16 @@ export class Workspace {
 
       if (path === '/api/login' && req.method === 'POST') {
         const { employee, name, remember } = await req.json(); const id = String(employee || '').trim().normalize('NFKC').toUpperCase();
-        if (!/^[A-Z0-9_-]{1,40}$/.test(id)) return json({ error: '사번은 영문·숫자·하이픈·밑줄로 입력하세요.' }, 400);
-        if (this.sql.exec('SELECT employee FROM removed_users WHERE employee=?', id).toArray().length) return json({ error: '삭제된 멤버입니다. 관리자에게 문의하세요.' }, 403);
+        if (!/^[A-Z0-9_-]{1,40}$/.test(id)) {auditWrite(this,auditContext(this,req,'anonymous'),{kind:'account.login_failed',result:'failure'});return json({ error: '사번은 영문·숫자·하이픈·밑줄로 입력하세요.' }, 400);}
+        if (this.sql.exec('SELECT employee FROM removed_users WHERE employee=?', id).toArray().length) {auditWrite(this,auditContext(this,req,id),{kind:'account.login_failed',result:'denied',risk:'attention',targetId:'user:'+id});return json({ error: '삭제된 멤버입니다. 관리자에게 문의하세요.' }, 403);}
         this.cleanup();
         const saved = this.sql.exec('SELECT name FROM users WHERE employee=?', id).toArray()[0]; const display = String(saved?.name || name || '').trim();
-        if (!display || display.length > 40) return json({ error: '처음 로그인할 때 이름을 입력하세요. (40자 이내)' }, 400);
+        if (!display || display.length > 40) {auditWrite(this,auditContext(this,req,id),{kind:'account.login_failed',result:'failure',targetId:'user:'+id});return json({ error: '처음 로그인할 때 이름을 입력하세요. (40자 이내)' }, 400);}
+        const loginAud=auditContext(this,req,id);loginAud.actor.name=display;
         const token = crypto.randomUUID(); const now = Date.now();
         this.sql.exec('INSERT OR IGNORE INTO users VALUES (?,?)', id, display);
+        if(!saved)auditWrite(this,loginAud,{kind:'account.create',targetId:'user:'+id,targetName:display});
+        auditWrite(this,loginAud,{kind:'account.login',targetId:'user:'+id,targetName:display});
         this.sql.exec('INSERT INTO live_sessions (token,employee,expires,seen,created,ua,sid) VALUES (?,?,?,?,?,?,?)', token, id, now + this.sessionMs(), now, now, String(req.headers.get('User-Agent') || '').slice(0, 300), crypto.randomUUID().replace(/-/g, '').slice(0, 16));
         // 자동 로그인 (2026-11-26): a login without it gets a file cookie that ends with the browser; pages of an older build send nothing = kept
         const keep = remember === false ? 0 : 1; try { this.sql.exec('UPDATE live_sessions SET keep=? WHERE token=?', keep, token); } catch { }
@@ -325,10 +330,13 @@ export class Workspace {
       if (!session) return json({ error: '로그인이 필요합니다.' }, 401);
       this.sql.exec('UPDATE live_sessions SET expires=?, seen=? WHERE token=?', now + this.sessionMs(), now, token);
       const me = session.employee;
+      const aud = auditContext(this,req,me);
+      if(path.startsWith('/api/audit'))return auditRoute(this,req,me);
       if (path === '/api/state') { try { this.sql.exec("UPDATE live_sessions SET ua=? WHERE token=? AND (ua IS NULL OR ua='')", String(req.headers.get('User-Agent') || '').slice(0, 300), token); } catch { } }
 
-      if (path.startsWith('/api/ai-project/')) return aiProjectRoute(this,req,me,token);
+      if (path.startsWith('/api/ai-project/')) {const result=await aiProjectRoute(this,req,me,token);if(req.method==='POST')auditWrite(this,aud,{kind:'system.ai',targetId:path,targetName:'AI 프로젝트 작업',result:result.ok?'success':'failure'});return result;}
       if (path === '/api/logout') {
+        auditWrite(this,aud,{kind:'account.logout',targetId:'user:'+me,targetName:aud.actor.name});
         this.sql.exec('DELETE FROM live_sessions WHERE token=?', token); this.sql.exec('DELETE FROM edit_locks WHERE token=?', token); this.sql.exec('DELETE FROM co_locks WHERE token=?', token); this.promote();
         this.broadcast({ locks: this.locks() });
         return json({ ok: true }, 200, { 'Set-Cookie': fileCookie(req, '', 0) });
@@ -368,12 +376,14 @@ export class Workspace {
         if (rows.length) { const gone = new Set(rows.map(s => s.token)); this.promote();
           for (const ws of this.ctx.getWebSockets()) { try { if (gone.has(ws.deserializeAttachment()?.token)) ws.close(4001, 'Session ended'); } catch { } }
           this.sql.exec('INSERT INTO history(employee,changed,at) VALUES (?,?,?)', me, JSON.stringify({ event: 'logout-other', title: rows.length + '개 기기' }), new Date().toISOString());
+          auditWrite(this,aud,{kind:'account.logout-other',targetId:'user:'+me,targetName:aud.actor.name,after:{devices:rows.length}});
           this.broadcast({ locks: this.locks() }); }
         return json({ ended: rows.length });
       }
       if (path === '/api/me' && req.method === 'POST') { // change my own display name
         const name = String((await req.json()).name || '').trim();
         if (!name || name.length > 40 || /[\u0000-\u001f\u007f]/.test(name)) return json({ error: '이름은 1~40자로 입력하세요. (제어문자는 쓸 수 없습니다)' }, 400);
+        auditWrite(this,aud,{kind:'account.profile',targetId:'user:'+me,targetName:aud.actor.name,field:'이름',before:aud.actor.name,after:name});
         this.sql.exec('UPDATE users SET name=? WHERE employee=?', name, me); this.broadcast({ users: this.users(), formerUsers: this.formerUsers() });
         return json({ name, users: this.users(), formerUsers: this.formerUsers() });
       }
@@ -390,6 +400,7 @@ export class Workspace {
         const members = {...R.m}, at = new Date().toISOString();
         this.ctx.storage.transactionSync(() => {
           for (const id of ids) {
+            auditWrite(this,aud,{kind:'account.delete',targetId:'user:'+id,targetName:users[id],risk:'important'});
             this.sql.exec('INSERT OR REPLACE INTO removed_users VALUES (?,?,?)', id, users[id], at);
             this.sql.exec('DELETE FROM live_sessions WHERE employee=?', id);
             this.sql.exec('DELETE FROM edit_locks WHERE employee=?', id);
@@ -412,7 +423,8 @@ export class Workspace {
         if (!name || name.length > 40) return json({ error: '이름은 1~40자로 입력하세요.' }, 400);
         if (this.sql.exec('SELECT employee FROM users WHERE employee=?', id).toArray().length) return json({ error: '이미 등록된 사번입니다.' }, 409);
         this.sql.exec('DELETE FROM removed_users WHERE employee=?', id);
-        this.sql.exec('INSERT INTO users VALUES (?,?)', id, name); this.broadcast({ users: this.users(), formerUsers: this.formerUsers() });
+        this.sql.exec('INSERT INTO users VALUES (?,?)', id, name);
+        auditWrite(this,aud,{kind:'account.create',targetId:'user:'+id,targetName:name}); this.broadcast({ users: this.users(), formerUsers: this.formerUsers() });
         return json({ employee: id, name, users: this.users(), formerUsers: this.formerUsers() });
       }
       if (path === '/api/versions' && req.method === 'GET') { // the list (no bodies), newest first
@@ -425,9 +437,11 @@ export class Workspace {
         return json({ version: row });
       }
       if (path === '/api/history') {
-        if (url.searchParams.get('audit') === '1' && !this.roles().admin(me)) return json({ error: '감사 로그는 소유자·관리자만 볼 수 있습니다.' }, 403);
+        if (url.searchParams.get('audit') === '1' && !auditAdmin(this,me)) return json({ error: '감사 로그는 소유자·관리자만 볼 수 있습니다.' }, 403);
         const limit = Math.min(300, Math.max(1, +url.searchParams.get('limit') || 100));
-        return json(this.feed(limit, +url.searchParams.get('before') || 0));
+        const feed=this.feed(limit,+url.searchParams.get('before')||0);
+        if(url.searchParams.get('audit')!=='1')feed.events=feed.events.filter(e=>['item','project','partner'].includes(e.type)&&(!e.rid.startsWith('item:')||!this.privateDraft(this.get(e.rid),me)));
+        return json(feed);
       }
       if (path === '/api/lock' && req.method === 'POST') {
         const { id, action } = await req.json(); if (!/^(item:|project:)/.test(id)) return json({ error: '잘못된 항목' }, 400);
@@ -453,6 +467,7 @@ export class Workspace {
         { const R = this.roles(); const keep = [];
           for (const c of changes) { if (!c || typeof c.id !== 'string') { keep.push(c); continue; } const why = this.denied(c, this.get(c.id), me, R);
             if (!why) { keep.push(c); continue; }
+            auditWrite(this,aud,{kind:'security.denied',targetId:c.id,result:'denied',risk:'attention',field:c.field,note:why});
             if (!c.field) return json({ error: why, denied: [{ id: c.id, field: '', why }] }, 403);
             refused.push({ id: c.id, field: c.field, why }); }
           changes = keep; }
@@ -470,7 +485,7 @@ export class Workspace {
           }
           if (conflict) return;
           for (const c of changes) {
-            const old = this.get(c.id); let v = old;
+            const old = this.get(c.id); const auditOld=old?structuredClone(old):null; let v = old;
             // "old" is changed in place below: what the item was before this request is noted first (for its version history)
             if (old && c.id.startsWith('item:') && !seenFirst.has(c.id)) seenFirst.set(c.id, { title: old.title, body: old.body, status: old.status, ed: old.ed, updatedAt: old.updatedAt, updatedBy: old.updatedBy, authorId: old.authorId });
             if (c.field) { v = v || {}; if (c.after == null) delete v[c.field]; else v[c.field] = c.field === 'body' ? cleanHtml(c.after) : c.after; }
@@ -484,6 +499,7 @@ export class Workspace {
             if (v === null) { this.sql.exec('DELETE FROM records WHERE id=?', c.id); if (isItem) { this.sql.exec('DELETE FROM files WHERE item=?', c.id.slice(5)); this.sql.exec('DELETE FROM versions WHERE item=?', c.id.slice(5)); } }
             else { this.put(c.id, v); if (isItem && (!c.field || c.field === 'body' || c.field === 'title' || c.field === 'status' || c.field === 'ed')) versioned.add(c.id); }
             applied[c.id] = v;
+            auditChange(this,aud,c,auditOld,v);
             // compact audit entry (no bodies)
             const op = c.field === 'comments' ? 'comment' : !c.field && old == null ? 'create' : !c.field && c.after == null ? 'delete'
               : c.field === 'status' ? (c.after === 'trash' ? 'trash' : c.after === 'published' ? 'publish' : 'edit') : 'edit';
@@ -511,6 +527,7 @@ export class Workspace {
         if (bytes.byteLength > MAX_FILE) return json({ error: '파일은 1.8MB까지 첨부할 수 있습니다. (' + nm + ')' }, 413);
         const id = crypto.randomUUID();
         this.sql.exec('INSERT INTO files VALUES (?,?,?,?,?,?,?,?)', id, nm, String(type || 'application/octet-stream').slice(0, 120), bytes.byteLength, String(item || '').slice(0, 120), me, new Date().toISOString(), bytes.buffer);
+        auditWrite(this,aud,{kind:'file.upload',targetId:'file:'+id,targetName:nm,path:String(item||'')});
         return json({ id, name: nm, size: bytes.byteLength, type: String(type || '') });
       }
       if (path === '/api/files') return json({ files: this.sql.exec('SELECT id,name,type,size,item,employee,at FROM files ORDER BY at DESC').toArray() });
@@ -518,14 +535,16 @@ export class Workspace {
         const id = path.slice(10); const r = this.sql.exec('SELECT * FROM files WHERE id=?', id).toArray()[0]; if (!r) return json({ error: '파일을 찾을 수 없습니다.' }, 404);
         if (req.method === 'DELETE') {
           if (r.employee !== me) return json({ error: '파일을 올린 사람만 삭제할 수 있습니다.' }, 403);
+          auditWrite(this,aud,{kind:'file.delete',targetId:'file:'+id,targetName:r.name,path:r.item,risk:'attention'});
           this.sql.exec('DELETE FROM files WHERE id=?', id); return json({ ok: true });
         }
         const type = r.type || 'application/octet-stream'; const inline = url.searchParams.get('inline') === '1' && INLINE_OK.test(type);
+        auditWrite(this,aud,{kind:inline?'file.view':'file.download',targetId:'file:'+id,targetName:r.name,path:r.item});
         return new Response(r.data, { headers: {
           'Content-Type': inline ? type : (INLINE_OK.test(type) ? type : 'application/octet-stream'),
           'Content-Disposition': `${inline ? 'inline' : 'attachment'}; filename*=UTF-8''${encodeURIComponent(r.name)}`,
           'Content-Security-Policy': "default-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'unsafe-inline'; object-src 'none'" + (/pdf$/i.test(type) ? '' : '; sandbox'),
-          'Cache-Control': 'private, max-age=3600', 'X-Content-Type-Options': 'nosniff' } });
+          'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' } });
       }
       return json({ error: 'Not found' }, 404);
     } catch (e) { return json({ error: '서버 처리에 실패했습니다.' }, 500); }
