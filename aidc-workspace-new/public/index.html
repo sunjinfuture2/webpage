@@ -7265,7 +7265,7 @@ function schChips(pid){ const m=schReady(pid)?schModel(pid):null, out=[], chip=(
   return out.join(''); }
 function schActionSection(pid){ const tabs=[['gantt','일정'],['list','리스트'],['net','관계도']];
   const p=SCH_SOLO&&PROJECTS[pid];   // the window of its own (97-act-solo.js): the project's name above the same title
-  return `<div class="sec sch-sec" id="sch-actions"${SCH_SOLO?'':' style="margin-top:112px"'}>${p?`<div class="gs-proj">${esc(p.full||pname(p))}</div>`:''}
+  return `<div class="sec sch-sec" id="sch-actions"${SCH_SOLO?'':' style="margin-top:112px"'}>${p?`<div class="gs-proj"${p.color?` style="color:${esc(p.color)}"`:''}>${esc(p.full||pname(p))}</div>`:''}
     <div class="sec-title sch-title${SCH_SOLO?' gs-title':''}" style="margin-left:-2.8px"><span class="sch-ic">${svg('i-sch-tag',32.5,31)}</span>액션<span class="sch-tabs">${tabs.map(([k,t],i)=>`${i?'<i>·</i>':''}<button class="${SCHU.tab===k?'on':''}" data-sch="tab" data-k="${k}">${t}</button>`).join('')}</span>
       ${plusBtn('new-action','새 액션')}<button class="sh-btn lib" data-lib="action">라이브러리</button>
       <label class="srch box">${svg('pic-search',15,15)}<input data-schq="q" placeholder="검색" value="${esc(SCHU.q||'')}">${qx(SCHU.q)}</label></div>
