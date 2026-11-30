@@ -595,11 +595,13 @@ html.mob .mem .tbl .rw > div,html.mob .gset .list .rw > span{
   min-width:0;max-width:100%;margin:0;border:0;padding:0;white-space:normal;overflow-wrap:anywhere
 }
 html.mob .mem .tbl .rw .us{flex:1 0 100%;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
-html.mob .mem .tbl .rw .ws{flex-wrap:wrap;gap:6px}
-html.mob .mem .tbl .rw :is(.ro,.ws)::before{font-size:12px;color:#626862;font-weight:400}
+html.mob .mem .tbl .rw :is(.member-id,.member-email,.member-phone,.ro){flex:1 0 100%;gap:8px}
+html.mob .mem .tbl .rw :is(.member-id,.member-email,.member-phone,.ro)::before{font-size:12px;color:#626862;font-weight:400}
 html.mob .mem .tbl .rw .ro::before{content:"역할"}
-html.mob .mem .tbl .rw .ws::before{content:"팀스페이스"}
-html.mob .mem .tbl .rw :is([data-role],[data-wsmore]){display:inline-flex;min-width:38px;min-height:38px;align-items:center;justify-content:center}
+html.mob .mem .tbl .rw .member-id::before{content:"사번"}
+html.mob .mem .tbl .rw .member-email::before{content:"이메일"}
+html.mob .mem .tbl .rw .member-phone::before{content:"연락처"}
+html.mob .mem .tbl .rw [data-role]{display:inline-flex;min-width:38px;min-height:38px;align-items:center;justify-content:center}
 html.mob .mem .pager{width:100%;margin:16px 0 0!important}
 html.mob .gset .list .rw > :first-child{flex:1 0 100%;font-weight:600}
 html.mob .gset .list .rw > span:empty{display:none}
