@@ -88,6 +88,8 @@ function schDocPptSheets(slides){ const sheets=[], list=[]; let cur=null, deckNa
     // the cover: the name and "프로젝트 보고서" in two lines
     const idx=els.find(e=>e.k==='t'&&e.y<0.6&&/\s+I\s+/.test(e.t)), cover=els.find(e=>e.k==='t'&&/\n\s*프로젝트\s*보고서\s*$/.test(e.t));
     if(cover&&!deckName)deckName=cover.t.split('\n')[0].trim();
+    // (fifty-first round) the contents page (INDEX) lists the blocks' titles with their page numbers: it holds nothing of a block
+    if((idx&&/\bINDEX\b|목차|CONTENTS/i.test(idx.t))||els.some(e=>e.k==='t'&&/^(INDEX|CONTENTS|목차)$/i.test(e.t.trim())))return;
     let name=''; if(idx){ const m=/^(.*?)\s*프로젝트\s*보고서/.exec(idx.t); if(m)name=m[1].trim(); else if(/개발검토\s*리스트/.test(idx.t))name=''; }
     // a table with the list's head
     for(const t of els.filter(e=>e.k==='tbl')){ const h=(t.rows[0]||[]).map(schDocSq); if(h.includes('프로젝트')&&(h.includes('위치')||h.includes('사업주체'))){ list.push(...t.rows); } }

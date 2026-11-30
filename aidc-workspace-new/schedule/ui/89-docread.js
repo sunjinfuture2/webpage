@@ -205,8 +205,15 @@ function schDocField(host,state,change,hint){ const draw=()=>{ const f=state.fil
 
 /* ---------- "개요 업로드" on a project page: the document fills this project's overview ---------- */
 // What the document has goes in; what it does not say stays as it is. The project keeps its name, its schedule, its people.
-function schDocApplyTo(pid,entry){ const x=schRepNorm(entry), p=PROJECTS[pid], h=headOf(pid), before={head:copy(PHEAD[pid]),proj:copy(p)}, has=v=>Array.isArray(v)?v.length>0:typeof v==='string'?!!v.trim():false; let n=0;
-  for(const [k,v] of Object.entries(x.head)){ if(k==='focus'){ if(v&&!h.focus){h.focus=true;n++;} continue; } if(has(v)){ if(JSON.stringify(h[k])!==JSON.stringify(v))n++; h[k]=copy(v); } }
+// (fifty-first round) what a document says the same — but for spaces, indents and empty lines a report does not keep — is left as it is
+// kept; so is a cell of the main list that only says what the list shows anyway (lsite … since the shared fields of 2026-11-27)
+const schDocBare=v=>typeof v==='string'?v.split('\n').map(l=>l.replace(/\s+/g,' ').trim()).filter(Boolean).join('\n'):Array.isArray(v)?v.map(schDocBare):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([a,b])=>[a,schDocBare(b)])):v;
+const SCH_DOC_LIST={lsite:'site',ldev:'dev',lload:'load',larea:'area',lgfa:'gfa'};
+function schDocApplyTo(pid,entry){ const x=schRepNorm(entry), p=PROJECTS[pid], h=headOf(pid), before={head:copy(PHEAD[pid]),proj:copy(p)}, has=v=>Array.isArray(v)?v.length>0:typeof v==='string'?!!v.trim():false, shown=schRepOf(pid); let n=0;
+  for(const [k,v] of Object.entries(x.head)){ if(k==='focus'){ if(v&&!h.focus){h.focus=true;n++;} continue; } if(!has(v))continue;
+    if(JSON.stringify(schDocBare(h[k]))===JSON.stringify(schDocBare(v)))continue;
+    if(SCH_DOC_LIST[k]&&!has(h[k])&&schDocSq(String(shown[SCH_DOC_LIST[k]]||''))===schDocSq(String(v)))continue;
+    n++; h[k]=copy(v); }
   if(x.stage&&PSTATUS[x.stage]&&normStatus(p.status)!==x.stage){ applyProjectStatus(pid,x.stage); n++; }
   schRepMirror(h,p); if(has(x.head.lgfa)){ p.area=h.lgfa; } if(has(x.head.lload))p.it=h.lload; p.site=h.loc||p.site; p.cost=h.cost||p.cost;
   return {n,undo:()=>{ PHEAD[pid]=before.head; Object.assign(PROJECTS[pid],before.proj); render(true); }}; }

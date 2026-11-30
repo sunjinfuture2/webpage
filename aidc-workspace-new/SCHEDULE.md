@@ -1604,3 +1604,13 @@ the calculated plan as HTML in mm and prints them through the browser (schPrintF
 
 tests: schedule-16 checks the window (no tools of its own, the name above the title, 업로드 · 내보내기, no 업로드2) and the sheets
 (the summary's rows and pages, FULL's detail sheets, the report's A1 part). Brought in step.
+
+### 개요 업로드 and the app's own reports, again (fifty-first round, found by the regression run of 2026-11-30)
+
+The round trip of the fiftieth round (a report of the app read back changes no cell) had come apart: the PPT's contents page
+(INDEX: "사업 개요 04 · 사업 구조 및 수익 모델 05 · 진행 현황 요약 07") was read as blocks and wrote its page numbers into 사업 개요
+and 사업 구조; texts with empty lines or indented lines came back without them and counted as changed; and since the shared fields
+of the list (lsite / ldev / lload … , 2026-11-27) the main page's report writes the list's cells, which came back as values of
+their own. Now schDocPptSheets skips a contents page (INDEX / CONTENTS / 목차), and schDocApplyTo leaves a value alone when it differs
+only in spaces, indents and empty lines (schDocBare) or when a cell of the list says just what the list shows anyway
+(SCH_DOC_LIST). Word / PPT, 요약 / FULL and the main page's report read back with 0 cells changed again (schedule-16).

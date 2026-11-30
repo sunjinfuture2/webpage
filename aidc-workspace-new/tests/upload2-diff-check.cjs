@@ -14,7 +14,7 @@ const {newUser}=require('./h.cjs');
  // Formatting alone must not expand the data range; old reader rejected this as 6,000 rows / 3,000 cols.
  ws.getCell(6000,3000).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFFFFFF'}};
  const buffer=Buffer.from(await book.xlsx.writeBuffer()),file={name:'범위와비교.xlsx',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer};
- await p.locator('[data-upload2]').click();await p.locator('[data-u2file]').setInputFiles(file);
+ await p.evaluate(()=>u2Open(S.proj));await p.locator('[data-u2file]').setInputFiles(file);
  await p.locator('[data-u2map="name"]').waitFor();
  assert.equal(await p.locator('[data-u2sheet] option:checked').textContent(),'액션 목록');
  assert.equal(await p.evaluate(()=>u2Sheet().rows.length),4);
@@ -50,7 +50,7 @@ const {newUser}=require('./h.cjs');
  // A real value past row 5000, not styling, is retained (never silently truncated).
  const long=new ExcelJS.Workbook(),lw=long.addWorksheet('업무');lw.addRow(['업무명','시작일','완료일']);
  lw.getCell(6001,1).value='마지막 업무';lw.getCell(6001,2).value='2027-06-01';lw.getCell(6001,3).value='2027-06-02';
- await p.locator('[data-upload2]').click();await p.locator('[data-u2file]').setInputFiles({name:'6001행.xlsx',mimeType:file.mimeType,buffer:Buffer.from(await long.xlsx.writeBuffer())});
+ await p.evaluate(()=>u2Open(S.proj));await p.locator('[data-u2file]').setInputFiles({name:'6001행.xlsx',mimeType:file.mimeType,buffer:Buffer.from(await long.xlsx.writeBuffer())});
  await p.locator('[data-u2map="name"]').waitFor();await p.locator('[data-u2="review"]').click();
  assert.equal(await p.evaluate(()=>SCHUP2.rows[0].row),6001);assert.equal(await p.evaluate(()=>SCHUP2.preview.errors.length),0);
  await p.setViewportSize({width:390,height:844});
