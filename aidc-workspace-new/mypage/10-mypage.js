@@ -203,7 +203,7 @@ function mpPrefs(){ const changed=Object.keys(INBOX_STATE.prefs||{}).some(k=>k!=
     <div class="gh">초기화</div><div class="mp-row" data-row="reset"><div><b>개인 설정 초기화</b><small>기본 설정과 알림 설정을 처음 상태로 되돌립니다. 읽음·보관 기록은 그대로입니다.</small></div><button class="mp-btn sec" data-mp="pref-reset" ${changed?'':'disabled'}>초기화</button></div></div>`; }
 function mpNotif(){ return mpHead('알림','알림 종류와 수신 방법을 정합니다. 바꾸면 바로 저장됩니다.',`<span class="sp"></span><span class="mp-state" data-mpstate="prefs" role="status"></span>`)+`
   <div class="mp-rows"><div class="gh">알림 수신 설정</div>
-    ${mpSwitch('nMentionEmail',!!myPref('nMentionEmail'),'멘션 이메일 알림','멘션은 수신함에서 항상 받습니다. 이메일로도 받을지 선택하세요. 현재 발송 서비스 미연결 상태로, 선택만 저장되며 이메일은 발송되지 않습니다.')}
+    ${mpSwitch('nMentionEmail',!!myPref('nMentionEmail'),'멘션 이메일 알림','멘션은 수신함에서 항상 받습니다. 이메일로도 받을지 선택하세요.')}
     ${mpSwitch('nComment',!!myPref('nComment'),'댓글','내가 작성했거나 담당하는 글에 댓글이 달리면 알립니다.')}
     ${mpSwitch('nRemind',!!myPref('nRemind'),'날짜 알림 (리마인더)','글에 적어 둔 날짜 알림이 다가오면 알립니다.')}
     <div class="gh">다른 채널</div>${mpInfo('channels','브라우저 알림','지원하지 않음','브라우저 푸시 알림은 지원하지 않습니다.')}
