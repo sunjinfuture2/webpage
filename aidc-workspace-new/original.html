@@ -2289,7 +2289,7 @@ function notifications(all){const me=sharedUser, first=(sharedName||'').split(' 
   for(const it of ITEMS){ if(it.status==='trash'||it.status==='new'||(it.status==='draft'&&it.authorId!==me))continue; const mineItem=it.authorId===me||(it.people||[]).includes(me);
     (it.comments||[]).forEach((c,ci)=>{ if(!c.authorId||c.authorId===me)return; const m=String(c.text||'').includes('@'+first); if(!m&&!mineItem)return; out.push({id:it.id+':'+(c.id||'c'+ci),item:it.id,who:c.authorId,kind:m?'mention':'comment',text:c.text,ts:c.ts||''}); });
     if(it.updatedBy&&it.updatedBy!==me&&(it.body||'').includes('class="mention"')&&(it.body||'').includes('@'+sharedName)) out.push({id:it.id+':body',item:it.id,who:it.updatedBy,kind:'body',text:'',ts:it.updatedAt||''});
-    if(isPub(it)||it.authorId===me) nbReminders(it).forEach(r=>{ if(TODAY<r.due || (TODAY>r.date&&(INBOX_STATE.read||[]).includes(it.id+':rem:'+r.date+':'+r.rem)))return; if(r.by!==me&&!mineItem)return; out.push({id:it.id+':rem:'+r.date+':'+r.rem,item:it.id,who:r.by||it.authorId||me,kind:'remind',text:'',date:r.date,ts:r.due+'T09:00:00'}); }); }
+    if(isPub(it)||it.authorId===me) nbReminders(it).forEach(r=>{ if(TODAY<r.due || (!all&&TODAY>r.date&&(INBOX_STATE.read||[]).includes(it.id+':rem:'+r.date+':'+r.rem)))return; if(r.by!==me&&!mineItem)return; out.push({id:it.id+':rem:'+r.date+':'+r.rem,item:it.id,who:r.by||it.authorId||me,kind:'remind',text:'',date:r.date,ts:r.due+'T09:00:00'}); }); }
   if(!all)out=out.filter(notificationAllowed);   // a mention always arrives
   return out.sort((a,b)=>String(b.ts).localeCompare(String(a.ts)));}
 const unreadNotes=()=>{const ar=INBOX_STATE.archived||[];return notifications().filter(n=>!INBOX_STATE.read.includes(n.id)&&!ar.includes(n.id));};
