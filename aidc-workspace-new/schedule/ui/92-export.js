@@ -177,7 +177,9 @@ function schExpWin(kind,pid){ if($('#dlg'))return; if(kind==='proj'&&!PROJECTS[p
   const forms={}; for(const p of parts)forms[p.k]='sum';
   const card=(name,val,label,note,on)=>`<label class="xq-card"><input type="radio" name="${name}" value="${val}" ${on?'checked':''}><b>${esc(label)}</b>${note?`<em>${esc(note)}</em>`:''}</label>`;
   const fcard=(val,label,note,on,tip)=>`<label class="xq-card" ${tip?`title="${esc(tip)}"`:''}><input type="checkbox" name="xw-file" value="${val}" ${on?'checked':''}>${schXFileIc(val)}<b>${esc(label)}</b><em>${esc(note)}</em></label>`;
-  const row=p=>`<div class="xq-row" data-xwrow="${p.k}"><label class="xq-ck"><input type="checkbox" data-xwp="${p.k}" ${p.n&&p.k!=='evid'&&p.k!=='part'?'checked':''} ${p.n?'':'disabled'}><span class="xq-nm">${esc(p.t)}</span></label><span class="xq-say" data-xwsay></span>${p.one?'':`<span class="xq-seg" role="group" aria-label="${esc(p.t)} 형식"><button type="button" data-xwf="sum">요약</button><button type="button" data-xwf="full">FULL</button></span>`}</div>`;
+  const wk={codes:null}, wkPhs=!main&&schHas(pid)&&schReady(pid)&&schModel(pid)?schModel(pid).phases.filter(g=>g.tasks.length):[], wkTxt=()=>!wk.codes?'워크 전체':!wk.codes.length?'워크 없음':wk.codes.length<=3?wk.codes.join('·'):`워크 ${wk.codes.length}개`;
+  const seg=p=>`<span class="xq-seg" role="group" aria-label="${esc(p.t)} 형식"><button type="button" data-xwf="sum">요약</button><button type="button" data-xwf="full">FULL</button></span>`;
+  const row=p=>`<div class="xq-row" data-xwrow="${p.k}"><label class="xq-ck"><input type="checkbox" data-xwp="${p.k}" ${p.n&&p.k!=='evid'&&p.k!=='part'?'checked':''} ${p.n?'':'disabled'}><span class="xq-nm">${esc(p.t)}</span></label><span class="xq-say" data-xwsay></span>${p.one?'':p.k==='act'&&wkPhs.length?`<span class="xq-end"><button type="button" class="xq-wk" data-xwwk title="PDF에 넣을 워크 (A1 일정표)">${wkTxt()}</button>${seg(p)}</span>`:seg(p)}</div>`;
   let step=0; const st=()=>`<i>${++step}</i>`;
   d.innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-label="내보내기"><div class="np-hd"><b>내보내기</b></div>
     <div class="xq-body" style="--xqn:${parts.length}"><div class="xq-opts">${main?`<div class="xq-sec"><h5>${st()}범위</h5><div class="xq-cards">${nShown!==nAll?card('xw-scope','shown','지금 목록',`${nShown}건 · 검색 · 조건 적용`,true):''}${card('xw-scope','all','전체 프로젝트',`${nAll}건`,nShown===nAll)}${nFocus&&nFocus!==nAll?card('xw-scope','focus','집중 추진만',`${nFocus}건`,false):''}</div></div>`:''}
@@ -203,7 +205,12 @@ function schExpWin(kind,pid){ if($('#dlg'))return; if(kind==='proj'&&!PROJECTS[p
     $n('[data-xwlist]').innerHTML=list; $n('[data-xwtot]').textContent=tot; ok.disabled=!(fs.length||pdf())||(!ps.length&&!only); };
   d.addEventListener('change',sync); sync();
   // forty-seventh round: a part's whole row ticks it (its name, what it holds, the room around them) — only 요약 / FULL keep to themselves
-  d.addEventListener('click',e=>{ const r=e.target.closest&&e.target.closest('[data-xwrow]'); if(!r||e.target.closest('.xq-seg,.xq-ck'))return; const b=r.querySelector('[data-xwp]'); if(!b||b.disabled)return; b.checked=!b.checked; b.dispatchEvent(new Event('change',{bubbles:true})); });
+  // the works of the PDF: a list of the phases under the button (the A1 sheets of 98-act-a1.js keep to them; Word, PPT and 엑셀 keep the whole schedule)
+  const wkPop=btn=>{ const on=g=>!wk.codes||wk.codes.includes(g.code); openPop(btn,`<div class="a1-menu xw"><h6>PDF에 넣을 워크<label class="all"><input type="checkbox" data-xwwa ${wkPhs.every(on)?'checked':''}>전체</label></h6><div class="wk">${wkPhs.map(g=>`<label><input type="checkbox" data-xwwc="${esc(g.code)}" ${on(g)?'checked':''}><b>${esc(g.code)}</b><span>${esc(schA1PhName(g))}</span><small>${g.tasks.length}</small></label>`).join('')}</div></div>`,{cls:'a1-pop xw-wk-pop',right:true});
+    popEl.addEventListener('change',ev=>{ const t=ev.target, all=wkPhs.map(g=>g.code); if(t.hasAttribute('data-xwwa'))wk.codes=t.checked?null:[]; else if(t.dataset.xwwc){ const cur=new Set(wk.codes||all); if(t.checked)cur.add(t.dataset.xwwc); else cur.delete(t.dataset.xwwc); wk.codes=cur.size===all.length?null:all.filter(c=>cur.has(c)); }
+      btn.textContent=wkTxt(); btn.classList.toggle('set',!!wk.codes); closePop(); wkPop(btn); }); };
+  d.addEventListener('click',e=>{ const w=e.target.closest&&e.target.closest('[data-xwwk]'); if(!w)return; e.stopPropagation(); if(popEl&&popEl.classList.contains('xw-wk-pop')){ closePop(); return; } wkPop(w); });
+  d.addEventListener('click',e=>{ const r=e.target.closest&&e.target.closest('[data-xwrow]'); if(!r||e.target.closest('.xq-seg,.xq-ck,.xq-wk'))return; const b=r.querySelector('[data-xwp]'); if(!b||b.disabled)return; b.checked=!b.checked; b.dispatchEvent(new Event('change',{bubbles:true})); });
   d.addEventListener('click',async e=>{ const T=e.target; if(!T.closest)return; const f=T.closest('[data-xwf]'), all=T.closest('[data-xwall]'), a=T.closest('[data-xw]');
     if(f){ e.stopPropagation(); if(!f.disabled){ const k=f.closest('[data-xwrow]').dataset.xwrow, was=forms[k]; forms[k]=f.dataset.xwf; sync();
         if(was!==forms[k])for(const el of [f.closest('[data-xwrow]').querySelector('[data-xwsay]'),$n(`[data-xwlist] li[data-xk="${k}"] em`)])if(el){ el.classList.remove('j'); void el.offsetWidth; el.classList.add('j'); } } return; }
@@ -218,7 +225,7 @@ function schExpWin(kind,pid){ if($('#dlg'))return; if(kind==='proj'&&!PROJECTS[p
       if(fs.includes('xlsx')){ let xok=true; if(main){ toast('엑셀 파일을 만드는 중입니다…',20000); const X=await schXlsx(), bytes=await X.makeBook(schXMainSheets(ids,w),w.list?'프로젝트 목록':undefined); schExpSave(`AIDC 프로젝트 개발검토 리스트_${schToday()}.xlsx`,new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})); } else xok=await schXlGuideSave(pid,ps,fm); if(xok)made.push('엑셀'); await pause(); }
       if(made.length)toast(`${made.join(' · ')} 파일을 내려받았습니다.`,3600);
       // (fifty-first round) the PDF prints 액션 일정 as the owner's A1 sheets (98-act-a1.js) inside the A4 report, in its form
-      if(wantPdf){ const pd=Object.assign({},mk()); if(ps.includes('act'))pd.a1={pid,form:fm.act==='full'?'full':'sum'}; schExpPrint(pd); } }
+      if(wantPdf){ const pd=Object.assign({},mk()); if(ps.includes('act')&&!(wk.codes&&!wk.codes.length))pd.a1={pid,form:fm.act==='full'?'full':'sum',codes:wk.codes||undefined}; schExpPrint(pd); } }
     catch(err){ console.error(err); toast('내보내지 못했습니다: '+String(err&&err.message||err),4200); } });
   d.addEventListener('keydown',e=>{ if(e.key==='Escape'){ e.stopPropagation(); close(); } }); }
 document.addEventListener('click',e=>{ if(!PREVIEW_ON||!e.target.closest)return; let el;

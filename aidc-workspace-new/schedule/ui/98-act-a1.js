@@ -29,12 +29,12 @@ function schA1Float(list){ const real=list.filter(x=>!x.cond&&!x.done&&x.r.slack
   if(v==null)return list.length&&list.every(x=>x.cond)?['조건부','grey']:list.every(x=>x.done)&&list.length?['완료','done']:['—','grey'];
   return v<=0?['CP','cp']:[v+'일',v<=14?'near':'ok']; }
 // the context both sheets share
-function schA1Ctx(pid){ const m=schModel(pid); if(!m||!m.plan.tasks.length)return null; const D=AIDCSchedule.dates, p=PROJECTS[pid]||{}, src=SCH.src[pid]||{}, root=SCHED[pid]||{};
+function schA1Ctx(pid,codes){ const m=schModel(pid); if(!m||!m.plan.tasks.length)return null; const D=AIDCSchedule.dates, p=PROJECTS[pid]||{}, src=SCH.src[pid]||{}, root=SCHED[pid]||{};
   const gl=schGates(pid,m), gates=new Map(gl.filter(g=>g.t).map(g=>[g.t.id,g])), info=new Map(m.plan.tasks.map(t=>[t.id,schA1Info(m,t,gates)]));
   const op=m.res.operationDate||'', target=op?D.addDays(op,-(m.res.operationDelay||0)):'', file=String(src.sourceFile||'').split(',')[0].trim();
   const fd=(file.match(/(20\d{2})(\d{2})(\d{2})/)||[]).slice(1).join('-')||((root.src||{}).at||'').slice(0,10)||m.plan.statusDate;
   const reserve=m.plan.tasks.filter(t=>/예비기간/.test(t.name)).reduce((a,t)=>a+info.get(t.id).days,0);
-  return {pid,m,p,proj:p.tag||pname(p)||'프로젝트',gl,gates,info,op,target,file,fileDate:fd,reserve,phases:m.phases.filter(g=>g.tasks.length)}; }
+  return {pid,m,p,proj:p.tag||pname(p)||'프로젝트',gl,gates,info,op,target,file,fileDate:fd,reserve,codes:codes&&codes.length?codes:null,phases:m.phases.filter(g=>g.tasks.length&&(!codes||!codes.length||codes.includes(g.code)))}; }
 const schA1Chain=(m,a,b)=>(m.pred.get(b.id)||[]).some(e=>e.from===a.id);
 // cut a run of tasks into k rows: groups of about equal size, preferring cuts where a task does not follow the one before it
 function schA1Cut(m,seg,k){ const n=seg.length; k=Math.max(1,Math.min(k,n)); if(k===n)return seg.map(t=>[t]); if(k===1)return [seg];
@@ -82,7 +82,7 @@ function schA1Legend(c,note){ const g=c.gl.map(x=>x.code).filter(Boolean), gl=g.
 function schA1Foot(c,i,n){ return `<div class="a1-ft"><span>출처: ${esc(c.file||'일정 자료')} · 상태일 ${esc(c.m.plan.statusDate||'')} · 일정은 확약 전 조건부 예상일</span><span>A1 (841×594mm) · ${i} / ${n}</span></div>`; }
 const A1_IW=A1.W-2*A1.X;
 // ---- the summary sheet ----
-function schA1Summary(c,i,n){ const D=AIDCSchedule.dates, {m}=c, all=[...c.info.values()], s0=all.reduce((a,x)=>x.r.start<a?x.r.start:a,'9999'), f1=all.reduce((a,x)=>x.r.finish>a?x.r.finish:a,'0000');
+function schA1Summary(c,i,n){ const D=AIDCSchedule.dates, {m}=c, all=c.phases.flatMap(g=>g.tasks).map(t=>c.info.get(t.id)), s0=all.reduce((a,x)=>x.r.start<a?x.r.start:a,'9999'), f1=all.reduce((a,x)=>x.r.finish>a?x.r.finish:a,'0000');
   let end=f1; if(c.op){ const cap=D.addMonths(c.op,7); if(cap<end)end=cap; } const months=schA1Months(s0,end), a=months[0].s, b=months[months.length-1].e;
   const COL=[40,104,18,18,15,13], LW=COL.reduce((x,y)=>x+y,0), TW=A1_IW-LW, sc=schA1Scale(a,b,TW), R=schA1Rows(c,80), nRows=R.phases.reduce((x,p)=>x+1+p.rows.length,0);
   const bodyH=A1.H-A1.T-A1.B-22-9-12-7, rh=Math.max(4.6,Math.min(7.2,bodyH/nRows)), lines=months.map(x=>[x.s,x.m===1]);
@@ -96,9 +96,9 @@ function schA1Summary(c,i,n){ const D=AIDCSchedule.dates, {m}=c, all=[...c.info.
     rows+=tr('ph',`<td class="c">${esc(g.code)}</td><td class="c">${esc(schA1PhLabel(g))}</td><td class="c">${a1d(ps)}</td><td class="c">${a1d(pf)}</td><td class="c">${D.diffDays(pf,ps)+1}일</td><td></td>`,schA1Svg(TW,rh-.25,schA1Grid(sc,rh,lines)+bar));
     for(const ts of P.rows){ const xs2=ts.map(t=>c.info.get(t.id)), rs=xs2.reduce((a,x)=>x.r.start<a?x.r.start:a,'9999'), rf=xs2.reduce((a,x)=>x.r.finish>a?x.r.finish:a,'0000'), [ft,fc]=schA1Float(xs2), ms=xs2.every(x=>x.ms);
       rows+=tr('',`<td class="c w">${esc(R.grouped?schA1Wbs(ts):schWk(ts[0]))}</td><td class="c nm"><div>${esc(R.grouped?schA1Name(m,ts):ts[0].name)}</div></td><td class="c">${a1d(rs)}</td><td class="c">${a1d(rf)}</td><td class="c">${ms?0:D.diffDays(rf,rs)+1}일</td><td class="c fl ${fc}">${esc(ft)}</td>`,schA1Svg(TW,rh-.25,schA1Grid(sc,rh,lines)+schA1Marks(c,sc,xs2,rh))); } }
-  const N=c.m.plan.tasks.length, sub=R.grouped?`마스터스케줄 ${N}개 업무를 ${R.phases.length}개 단계·${nRows-R.phases.length}개 요약행으로 축약. 바 = 하위 업무 기간(색 = 운영 여유), ◆ = 마일스톤·게이트(날짜 표기).`:`업무 ${N}개 · ${R.phases.length}개 단계. 바 = 업무 기간(색 = 운영 여유), ◆ = 마일스톤·게이트(날짜 표기).`;
+  const N=all.length, part=c.codes?c.phases.map(g=>g.code).join('·'):'', sub=(part?`${part} · `:'')+(R.grouped?`마스터스케줄 ${N}개 업무를 ${R.phases.length}개 단계·${nRows-R.phases.length}개 요약행으로 축약. 바 = 하위 업무 기간(색 = 운영 여유), ◆ = 마일스톤·게이트(날짜 표기).`:`업무 ${N}개 · ${R.phases.length}개 단계. 바 = 업무 기간(색 = 운영 여유), ◆ = 마일스톤·게이트(날짜 표기).`);
   const cards=[['운영개시 관리목표',c.target||'—'],['조건부 예상',c.op||'—'],['예비기간',c.reserve?c.reserve+'일':'—'],['CP 업무',(m.res.criticalCount||0)+'건'],['데이터 파일',c.fileDate||'—']];
-  return `<div class="a1p">${schA1Head(c,`${c.proj} 통합 개발 일정 — 전체 WBS 요약`,sub,cards)}${schA1Legend(c,`여유 = ${R.grouped?'하위 업무 중 최소 ':''}운영 총여유 · 기간 = 달력일 · ▶ = 표시 범위 밖 종료`)}
+  return `<div class="a1p">${schA1Head(c,`${c.proj} 통합 개발 일정 — ${part?part+' ':'전체 '}WBS 요약`,sub,cards)}${schA1Legend(c,`여유 = ${R.grouped?'하위 업무 중 최소 ':''}운영 총여유 · 기간 = 달력일 · ▶ = 표시 범위 밖 종료`)}
     <table class="a1t"><colgroup>${COL.map(w=>`<col style="width:${w}mm">`).join('')}<col style="width:${a1n(TW)}mm"></colgroup><thead><tr style="height:12mm"><th>WBS</th><th>작업${R.grouped?' (축약)':''}</th><th>시작</th><th>완료</th><th>기간</th><th>여유</th><th class="tl">${head}</th></tr></thead><tbody>${rows}</tbody></table>${schA1Foot(c,i,n)}</div>`; }
 // ---- the detail sheets ----
 const A1_DROW=9.6, A1_DPH=7.5;
@@ -139,7 +139,7 @@ function schA1Detail(c,pg,i,n){ const D=AIDCSchedule.dates, {m}=c, on=new Set(pg
     <table class="a1t dt"><colgroup>${COL.map(w=>`<col style="width:${w}mm">`).join('')}<col style="width:${a1n(TW)}mm"></colgroup><thead><tr style="height:12mm"><th>WBS</th><th>작업명</th><th>시작</th><th>완료</th><th>기간</th><th>선행 WBS</th><th>후속 WBS</th><th>승인 / 실행 역할</th><th>완료기준·조건</th><th>여유</th><th class="tl">${head}</th></tr></thead><tbody>${rows}</tbody></table>
     ${strip}<div class="a1-lw">${links}</div>${schA1Foot(c,i,n)}</div>`; }
 // the sheets asked for: {form:'sum'|'full', codes?: phases of the detail, noSum?: the detail alone}
-function schA1Pages(pid,opt={}){ const c=schA1Ctx(pid); if(!c)return []; const det=opt.form==='full'?schA1DetailPages(pid,opt.codes):[], sum=!opt.noSum, n=(sum?1:0)+det.length;
+function schA1Pages(pid,opt={}){ const c=schA1Ctx(pid,opt.codes); if(!c||!c.phases.length)return []; const det=opt.form==='full'?schA1DetailPages(pid,opt.codes):[], sum=!opt.noSum, n=(sum?1:0)+det.length;
   return (sum?[schA1Summary(c,1,n)]:[]).concat(det.map((pg,j)=>schA1Detail(c,pg,(sum?2:1)+j,n))); }
 function schA1Css(named){ const C=A1C; return `${named?`@page a1{size:841mm 594mm;margin:0;@top-right{content:none}@bottom-left{content:none;background:none}@bottom-right{content:none}}.a1p{page:a1}`:'@page{size:841mm 594mm;margin:0}'}
 .a1p{position:relative;width:841mm;height:594mm;padding:${A1.T}mm ${A1.X}mm ${A1.B}mm;box-sizing:border-box;overflow:hidden;font:8pt/1.3 Pretendard,'Noto Sans KR','Malgun Gothic',sans-serif;color:#${C.ink};text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-before:page;break-after:page;break-inside:avoid}

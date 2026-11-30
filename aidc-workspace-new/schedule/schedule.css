@@ -2186,6 +2186,38 @@ html.sch-solo .sch-gantt .sg-scroll,html.sch-solo .tbl.sch-list{height:var(--sch
 .a1-pop .it:hover{background:#f4f4f4}
 .a1-pop .it b{font-size:13.5px;font-weight:600;color:#222}
 .a1-pop .it small{font-size:12px;color:#8e8e8e}
+/* (fifty-first round) the panel of 내보내기 in the window of its own and the works of the export window's PDF */
+.a1-pop .a1-menu{width:300px;padding:4px 6px 6px}
+.a1-pop h6{display:flex;align-items:center;justify-content:space-between;margin:8px 4px 6px;font-size:12px;font-weight:600;color:#8e8e8e}
+.a1-pop h6:first-child{margin-top:2px}
+.a1-pop label{display:flex;align-items:center;gap:8px;cursor:pointer}
+.a1-pop h6 .all{font-weight:500;color:#4f4f4f;gap:5px}
+.a1-pop .wk{display:flex;flex-direction:column;gap:1px;max-height:260px;overflow-y:auto}
+.a1-pop .wk label{padding:5px 6px;border-radius:5px;font-size:13px;color:#333}
+.a1-pop .wk label:hover{background:#f4f4f4}
+.a1-pop .wk b{font-weight:600;min-width:26px}
+.a1-pop .wk span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a1-pop .wk small{font-size:11.5px;color:#9a9a9a}
+.a1-pop .seg{display:flex;gap:4px;margin:0 4px}
+.a1-pop .seg button{flex:1;height:28px;border-radius:6px;border:1px solid #e3e3e3;font-size:13px;color:#6f6f6f;background:#fff}
+.a1-pop .seg button.on{border-color:#222;color:#111;font-weight:600}
+.a1-pop .say{margin:5px 4px 0;font-size:11.5px;color:#9a9a9a}
+.a1-pop .fl{padding:6px;border-radius:6px;font-size:13px}
+.a1-pop .fl:hover{background:#f4f4f4}
+.a1-pop .fl small{margin-left:auto;font-size:11.5px;color:#9a9a9a}
+.a1-pop .fl .xq-fic{width:20px;height:20px}
+.a1-pop .go{display:block;width:calc(100% - 8px);margin:10px 4px 2px;height:34px;border-radius:7px;background:#111;color:#fff;font-size:13.5px;font-weight:600}
+.a1-pop .go:disabled{background:#d6d6d6;cursor:default}
+.a1-pop input[type="checkbox"]{width:14px;height:14px;flex:none;margin:0;padding:0;accent-color:#222}
+.a1-pop h6 .all{white-space:nowrap}
+.a1-pop .fl b{font-weight:600;white-space:nowrap}
+.a1-pop .fl small{white-space:nowrap}
+.a1-pop .fl svg{flex:none}
+.pop.xw-wk-pop{z-index:320}
+.pop.xw-wk-pop .a1-menu{padding-bottom:4px}
+.sch-xw .xq-end{display:inline-flex;align-items:center;gap:8px}
+.sch-xw .xq-wk{height:26px;padding:0 9px;border-radius:6px;border:1px solid #e3e3e3;background:#fff;font-size:12px;color:#6f6f6f;white-space:nowrap}
+.sch-xw .xq-wk.set{border-color:#C4302B;color:#C4302B}
 html.dark .act-pop{color:#eee}
 
 /* Shared overview/list values, lighter action state, and an unassigned person's empty profile. */

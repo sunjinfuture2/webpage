@@ -339,21 +339,22 @@ const V2 = 'http://127.0.0.1:8787/?v=2', V1 = 'http://127.0.0.1:8787/?v=1';
       right: [...document.querySelectorAll('#sch-actions .sch-filters .right > *')].map(e => e.matches('[data-actpdf]') ? 'pdf' : e.matches('.sch-upb') ? 'up' : e.matches('.sch-info,[data-info]') ? 'i' : '?').join(),
       head: ['.plus-btn', '[data-lib="action"]', '.srch.box input'].filter(s => document.querySelector('#sch-actions ' + s)).length };
     document.querySelector('#app').style.setProperty('--sbw', '320px'); await w(100); o.sbw = Math.round(document.querySelector('#main').getBoundingClientRect().left) + '/' + Math.round(document.querySelector('#sch-actions').getBoundingClientRect().left); document.querySelector('#app').style.removeProperty('--sbw');
-    document.querySelector('[data-actpdf]').click(); await w(300); o.menu = [...document.querySelectorAll('.a1-pop [data-a1]')].map(x => x.dataset.a1).join(); closePop();
+    document.querySelector('[data-actpdf]').click(); await w(300); o.menu = [document.querySelectorAll('.a1-sp [data-a1wk]').length, [...document.querySelectorAll('.a1-sp [data-a1f]')].map(x => x.dataset.a1f).join('/'), [...document.querySelectorAll('.a1-sp [data-a1file]')].map(x => x.dataset.a1file).join('/')].join(); closePop();
     document.querySelector('#sch-actions .sch-tabs [data-k="list"]').click(); await w(600); o.list = !!document.querySelector('.tbl.sch-list') && fill();
     document.querySelector('#sch-actions .sch-tabs [data-k="net"]').click(); await w(900); o.net = !!document.querySelector('#sch-net') && fill(); return o; });
   check('액션 opens in a window of its own from 일정, 리스트 and 관계도 (a badge at each view\'s lower right): no sidebar, top bar, notice, footer or other section, sides of 72 (also with a remembered sidebar width), every view down to the window\'s foot; the project\'s name above the title; +, 라이브러리, search; (i) · 업로드 · 내보내기 (PDF: 요약 / FULL) and no tools of its own; 업로드2 nowhere',
     badges.gantt === 1 && badges.list === 1 && badges.net === 1 && x51.solo && !x51.frame && x51.secs === 'sch-actions' && x51.L === '72px' && x51.sbw === '0/72' && !x51.pop && x51.fill && x51.tabs === 3 && x51.above && x51.own === 0 && x51.up2 === 0
-    && x51.right === 'i,up,pdf' && x51.head === 3 && x51.menu === 'sum,full' && x51.list && x51.net, { badges, x51 });
+    && x51.right === 'i,up,pdf' && x51.head === 3 && x51.menu === '8,sum/full,pdf/xlsx' && x51.list && x51.net, { badges, x51 });
   // the action schedule as the owner's A1 sheets (98-act-a1.js): 요약 one sheet, FULL the summary and the phases' detail, and a report's PDF carries them as named A1 pages
   const a1 = await solo.evaluate(() => { const m = schModel('pangyo'), sum = schA1Pages('pangyo', { form: 'sum' }), full = schA1Pages('pangyo', { form: 'full' }), det = schA1DetailPages('pangyo'), host = document.createElement('div'); host.innerHTML = sum[0];
     const rows = host.querySelectorAll('tbody tr').length, ph = host.querySelectorAll('tbody tr.ph').length, kp = [...host.querySelectorAll('.a1-kp span')].map(x => x.textContent).join(',');
     host.innerHTML = full[1]; const d = { h: host.querySelector('h1').textContent, heads: [...host.querySelectorAll('thead th')].slice(0, 10).map(x => x.textContent).join(','), links: host.querySelectorAll('.a1-lk .lb').length, ms: !!host.querySelector('.a1-ms') };
     const doc = schXProjDoc('pangyo', { parts: ['act'], forms: { act: 'full' } }); doc.a1 = { pid: 'pangyo', form: 'full' }; const html = schExpHtml(doc, '');
-    return { sum: sum.length, full: full.length, det: det.length, tasks: det.reduce((n, p) => n + p.n, 0), all: m.plan.tasks.length, rows, ph, phases: m.phases.filter(g => g.tasks.length).length, kp, d, rep: (html.match(/class="a1p"/g) || []).length, named: /@page a1\{size:841mm 594mm/.test(html) }; });
+    const w12 = schA1Pages('pangyo', { form: 'full', codes: ['W1', 'W2'] }).map(h => { host.innerHTML = h; return host.querySelector('h1').textContent; });
+    return { w12, sum: sum.length, full: full.length, det: det.length, tasks: det.reduce((n, p) => n + p.n, 0), all: m.plan.tasks.length, rows, ph, phases: m.phases.filter(g => g.tasks.length).length, kp, d, rep: (html.match(/class="a1p"/g) || []).length, named: /@page a1\{size:841mm 594mm/.test(html) }; });
   check('PDF of 액션 일정 is the owner\'s A1 sheets: 요약 = 전체 WBS 요약 (phases and at most 80 summed rows, the five figures), FULL adds the detail sheets (every task once, the guide\'s columns, key milestones, link details); a report\'s PDF prints the part as named A1 pages',
     a1.sum === 1 && a1.full === 1 + a1.det && a1.tasks === a1.all && a1.ph === a1.phases && a1.rows <= 90 && a1.kp === '운영개시 관리목표,조건부 예상,예비기간,CP 업무,데이터 파일' && /상세 일정/.test(a1.d.h)
-    && a1.d.heads === 'WBS,작업명,시작,완료,기간,선행 WBS,후속 WBS,승인 / 실행 역할,완료기준·조건,여유' && a1.d.links > 0 && a1.d.ms && a1.rep === a1.full && a1.named, a1);
+    && a1.d.heads === 'WBS,작업명,시작,완료,기간,선행 WBS,후속 WBS,승인 / 실행 역할,완료기준·조건,여유' && a1.d.links > 0 && a1.d.ms && a1.rep === a1.full && a1.named && a1.w12.length === 2 && /W1·W2 WBS 요약/.test(a1.w12[0]) && /W1 .* \/ W2 .* 상세 일정/.test(a1.w12[1]), a1);
   await solo.close();
   // a page opened by a browser that has a login never shows the login form while it loads (html.tok-wait)
   { const f = await a.context().newPage(); await f.goto(V2, { waitUntil: 'commit' }); const seen = new Set();

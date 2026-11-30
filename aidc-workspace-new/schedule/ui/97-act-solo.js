@@ -32,16 +32,37 @@ function schSoloFit(){ if(!SCH_SOLO)return false; const sec=$('#sch-actions'); i
   if(schSoloH&&!sec.style.getPropertyValue('--schh'))sec.style.setProperty('--schh',schSoloH+'px');   // a section drawn anew starts from the last height
   const cur=parseFloat(getComputedStyle(sec).getPropertyValue('--schh'))||600, over=(sec.getBoundingClientRect().bottom-(window.innerHeight-24))/z, h=Math.max(220,Math.floor(cur-over));
   schSoloH=h; if(Math.abs(h-cur)<1)return false; sec.style.setProperty('--schh',h+'px'); return true; }
-// 내보내기: a small menu — 요약 (the whole WBS on one A1 sheet), FULL (that sheet and the phases' detail sheets) and, when the picker
-// shows one phase, that phase's detail alone
+// 내보내기 (owner, 2026-11-30: "워크별로 선택해서 PDF출력 … 액션일정에 관해서는 PDF랑 엑셀 가이드가 되는것들을 둘다 등록하고 내보낼 수
+// 있게"): a small panel — the works (phases) to print, 요약 / FULL, the files: PDF (the owner's A1 sheets, 98-act-a1.js, of the works
+// chosen) and 엑셀 (the guide workbook's form, 96-xlsx-export.js: always the whole schedule, so that FULL loads back unchanged).
+// The works start as the phase the picker shows, else all of them.
+const SCH_A1X={codes:null,form:'full',pdf:true,xlsx:false};
+function schActPdfPanel(){ const pid=S.proj, m=pid&&schHas(pid)?schModel(pid):null; if(!m)return ''; const phs=m.phases.filter(g=>g.tasks.length), X=SCH_A1X, on=g=>!X.codes||X.codes.includes(g.code), all=phs.every(on);
+  const none=!!X.codes&&!X.codes.length, n=none?0:X.form==='full'?1+schA1DetailPages(pid,X.codes||undefined).length:1;
+  return `<div class="a1-menu"><h6>워크<label class="all"><input type="checkbox" data-a1all ${all?'checked':''}>전체</label></h6>
+    <div class="wk">${phs.map(g=>`<label><input type="checkbox" data-a1wk="${esc(g.code)}" ${on(g)?'checked':''}><b>${esc(g.code)}</b><span>${esc(schA1PhName(g))}</span><small>${g.tasks.length}</small></label>`).join('')}</div>
+    <h6>형식</h6><div class="seg"><button type="button" data-a1f="sum" class="${X.form==='sum'?'on':''}">요약</button><button type="button" data-a1f="full" class="${X.form==='full'?'on':''}">FULL</button></div>
+    <p class="say">${X.form==='full'?'고른 워크의 WBS 요약 + 단계 상세':'고른 워크의 WBS 요약 1장'}</p>
+    <h6>파일</h6><label class="fl"><input type="checkbox" data-a1file="pdf" ${X.pdf?'checked':''}>${SCH_PDF_IC}<b>PDF</b><small>A1 가로 · ${n}장</small></label>
+    <label class="fl"><input type="checkbox" data-a1file="xlsx" ${X.xlsx?'checked':''}>${schXFileIc('xlsx')}<b>엑셀</b><small>가이드 양식 · 전체 워크</small></label>
+    <button type="button" class="go" data-a1go ${(X.pdf&&!none)||X.xlsx?'':'disabled'}>내보내기</button></div>`; }
 function schActPdfMenu(btn){ const pid=S.proj, m=pid&&schHas(pid)?schModel(pid):null; if(!m||!m.plan.tasks.length){ toast('내보낼 일정이 없습니다.',2600); return; }
-  const g=SCHU.phase&&SCHU.phase!=='none'&&m.phases.find(x=>x.code===SCHU.phase), n=schA1DetailPages(pid).length;
-  const it=(k,t,s)=>`<div class="it" data-a1="${k}"><b>${esc(t)}</b><small>${esc(s)}</small></div>`;
-  openPop(btn,`<div class="a1-menu">${it('sum','요약','전체 WBS 요약 · A1 1장')}${it('full','FULL',`전체 WBS 요약 + 단계 상세 · A1 ${1+n}장`)}${g?it('ph:'+g.code,`${g.code} 상세`,`${schA1PhName(g)} · A1 ${schA1DetailPages(pid,[g.code]).length}장`):''}</div>`,{cls:'a1-pop',right:true}); }
-document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-actpop],[data-actpdf],.a1-pop [data-a1]'); if(!t)return; e.stopPropagation(); e.preventDefault();
+  SCH_A1X.codes=SCHU.phase&&SCHU.phase!=='none'&&m.phases.some(x=>x.code===SCHU.phase&&x.tasks.length)?[SCHU.phase]:null;
+  openPop(btn,schActPdfPanel(),{cls:'a1-pop a1-sp',right:true}); }
+function schActPdfRedraw(){ const p=popEl&&popEl.classList.contains('a1-sp')?popEl:null; if(p)p.innerHTML=schActPdfPanel(); }
+async function schActPdfGo(){ const pid=S.proj, X=SCH_A1X, codes=X.codes?X.codes.slice():undefined; closePop();
+  if(X.xlsx){ try{ await schXlGuideSave(pid,['act'],{act:X.form}); }catch(e){ toast('엑셀 파일을 만들지 못했습니다: '+String(e&&e.message||e),4200); } }
+  if(X.pdf&&!(codes&&!codes.length))setTimeout(()=>schA1Print(pid,{form:X.form,codes}),X.xlsx?600:0); }
+document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-actpop],[data-actpdf],.a1-sp [data-a1f],.a1-sp [data-a1go]'); if(!t)return; e.stopPropagation(); e.preventDefault();
   if(t.hasAttribute('data-actpop')){ if(S.page==='project'&&S.proj)schActPop(S.proj); return; }
-  if(t.hasAttribute('data-actpdf')){ if(popEl&&popEl.classList.contains('a1-pop')){ closePop(); return; } schActPdfMenu(t); return; }
-  const k=t.dataset.a1; closePop(); schA1Print(S.proj,k.startsWith('ph:')?{form:'full',codes:[k.slice(3)],noSum:true}:{form:k}); },true);
+  if(t.hasAttribute('data-actpdf')){ if(popEl&&popEl.classList.contains('a1-sp')){ closePop(); return; } schActPdfMenu(t); return; }
+  if(t.hasAttribute('data-a1f')){ SCH_A1X.form=t.dataset.a1f; schActPdfRedraw(); return; }
+  if(t.hasAttribute('data-a1go')&&!t.disabled)schActPdfGo(); },true);
+document.addEventListener('change',e=>{ const t=e.target; if(!t.closest||!t.closest('.a1-sp'))return; const m=S.proj&&schModel(S.proj); if(!m)return; const all=m.phases.filter(g=>g.tasks.length).map(g=>g.code), X=SCH_A1X;
+  if(t.hasAttribute('data-a1all'))X.codes=t.checked?null:[];
+  else if(t.dataset.a1wk){ const cur=new Set(X.codes||all); if(t.checked)cur.add(t.dataset.a1wk); else cur.delete(t.dataset.a1wk); X.codes=cur.size===all.length?null:all.filter(c=>cur.has(c)); }
+  else if(t.dataset.a1file)X[t.dataset.a1file]=t.checked;
+  schActPdfRedraw(); });
 if(SCH_SOLO){ { const v=new URLSearchParams(location.search).get('tab'); if(SCH_SOLO_TAB[v])SCHU.tab=v;   // the view asked for; then out of the address, so that a reload keeps the view chosen in the window since
     try{ history.replaceState(history.state,'',location.pathname+'?solo=act'+location.hash); }catch(e){} }
   window.addEventListener('resize',()=>{ clearTimeout(schSoloFit.t); schSoloFit.t=setTimeout(()=>{ if(typeof schMount==='function')schMount(); },120); });

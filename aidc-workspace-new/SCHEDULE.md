@@ -1614,3 +1614,16 @@ of the list (lsite / ldev / lload … , 2026-11-27) the main page's report write
 their own. Now schDocPptSheets skips a contents page (INDEX / CONTENTS / 목차), and schDocApplyTo leaves a value alone when it differs
 only in spaces, indents and empty lines (schDocBare) or when a cell of the list says just what the list shows anyway
 (SCH_DOC_LIST). Word / PPT, 요약 / FULL and the main page's report read back with 0 cells changed again (schedule-16).
+
+### The works of the A1 sheets, and the two standards of 액션 일정 (owner, 2026-11-30: "워크별로 선택해서 PDF출력 할 수 있게 하기.
+### 프로젝트 내보내기에도 적용 … 액션일정에 관해서는 PDF랑 엑셀 가이드가 되는것들을 둘다 등록하고 내보낼 수 있게 하면 됨")
+
+- The standards of 액션 일정's export are two: the PDF = the owner's A1 sheets (98-act-a1.js, above) and the Excel = the guide
+  workbook's form (schXlSpec / makeGuideBook, forty-ninth round; FULL loads back unchanged). Neither guide file is committed.
+- Works (W1 … W8, the phases): schA1Pages(pid, {form, codes}) keeps the summary sheet ("… — W1·W2 WBS 요약", its rows, its months)
+  and the detail sheets to the phases in `codes`; without codes it is the whole schedule as before.
+- The window of its own: 내보내기 opens a panel (`.a1-pop.a1-sp`, schActPdfPanel): the works with 전체 (they start as the phase the
+  picker shows, else all), 요약 / FULL, the files PDF (A1, the number of sheets) and 엑셀 (가이드 양식 · always every work, so that it
+  loads back), 내보내기. Both files can go at once (the Excel first, then the print window).
+- The export window: the row 액션 일정 has a button 워크 (`[data-xwwk]`, "워크 전체" / "W3" / "워크 n개") with the same list
+  (`.xw-wk-pop`, above the dialog); the PDF prints the part as the A1 sheets of those works. Word, PPT and 엑셀 keep the whole schedule.
