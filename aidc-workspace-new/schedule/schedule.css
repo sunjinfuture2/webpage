@@ -2180,6 +2180,7 @@ html.sch-solo .gs-title .srch.box{margin-left:auto}
 html.sch-solo .sch-filters{margin-top:34px}
 html.sch-solo .sch-gantt .sg-scroll,html.sch-solo .tbl.sch-list{height:var(--schh)}
 .sch-filters .sch-pdfb .pdf-ic{margin:-1px -1px 0 -2px}
+.sch-filters .sch-pdfb{--pjc:#C4302B}   /* 내보내기 (PDF) in the PDF's own red, its words and frame too (owner, 2026-11-30: "내보내기 컬러 빨간색으로 통일") */
 .a1-pop{padding:6px;min-width:250px}
 .a1-pop .it{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 10px;border-radius:6px;cursor:pointer;height:auto;line-height:1.35}
 .a1-pop .it:hover{background:#f4f4f4}
