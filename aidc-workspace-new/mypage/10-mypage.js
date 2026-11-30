@@ -19,7 +19,7 @@ const MP_MENUS=[
 const MP_OLD={mine:'account.activity',drafts:'account.activity',general:'settings.general',members:'settings.members',teamspace:'settings.teamspace',updates:'settings.updates',security:'settings.security',audit:'settings.audit',analytics:'settings.analytics'};
 // What the search of the settings knows: label, where it is, the row it marks, more words to find it by.
 const MP_INDEX=[
-  ['댓글 입력 방식','settings.prefs','cmtEnter','enter 엔터 ctrl 등록 전송'],['화면 움직임 줄이기','settings.prefs','calm','애니메이션 접근성 모션'],['테마','settings.prefs','theme','다크 라이트 색'],['언어 · 날짜 · 시간대','settings.prefs','locale','한국어 형식'],['개인 설정 초기화','settings.prefs','reset','되돌리기 기본값'],
+ ['화면 움직임 줄이기','settings.prefs','calm','애니메이션'],['테마','settings.prefs','theme','다크 라이트'],['개인 설정 초기화','settings.prefs','reset','초기화'],
   ['멘션 알림','settings.notif','nMention','@ 수신함'],['댓글 알림','settings.notif','nComment','수신함'],['날짜 알림 (리마인더)','settings.notif','nRemind','기한 수신함'],['이메일 · 브라우저 알림','settings.notif','channels','메일 푸시'],
   ['워크스페이스 이름','settings.general','wsName','브랜드 로고'],['소속','settings.general','org','부서'],['부서 드롭박스 주소','settings.general','dropboxUrl','dropbox 링크'],['푸터 링크 (그룹웨어 · 홈페이지 · SNS)','settings.general','lk_groupware','footer 유튜브 인스타 페이스북 youtube instagram facebook',1],
   ['멤버 · 역할','settings.members','','소유자 관리자 추가 사번'],['팀스페이스','settings.teamspace','','팀 접근'],['업데이트','settings.updates','','최근 변경'],
@@ -191,28 +191,26 @@ function mpSetArch(ids,on){ const cur=INBOX_STATE.archived||[]; INBOX_STATE.arch
 function mpInboxDo(){ if(mpKey()==='inbox')mpRender(); else {mpNav();updateBadges();} }
 
 /* ---------- 설정 › 개인 ---------- */
-function mpSetPref(k,v){ const p={...(INBOX_STATE.prefs||{})}; if(v===MY_PREFS[k])delete p[k]; else p[k]=v; INBOX_STATE.prefs=p; myPrefsApply(); mpSaved('prefs'); mpRender(); render(true); }
+function mpSetPref(k,v){ if(k==='nComment'||k==='nRemind'){notificationSwitch(k,v);myPrefsApply();mpSaved('prefs');mpRender();render(true);return;} const p={...(INBOX_STATE.prefs||{})}; if(v===MY_PREFS[k])delete p[k]; else p[k]=v; INBOX_STATE.prefs=p; myPrefsApply(); mpSaved('prefs'); mpRender(); render(true); }
 // Switches and choices apply at once; "저장됨" appears when the Worker has taken them.
 async function mpSaved(form){ MP.state[form]={k:'saving'}; const why=await mpCommit(['meta:inbox:'+sharedUser]); MP.state[form]=why?{k:'pending'}:{k:'saved',at:Date.now()}; if(why)mpWatch(form,['meta:inbox:'+sharedUser]); const b=$(`[data-mpstate="${form}"]`); if(b){b.className='mp-state '+MP.state[form].k; b.textContent=why?'아직 서버에 저장되지 않았습니다. 연결되면 자동으로 다시 보냅니다.':'저장됨';} }
 const mpSwitch=(k,on,label,note,o={})=>`<div class="mp-row" data-row="${k}"><div><b>${esc(label)}</b>${note?`<small>${note}</small>`:''}</div><button class="mp-sw ${on?'on':''}" role="switch" aria-checked="${on?'true':'false'}" aria-label="${esc(label)}" ${o.fixed?'disabled':`data-mp="pref:${k}"`}><i></i></button></div>`;
 const mpInfo=(k,label,val,note)=>`<div class="mp-row" data-row="${k}"><div><b>${esc(label)}</b>${note?`<small>${note}</small>`:''}</div><span class="fixed">${esc(val)}</span></div>`;
-function mpPrefs(){ const mode=myPref('cmtEnter'), tz=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch{return '';}})(), changed=Object.keys(INBOX_STATE.prefs||{}).length;
+function mpPrefs(){ const changed=Object.keys(INBOX_STATE.prefs||{}).some(k=>k!=='notificationWindows');
   return mpHead('기본 설정','나에게만 적용되고, 로그인한 모든 기기에 따라옵니다. 바꾸면 바로 저장됩니다.',`<span class="sp"></span><span class="mp-state" data-mpstate="prefs" role="status"></span>`)+`
-  <div class="mp-rows"><div class="gh">입력</div>
-    <div class="mp-row" data-row="cmtEnter"><div><b>댓글 입력 방식</b><small>한글을 조합하는 중에 누른 Enter는 어느 쪽에서도 등록으로 치지 않습니다.</small></div><div class="mp-radio" role="radiogroup" aria-label="댓글 입력 방식"><button role="radio" aria-checked="${mode!=='mod'}" class="${mode!=='mod'?'on':''}" data-mp="prefv:cmtEnter=enter">Enter로 등록</button><button role="radio" aria-checked="${mode==='mod'}" class="${mode==='mod'?'on':''}" data-mp="prefv:cmtEnter=mod">Ctrl(⌘)+Enter로 등록</button></div></div>
-    <div class="gh">접근성</div>${mpSwitch('calm',!!myPref('calm'),'화면 움직임 줄이기','패널이 열리는 움직임 같은 전환 효과를 끕니다.')}
-    <div class="gh">표시</div><div class="mp-row" data-row="theme"><div><b>테마</b><small>화면 전체의 밝기입니다. ‘시스템 설정에 맞춤’은 이 기기의 라이트·다크 설정을 따릅니다. 사진·영상·지도는 다크에서도 원래 색으로 보입니다.</small></div><div class="mp-radio" role="radiogroup" aria-label="테마">${['light','dark','system'].map(v=>`<button role="radio" aria-checked="${myPref('theme')===v}" class="${myPref('theme')===v?'on':''}" data-mp="prefv:theme=${v}">${THEME_NAMES[v]}</button>`).join('')}</div></div>${mpInfo('locale','언어 · 날짜 · 시간대',`한국어 · ${dateDot(TODAY)} · ${tz||'브라우저 시간대'}`,'언어와 날짜 형식은 한 가지이고, 시각은 이 브라우저의 시간대로 보여 줍니다.')}
+  <div class="mp-rows"><div class="gh">접근성</div>${mpSwitch('calm',!!myPref('calm'),'화면 움직임 줄이기','패널이 열리는 움직임 같은 전환 효과를 끕니다.')}
+    <div class="gh">표시</div><div class="mp-row" data-row="theme"><div><b>테마</b><small>화면 전체의 밝기입니다. ‘시스템 설정에 맞춤’은 이 기기의 라이트·다크 설정을 따릅니다. 사진·영상·지도는 다크에서도 원래 색으로 보입니다.</small></div><div class="mp-radio" role="radiogroup" aria-label="테마">${['light','dark','system'].map(v=>`<button role="radio" aria-checked="${myPref('theme')===v}" class="${myPref('theme')===v?'on':''}" data-mp="prefv:theme=${v}">${THEME_NAMES[v]}</button>`).join('')}</div></div>
     <div class="gh">초기화</div><div class="mp-row" data-row="reset"><div><b>개인 설정 초기화</b><small>기본 설정과 알림 설정을 처음 상태로 되돌립니다. 읽음·보관 기록은 그대로입니다.</small></div><button class="mp-btn sec" data-mp="pref-reset" ${changed?'':'disabled'}>초기화</button></div></div>`; }
 function mpNotif(){ return mpHead('알림','수신함에 무엇을 받을지 정합니다. 바꾸면 바로 저장됩니다.',`<span class="sp"></span><span class="mp-state" data-mpstate="prefs" role="status"></span>`)+`
   <div class="mp-rows"><div class="gh">수신함 알림</div>
-    ${mpSwitch('nMention',true,'멘션','댓글이나 본문에서 @로 나를 부르면 알립니다. 놓치면 안 되는 알림이라 끌 수 없습니다.',{fixed:true})}
+    ${mpInfo('nMention','멘션','항상 받음','댓글이나 본문에서 나를 멘션한 알림은 항상 받습니다.')}
     ${mpSwitch('nComment',!!myPref('nComment'),'댓글','내가 작성했거나 담당하는 글에 댓글이 달리면 알립니다.')}
     ${mpSwitch('nRemind',!!myPref('nRemind'),'날짜 알림 (리마인더)','글에 적어 둔 날짜 알림이 다가오면 알립니다.')}
     <div class="gh">다른 채널</div>${mpInfo('channels','이메일 · 브라우저 알림','지원하지 않음','메일을 보내는 설비와 푸시 알림이 없어 수신함으로만 알립니다.')}
-    <div class="mp-note">알림을 꺼도 지난 알림의 읽음·보관 기록은 지워지지 않습니다. 다시 켜면 그대로 돌아옵니다.</div></div>`; }
+    <div class="mp-note">알림을 꺼도 기존 알림은 남습니다. 끈 동안 발생한 새 알림은 받지 않으며, 날짜가 지난 미확인 알림은 유지됩니다.</div></div>`; }
 
 /* ---------- 설정 › 워크스페이스 › 일반 ---------- */
-function mpWs(){ const adm=canAdmin();
+function mpWs(){ const adm=['소유자','관리자'].includes(roleOf(sharedUser));
   if(!adm)return mpHead('일반','워크스페이스 기본 정보입니다. 소유자·관리자만 바꿀 수 있습니다.')+`<div class="mp-form">${mpFixed('워크스페이스 이름',esc(SETTINGS.wsName||'AIDC WorkSpace'),{row:'wsName'})}${mpFixed('소속',esc(SETTINGS.org||'—'),{row:'org'})}${mpFixed('부서 드롭박스 주소',SETTINGS.dropboxUrl?esc(SETTINGS.dropboxUrl):'—',{row:'dropboxUrl'})}</div>`;
   return mpHead('일반','워크스페이스 기본 정보입니다. 모든 멤버의 화면에 적용됩니다.')+`
   <div class="mp-form">${mpField('ws','wsName','워크스페이스 이름',{max:30,note:'왼쪽 위 로고와 브라우저 탭 제목에 쓰입니다.'})}${mpField('ws','org','소속',{max:60})}${mpField('ws','dropboxUrl','부서 드롭박스 주소',{max:300,ph:'https://www.dropbox.com/...'})}</div>
@@ -282,7 +280,7 @@ document.addEventListener('click',e=>{ if(!MP.open)return; const el=e.target.clo
   if(k==='in-open'){const n=mpNotes().find(x=>x.id===v); if(!n)return; const it=n.it; if(!it.id||!panelExists(it.id)||(ITEMS.includes(it)&&!canSee(it))){toast('삭제되었거나 볼 수 없는 항목입니다.');return;} mpSetRead([v],true); closeModal(); if(typeof mineOpen==='function')mineOpen(it.id,n); else openPanel(it.id); return;}   // read only once it really opens; it opens at the comment or the mention the notice is about
   if(k==='pref'){mpSetPref(v,!myPref(v));return;}
   if(k==='prefv'){const [pk,pv]=v.split('='); mpSetPref(pk,pv); return;}
-  if(k==='pref-reset'){const old=INBOX_STATE.prefs; if(!old||!Object.keys(old).length)return; delete INBOX_STATE.prefs; myPrefsApply(); mpSaved('prefs'); mpRender(); render(true); toast('개인 설정을 처음 상태로 되돌렸습니다.',5000,{t:'실행 취소',fn:()=>{INBOX_STATE.prefs=old;myPrefsApply();mpSaved('prefs');mpRender();render(true);}}); return;}
+  if(k==='pref-reset'){confirmDlg('기본 설정과 알림 설정을 초기화 하시겠습니까?',[{t:'초기화',pri:true,fn:()=>{notificationSwitch('nComment',true);notificationSwitch('nRemind',true);const history=INBOX_STATE.prefs.notificationWindows;INBOX_STATE.prefs={notificationWindows:history};myPrefsApply();mpSaved('prefs');mpRender();render(true);toast('개인 설정을 초기화했습니다.');}},{t:'취소',fn:()=>{}}]);return;}
   if(k==='tr-sel'){if(T.sel.has(v))T.sel.delete(v); else T.sel.add(v); const b=$('[data-mplist="trash"]'); if(b)b.innerHTML=mpTrashList(); return;}
   if(k==='tr-all'){const rows=mpTrashRows(); if(T.sel.size===rows.length)T.sel.clear(); else rows.forEach(x=>T.sel.add(x.k+'|'+x.id)); const b=$('[data-mplist="trash"]'); if(b)b.innerHTML=mpTrashList(); return;}
   if(k==='tr-clear'){Object.assign(T,{q:'',type:''}); mpRender(); return;}

@@ -204,7 +204,7 @@ export class Workspace {
       return '';
     }
     // Two fields of the settings record are every member's to write: the trash of projects (deleting a project) and the editor's shared templates.
-    if (id === 'meta:settings') { if (c.field === 'projTrash' || c.field === 'templates' || R.admin(me)) return ''; return '워크스페이스 설정은 소유자·관리자만 바꿀 수 있습니다.'; }
+    if (id === 'meta:settings') { if (c.field === 'projTrash' || c.field === 'templates' || ['소유자','관리자'].includes(R.role(me))) return ''; return '워크스페이스 설정은 소유자·관리자만 바꿀 수 있습니다.'; }
     return '';
   }
   // Login lifetime chosen in 설정 > 보안 (7 / 14 / 30 / 90 days after the last request).
@@ -261,7 +261,7 @@ export class Workspace {
         if (seen.has(key)) continue; seen.add(key);
         if (typeOf(rid) === 'meta' && !c.t) continue; // internal bookkeeping (order, flags …) is not shown
         const cur = c.t === undefined ? this.get(rid) : null;
-        out.push({ ...base, kind, rid, title: c.t !== undefined ? c.t : (cur ? (cur.title || cur.full || cur.name || '') : ''), type: typeOf(rid), sub: c.ty || (cur && cur.type) || '' });
+        out.push({ ...base, kind, rid, title: c.t !== undefined ? c.t : (cur ? (cur.title || cur.full || cur.name || '') : ''), type: typeOf(rid), scope: c.scope || ((cur && cur.arch) ? 'library' : ''), sub: c.ty || (cur && cur.type) || '' });
       }
     }
     return { events: out, next: rows.length === limit ? rows[rows.length - 1].id : null };
@@ -482,7 +482,7 @@ export class Workspace {
             const ref = v || old || {};
             const entry = { id: c.id, op };
             if (c.field) entry.field = c.field;
-            if (isItem || c.id.startsWith('project:') || c.id.startsWith('partner:')) { entry.t = ref.title || ref.full || ref.name || ''; if (ref.type) entry.ty = ref.type; }
+            if (isItem || c.id.startsWith('project:') || c.id.startsWith('partner:')) { entry.t = ref.title || ref.full || ref.name || ''; if (ref.type) entry.ty = ref.type; if(ref.arch)entry.scope='library'; }
             else if (META_TITLES[c.id]) entry.t = META_TITLES[c.id];
             else if (c.id.startsWith('meta:sched:')) entry.t = '프로젝트 일정';
             summary.push(entry);
