@@ -1205,7 +1205,7 @@ html{overflow:hidden}
 .partner-body .editable{outline:none}
 .partner-body .editable:empty:before{content:attr(data-ph);color:#b5b5b5}
 
-.comment-compose{font:inherit;color:var(--ink);background:transparent;border:0;outline:none;resize:vertical;min-height:44px;max-width:100%;width:600px;margin-left:9px;white-space:pre-wrap}
+.comment-compose{font:inherit;color:var(--ink);background:transparent;border:0;outline:none;resize:none;overflow:hidden;box-sizing:border-box;min-height:44px;max-width:100%;width:600px;margin-left:9px;white-space:pre-wrap}
 .upd-tabs{display:flex;gap:8px;overflow-x:auto;border-bottom:1px solid #ddd;margin-bottom:18px}
 .upd-tabs button{font:inherit;white-space:nowrap;border:0;background:transparent;color:inherit;padding:10px 12px;cursor:pointer}
 .upd-tabs [aria-selected="true"]{font-weight:700;border-bottom:2px solid currentColor}
@@ -1215,6 +1215,7 @@ html{overflow:hidden}
 .up-title{font:inherit;font-weight:600;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
 #up-status{padding:12px 0;color:#888}#up-more[hidden]{display:none}
 
+.mp-n .rp:has(.comment-compose),.inb .rp:has(.comment-compose){height:auto;min-height:28px;align-items:flex-start}
 </style>
 </head>
 <body>
@@ -2197,11 +2198,11 @@ function itemHtml(it,mode){ // mode 'panel'|'full'
     return `<div class="c ${c.resolved?'resolved':''}" data-ci="${ci}">${av()}<span class="cb"><b>${esc(c.authorId?userName(c.authorId):c.who)}</b>${c.block?`<span class="cquote" data-cjump="${esc(c.block)}" title="이 댓글이 달린 블록으로 이동">${esc(c.quote||'블록')}</span>`:''}<span class="ct">${mentionHtml(c.text)}</span>${c.resolved?'<span class="cdone">해결됨</span>':''}${tm||c.edited?`<time title="${c.ts?esc(fmtStamp(new Date(c.ts))):''}">${esc(tm)}${c.edited?(tm?' · ':'')+'수정됨':''}</time>`:''}${mine?`<span class="cact"><button data-cedit="${ci}">수정</button><button data-cdel="${ci}">삭제</button></span>`:''}</span></div>`;}).join('');
   const bodyEmpty=!it.body&&!(it.files||[]).length;
   return `${full?'':trailHtml()}<div class="itype"><i>${pict(tab?'research':it.type)}</i>${esc(typeName(it))}</div><div class="ihead">${head}</div>${title}${it.type==='action'?props.replace('class="props','class="props action-props'):props}
-   <div class="cmt-row" style="top:calc(${cmtTop}px + var(--pshift,0px))" data-cmt>${av()}<span class="tx">댓글 추가</span></div><div class="ihr" style="top:calc(${hrTop}px + var(--pshift,0px))"></div>
-   ${cmts?`<div class="cmt-list" style="top:calc(${hrTop+10}px + var(--pshift,0px));left:${full?7:115.3}px;right:${full?0:84}px">${cmts}</div>`:''}
-   ${nbUse(it,E)?(E?`<div class="ibody ed" style="top:calc(${bodyTop}px + var(--pshift,0px) + var(--cshift,0px))" data-f="body" data-nb="edit"></div>`
-     :`<div class="ibody ${bodyEmpty?'empty':''}" style="top:calc(${bodyTop}px + var(--pshift,0px) + var(--cshift,0px))" data-f="body" data-nb="read">${bodyEmpty?'<p class="ph-empty">내용이 없습니다.</p>':`<div class="nb-doc">${bodyHtml(it)}</div>`}</div>`)
-   :`<div class="ibody ${bodyEmpty?'empty':''} ${E?'ed':''}" style="top:calc(${bodyTop}px + var(--pshift,0px) + var(--cshift,0px))" ${E?'contenteditable="true"':''} data-f="body">${bodyEmpty?(E?'':'<p class="ph-empty">내용이 없습니다.</p>'):bodyHtml(it)}</div>`}`;
+   <div class="cmt-row" style="top:calc(${cmtTop}px + var(--pshift,0px))" data-cmt>${av()}<span class="tx">댓글 추가</span></div><div class="ihr" style="top:calc(${hrTop}px + var(--pshift,0px) + var(--compose-shift,0px))"></div>
+   ${cmts?`<div class="cmt-list" style="top:calc(${hrTop+10}px + var(--pshift,0px) + var(--compose-shift,0px));left:${full?7:115.3}px;right:${full?0:84}px">${cmts}</div>`:''}
+   ${nbUse(it,E)?(E?`<div class="ibody ed" style="top:calc(${bodyTop}px + var(--pshift,0px) + var(--cshift,0px) + var(--compose-shift,0px))" data-f="body" data-nb="edit"></div>`
+     :`<div class="ibody ${bodyEmpty?'empty':''}" style="top:calc(${bodyTop}px + var(--pshift,0px) + var(--cshift,0px) + var(--compose-shift,0px))" data-f="body" data-nb="read">${bodyEmpty?'<p class="ph-empty">내용이 없습니다.</p>':`<div class="nb-doc">${bodyHtml(it)}</div>`}</div>`)
+   :`<div class="ibody ${bodyEmpty?'empty':''} ${E?'ed':''}" style="top:calc(${bodyTop}px + var(--pshift,0px) + var(--cshift,0px) + var(--compose-shift,0px))" ${E?'contenteditable="true"':''} data-f="body">${bodyEmpty?(E?'':'<p class="ph-empty">내용이 없습니다.</p>'):bodyHtml(it)}</div>`}`;
 }
 async function listAttachments(){ if(typeof sharedListFiles==='function')return sharedListFiles(); const out=[]; ITEMS.forEach(it=>{const re=/<a class="file"[^>]*data-name="([^"]*)"[^>]*data-fid="([^"]*)"/g;let m;while((m=re.exec(it.body||'')))out.push({id:m[2],name:m[1],item:it.id,at:it.updatedAt||''});}); return out; }
 async function openLibrary(type){ const label=type==='meeting'?'미팅':type==='action'?ACT:'리서치'; if(S.panel&&guardLeave(()=>openLibrary(type),'panel'))return; closePop(); S.panel='lib:'+type; S.trail=[]; S.ctx='panel'; const pin=$('#panel-pin'); pin.dataset.id=''; const hd=m=>`<div class="lib-view"><div class="libhd"><b>${label} 라이브러리</b><span class="m">${m}</span></div>`; pin.innerHTML=hd('불러오는 중…')+'</div>'; $('#panel').classList.add('on'); $('#panel').scrollTop=0; $('#app').classList.add('panel-open'); dropEmptyNew(); crumbsFor(); sbState(); afterNav();
@@ -2305,7 +2306,7 @@ const hasOwner=()=>Object.values(MEMBERS_META).some(m=>m&&m.role==='소유자');
 const canAdmin=()=>!hasOwner()||['소유자','관리자'].includes(roleOf(sharedUser));
 const canOwner=()=>!hasOwner()||roleOf(sharedUser)==='소유자';   // roles, permanent deletion (the Worker refuses the rest)
 /* my own settings (my page > 설정 > 개인): kept in my inbox record, so they follow me to every device */
-const MY_PREFS={cmtEnter:'enter',calm:false,nComment:true,nRemind:true,theme:'light'};
+const MY_PREFS={cmtEnter:'enter',calm:false,nComment:true,nRemind:true,nMentionEmail:false,theme:'light'};
 const myPref=k=>{const p=INBOX_STATE.prefs||{};return p[k]===undefined?MY_PREFS[k]:p[k];};
 function myPrefsApply(){document.documentElement.classList.toggle('mp-calm',!!myPref('calm'));themeApply();}
 // Theme (owner, 2026-11-23: a dark mode). light | dark | system: a member's own setting (prefs.theme, it follows them to every
@@ -2359,7 +2360,7 @@ function render(keep){ fitLayout(); captureEditor(); const st=keep?$('#content')
     console.error(err); const pg=$(S.full?'#page-item':S.page==='project'?'#page-project':S.page==='archive'?'#page-archive':'#page-main'); pg.classList.add('on');
     $('.pw,.pin',pg).innerHTML=`<div style="padding:140px 0;font-size:14px;color:#939393;line-height:24px">이 화면을 표시하는 중 문제가 생겼습니다. 새로고침(F5)해 주세요.<br>계속되면 이 문구를 관리자에게 알려 주세요: ${esc(String(err&&err.message||err))}</div>`; }
   crumbsFor(); sbState(); if(st!=null){if(schMob())schMobTables();$('#content').scrollTop=st;} afterNav(); }
-function fitTitle(pin){ if(!pin)return; const t=pin.querySelector('.ititle'); const tExtra=t?Math.max(0,t.offsetHeight-53):0; let pExtra=0; const pr=pin.querySelector('.props'); if(pr){pExtra=Math.max(0,pr.offsetHeight-(pr.querySelector('.rcol')?5:6)*42);} const cl=pin.querySelector('.cmt-list'); pin.style.setProperty('--tshift',tExtra+'px'); pin.style.setProperty('--pshift',(tExtra+pExtra)+'px'); pin.style.setProperty('--cshift',(cl?cl.offsetHeight:0)+'px'); if(pin.classList.contains('pin')&&!fitTitle.busy){fitTitle.busy=true;try{nbMount(pin);}finally{fitTitle.busy=false;}} }
+function fitTitle(pin){ if(!pin)return; const t=pin.querySelector('.ititle'); const tExtra=t?Math.max(0,t.offsetHeight-53):0; let pExtra=0; const pr=pin.querySelector('.props'); if(pr){pExtra=Math.max(0,pr.offsetHeight-(pr.querySelector('.rcol')?5:6)*42);} if(!pin.querySelector('.cmt-row .comment-compose'))pin.style.removeProperty('--compose-shift'); const cl=pin.querySelector('.cmt-list'); pin.style.setProperty('--tshift',tExtra+'px'); pin.style.setProperty('--pshift',(tExtra+pExtra)+'px'); pin.style.setProperty('--cshift',(cl?cl.offsetHeight:0)+'px'); if(pin.classList.contains('pin')&&!fitTitle.busy){fitTitle.busy=true;try{nbMount(pin);}finally{fitTitle.busy=false;}} }
 document.addEventListener('input',e=>{ const t=e.target; if(t&&t.matches&&t.matches('.ititle'))fitTitle(t.closest('.pin')); });
 document.addEventListener('mouseover',e=>{ const li=e.target.closest&&e.target.closest('.arch .tabs li[data-tab]'); if(!li)return; const tabs=li.closest('.tabs'); tabs.style.setProperty('--tabidx',[...tabs.querySelectorAll('li[data-tab]')].indexOf(li)); S.hoverTab=li.dataset.tab; });
 document.addEventListener('error',e=>{const t=e.target; if(!t||t.tagName!=='IMG'||!t.classList)return; if(t.classList.contains('photo'))t.remove(); else if(t.classList.contains('logo')){const alt=t.dataset.alt; if(alt){t.removeAttribute('data-alt');t.src=alt;}else t.remove();}},true); // a project photo whose file is gone falls back to the plain card
@@ -2620,7 +2621,7 @@ document.addEventListener('click',async e=>{
   if(el=q('[data-inbox-cb]')){const id=el.dataset.inboxCb;const on=(INBOX_STATE.checked||[]).includes(id);INBOX_STATE.checked=on?INBOX_STATE.checked.filter(x=>x!==id):(INBOX_STATE.checked||[]).concat(id);if(!on)markRead([id]);renderPane('inbox');return;}
   if(el=q('[data-readall]')){markRead(notifications().map(n=>n.id));renderPane('inbox');toast('모두 읽음으로 표시했습니다.');return;}
   if(el=q('[data-inbox-open]')){const n=notifications().find(x=>x.id===el.dataset.inboxOpen);if(!n)return;markRead([n.id]);closeModal();openPanel(n.item);return;}
-  if(el=q('[data-inbox-reply]')){if(el.querySelector('textarea'))return;const n=notifications().find(x=>x.id===el.dataset.inboxReply);const it=n&&ITEMS.find(x=>x.id===n.item);if(!it)return;el.innerHTML=`${svg('i-reply',11.6,19.2,'')}${av()}<textarea class="comment-compose" rows="2" placeholder="답글을 입력하고 ${cmtHint()} · 해당 글의 댓글로 등록됩니다"></textarea>`;const inp=el.querySelector('textarea');inp.focus();inp.onkeydown=ev=>{if(ev.isComposing)return; if(ev.key==='Enter'&&ev.shiftKey){return;}if(cmtSend(ev)&&inp.value.trim()){ev.preventDefault();it.comments=(it.comments||[]).concat({id:'c'+crypto.randomUUID().slice(0,8),authorId:sharedUser,who:sharedName,text:inp.value.trim(),ts:new Date().toISOString()});markRead([n.id]);renderPane('inbox');toast('댓글을 등록했습니다.');}if(ev.key==='Escape'){ev.stopPropagation();renderPane('inbox');}};return;}
+  if(el=q('[data-inbox-reply]')){if(el.querySelector('textarea'))return;const n=notifications().find(x=>x.id===el.dataset.inboxReply);const it=n&&ITEMS.find(x=>x.id===n.item);if(!it)return;el.innerHTML=`${svg('i-reply',11.6,19.2,'')}${av()}<textarea class="comment-compose" rows="2" placeholder="답글을 입력하고 ${cmtHint()} · 해당 글의 댓글로 등록됩니다"></textarea>`;const inp=el.querySelector('textarea');inp.focus();commentGrow(inp);inp.onkeydown=ev=>{if(ev.isComposing)return; if(ev.key==='Enter'&&ev.shiftKey){return;}if(cmtSend(ev)&&inp.value.trim()){ev.preventDefault();it.comments=(it.comments||[]).concat({id:'c'+crypto.randomUUID().slice(0,8),authorId:sharedUser,who:sharedName,text:inp.value.trim(),ts:new Date().toISOString()});markRead([n.id]);renderPane('inbox');toast('댓글을 등록했습니다.');}if(ev.key==='Escape'){ev.stopPropagation();renderPane('inbox');}};return;}
   if(el=q('[data-role]')){const id=el.dataset.role;if(!canOwner())return;menuPop(el,['소유자','관리자','멤버'].map(r=>({t:r,k:r,sel:roleOf(id)===r,fn:()=>{if(roleOf(id)==='소유자'&&r!=='소유자'&&Object.keys(MEMBERS_META).filter(k=>roleOf(k)==='소유자').length<=1){toast('소유자는 한 명 이상 있어야 합니다. 먼저 다른 멤버를 소유자로 지정하세요.',2800);return;}MEMBERS_META[id]={...(MEMBERS_META[id]||{}),role:r};renderPane('members');}})));return;}
   if(el=q('[data-wsmore]')){const id=el.dataset.wsmore;if(!canAdmin())return;const cur=(MEMBERS_META[id]||{}).ws||[];menuPop(el,[{hd:'팀스페이스'}].concat((SETTINGS.teamspaces||[]).map((t,i)=>({t:t.name,k:'w'+i,sel:cur.includes(t.name),fn:()=>{MEMBERS_META[id]={...(MEMBERS_META[id]||{}),ws:cur.includes(t.name)?cur.filter(x=>x!==t.name):cur.concat(t.name)};renderPane('members');}}))),{multi:true,cls:'multi'});return;}
   if(el=q('[data-addmember]')){openPop(el,`<div class="hd">멤버 추가</div><div class="msg" style="padding-top:0;max-width:300px">미리 등록해 두면 그 사번으로 바로 로그인할 수 있습니다.<input id="nm-id" placeholder="사번" style="margin-top:8px"><input id="nm-name" placeholder="이름 (예: 홍길동 대리)" style="margin-top:6px"><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button class="it" data-nm="cancel">취소</button><button class="it" data-nm="ok" style="background:#0068ff;color:#fff">추가</button></div></div>`);$('#nm-id').focus();return;}
@@ -2913,11 +2914,23 @@ function readBody(it){it=it||curItem(); if(!it||!ITEMS.includes(it))return; cons
 const mentionHtml=t=>esc(t).replace(/@([가-힣A-Za-z]+(?:\s[가-힣A-Za-z]+)?)/g,(m,n)=>{const hit=Object.values(PEOPLE).find(p=>p===n||p.startsWith(n.split(' ')[0])); return hit?`<span class="mention">@${esc(hit)}</span>`:m;});
 
 /* ===================== COMMENTS with @mention ===================== */
-function startComment(el,it){ if(el.querySelector('textarea'))return; el.innerHTML=`${av()}<textarea class="comment-compose" rows="2" placeholder="댓글을 입력하고 ${cmtHint()} · @로 멘션"></textarea>`; const inp=el.querySelector('textarea'); inp.focus();
+
+function commentGrow(inp){
+ if(!inp||!inp.matches('.comment-compose'))return;
+ inp.style.height='0px';
+ const cs=getComputedStyle(inp);
+ inp.style.height=(inp.scrollHeight+(parseFloat(cs.borderTopWidth)||0)+(parseFloat(cs.borderBottomWidth)||0))+'px';
+ const row=inp.closest('.cmt-row'),pin=row&&row.parentElement;
+ if(pin)pin.style.setProperty('--compose-shift',Math.max(0,inp.offsetHeight-24)+'px');
+}
+document.addEventListener('input',e=>commentGrow(e.target),true);
+window.addEventListener('resize',()=>document.querySelectorAll('.comment-compose').forEach(commentGrow));
+
+function startComment(el,it){ if(el.querySelector('textarea'))return; el.innerHTML=`${av()}<textarea class="comment-compose" rows="2" placeholder="댓글을 입력하고 ${cmtHint()} · @로 멘션"></textarea>`; const inp=el.querySelector('textarea'); inp.focus();commentGrow(inp);
   let mp=null; const closeMp=()=>{if(mp){mp.remove();mp=null;}};
   const showMp=()=>{const v=inp.value.slice(0,inp.selectionStart); const m=v.match(/@([^@\s]*)$/); if(!m){closeMp();return;} const q=m[1]; const list=Object.keys(PEOPLE).filter(k=>PEOPLE[k].includes(q)); if(!list.length){closeMp();return;} if(!mp){mp=document.createElement('div');mp.className='pop mention-pop';document.body.appendChild(mp);} const r=inp.getBoundingClientRect(); mp.style.left=r.left+'px'; mp.style.top=(r.bottom+6)+'px'; mp.innerHTML=`<div class="hd">멤버 멘션</div>${list.map((k,i)=>`<div class="it ${i===0?'sel':''}" data-mk="${k}">${av('av15')}${esc(PEOPLE[k])}</div>`).join('')}`;
     mp.querySelectorAll('.it').forEach(x=>x.onmousedown=ev=>{ev.preventDefault();pick(x.dataset.mk);});};
-  const pick=k=>{const v=inp.value; const pos=inp.selectionStart; const before=v.slice(0,pos).replace(/@([^@\s]*)$/,'@'+PEOPLE[k]+' '); inp.value=before+v.slice(pos); inp.focus(); inp.setSelectionRange(before.length,before.length); closeMp();};
+  const pick=k=>{const v=inp.value; const pos=inp.selectionStart; const before=v.slice(0,pos).replace(/@([^@\s]*)$/,'@'+PEOPLE[k]+' '); inp.value=before+v.slice(pos); commentGrow(inp); inp.focus(); inp.setSelectionRange(before.length,before.length); closeMp();};
   inp.oninput=showMp; inp.onkeydown=ev=>{ if(ev.isComposing)return; if(ev.key==='Enter'&&ev.shiftKey){closeMp();return;} if(mp){const sel=mp.querySelector('.it.sel'); const its=[...mp.querySelectorAll('.it')]; if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();let i=its.indexOf(sel);i=(i+(ev.key==='ArrowDown'?1:-1)+its.length)%its.length;its.forEach(x=>x.classList.remove('sel'));its[i].classList.add('sel');return;} if(ev.key==='Enter'||ev.key==='Tab'){ev.preventDefault();pick(sel.dataset.mk);return;} if(ev.key==='Escape'){closeMp();return;} }
     if(cmtSend(ev)){ev.preventDefault();const v=inp.value.trim(); closeMp(); if(v&&it){adoptRow(it);it.comments=(it.comments||[]).concat({id:'c'+crypto.randomUUID().slice(0,8),authorId:sharedUser,who:sharedName,text:v,ts:new Date().toISOString()}); if(v.includes('@'))toast('멘션한 멤버의 수신함에 알림이 표시됩니다.'); rerenderItem(it.id); render(true);} else if(v){toast('댓글이 등록되었습니다.');el.innerHTML=`${av()}<span class="tx">댓글 추가</span>`;} else rerenderItem();}
     if(ev.key==='Escape'){ev.stopPropagation();closeMp();rerenderItem();}};

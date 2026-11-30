@@ -20,7 +20,7 @@ const MP_OLD={mine:'account.activity',drafts:'account.activity',general:'setting
 // What the search of the settings knows: label, where it is, the row it marks, more words to find it by.
 const MP_INDEX=[
  ['화면 움직임 줄이기','settings.prefs','calm','애니메이션'],['테마','settings.prefs','theme','다크 라이트'],['개인 설정 초기화','settings.prefs','reset','초기화'],
-  ['멘션 알림','settings.notif','nMention','@ 수신함'],['댓글 알림','settings.notif','nComment','수신함'],['날짜 알림 (리마인더)','settings.notif','nRemind','기한 수신함'],['이메일 · 브라우저 알림','settings.notif','channels','메일 푸시'],
+  ['멘션 이메일 알림','settings.notif','nMentionEmail','@ 수신함 이메일 메일'],['댓글 알림','settings.notif','nComment','수신함'],['날짜 알림 (리마인더)','settings.notif','nRemind','기한 수신함'],['이메일 · 브라우저 알림','settings.notif','channels','메일 푸시'],
   ['워크스페이스 이름','settings.general','wsName','브랜드 로고'],['소속','settings.general','org','부서'],['부서 드롭박스 주소','settings.general','dropboxUrl','dropbox 링크'],['푸터 링크 (그룹웨어 · 홈페이지 · SNS)','settings.general','lk_groupware','footer 유튜브 인스타 페이스북 youtube instagram facebook',1],
   ['멤버 · 역할','settings.members','','소유자 관리자 추가 사번'],['팀스페이스','settings.teamspace','','팀 접근'],['업데이트','settings.updates','','최근 변경'],
   ['로그인 유지 기간','settings.security','','세션 보안',1],['감사 로그','settings.audit','','활동 기록',1],['사용 현황','settings.analytics','','통계 애널리틱스',1],
@@ -201,12 +201,12 @@ function mpPrefs(){ const changed=Object.keys(INBOX_STATE.prefs||{}).some(k=>k!=
   <div class="mp-rows"><div class="gh">접근성</div>${mpSwitch('calm',!!myPref('calm'),'화면 움직임 줄이기','패널이 열리는 움직임 같은 전환 효과를 끕니다.')}
     <div class="gh">표시</div><div class="mp-row" data-row="theme"><div><b>테마</b><small>화면 전체의 밝기입니다. ‘시스템 설정에 맞춤’은 이 기기의 라이트·다크 설정을 따릅니다. 사진·영상·지도는 다크에서도 원래 색으로 보입니다.</small></div><div class="mp-radio" role="radiogroup" aria-label="테마">${['light','dark','system'].map(v=>`<button role="radio" aria-checked="${myPref('theme')===v}" class="${myPref('theme')===v?'on':''}" data-mp="prefv:theme=${v}">${THEME_NAMES[v]}</button>`).join('')}</div></div>
     <div class="gh">초기화</div><div class="mp-row" data-row="reset"><div><b>개인 설정 초기화</b><small>기본 설정과 알림 설정을 처음 상태로 되돌립니다. 읽음·보관 기록은 그대로입니다.</small></div><button class="mp-btn sec" data-mp="pref-reset" ${changed?'':'disabled'}>초기화</button></div></div>`; }
-function mpNotif(){ return mpHead('알림','수신함에 무엇을 받을지 정합니다. 바꾸면 바로 저장됩니다.',`<span class="sp"></span><span class="mp-state" data-mpstate="prefs" role="status"></span>`)+`
-  <div class="mp-rows"><div class="gh">수신함 알림</div>
-    ${mpInfo('nMention','멘션','항상 받음','댓글이나 본문에서 나를 멘션한 알림은 항상 받습니다.')}
+function mpNotif(){ return mpHead('알림','알림 종류와 수신 방법을 정합니다. 바꾸면 바로 저장됩니다.',`<span class="sp"></span><span class="mp-state" data-mpstate="prefs" role="status"></span>`)+`
+  <div class="mp-rows"><div class="gh">알림 수신 설정</div>
+    ${mpSwitch('nMentionEmail',!!myPref('nMentionEmail'),'멘션 이메일 알림','멘션은 수신함에서 항상 받습니다. 이메일로도 받을지 선택하세요. 현재 발송 서비스 미연결 상태로, 선택만 저장되며 이메일은 발송되지 않습니다.')}
     ${mpSwitch('nComment',!!myPref('nComment'),'댓글','내가 작성했거나 담당하는 글에 댓글이 달리면 알립니다.')}
     ${mpSwitch('nRemind',!!myPref('nRemind'),'날짜 알림 (리마인더)','글에 적어 둔 날짜 알림이 다가오면 알립니다.')}
-    <div class="gh">다른 채널</div>${mpInfo('channels','이메일 · 브라우저 알림','지원하지 않음','메일을 보내는 설비와 푸시 알림이 없어 수신함으로만 알립니다.')}
+    <div class="gh">다른 채널</div>${mpInfo('channels','브라우저 알림','지원하지 않음','브라우저 푸시 알림은 지원하지 않습니다.')}
     <div class="mp-note">알림을 꺼도 기존 알림은 남습니다. 끈 동안 발생한 새 알림은 받지 않으며, 날짜가 지난 미확인 알림은 유지됩니다.</div></div>`; }
 
 /* ---------- 설정 › 워크스페이스 › 일반 ---------- */
