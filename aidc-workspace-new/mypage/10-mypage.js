@@ -1,5 +1,5 @@
 /* My page (preview switch on): 계정 · 수신함 · 설정 · 휴지통, after the owner's specification "마이페이지 고도화 개발 명세서" (2026-11-19).
-   It draws into the modal the page already has (#ovl / #modal / #mnav / #mbody). The screens it did not have to change (멤버, 팀스페이스,
+   It draws into the modal the page already has (#ovl / #modal / #mnav / #mbody). The screens it did not have to change (멤버,
    업데이트, 보안, 감사 로그, 사용 현황) are still drawn by renderPaneBase() in original.html; everything else is here.
    MYPAGE.md lists what of the specification is done, what is not, and why. */
 const MP={open:false,menu:'inbox',tab:'',back:null,
@@ -12,17 +12,17 @@ const MP_MENUS=[
   {k:'inbox',t:'수신함',pic:'inbox'},
   {k:'settings',t:'설정',pic:'general',groups:[
     {t:'개인',tabs:[['prefs','기본 설정'],['notif','알림']]},
-    {t:'워크스페이스',tabs:[['general','일반'],['members','멤버'],['teamspace','팀스페이스'],['updates','업데이트']]},
+    {t:'워크스페이스',tabs:[['general','일반'],['members','멤버'],['updates','업데이트']]},
     {t:'관리자',admin:true,tabs:[['security','보안'],['audit','감사 로그'],['analytics','사용 현황']]}]},
   {k:'trash',t:'휴지통',pic:'trash'}];
 // The names the old screens went by (openModal('members') …) still lead somewhere.
-const MP_OLD={mine:'account.activity',drafts:'account.activity',general:'settings.general',members:'settings.members',teamspace:'settings.teamspace',updates:'settings.updates',security:'settings.security',audit:'settings.audit',analytics:'settings.analytics'};
+const MP_OLD={mine:'account.activity',drafts:'account.activity',general:'settings.general',members:'settings.members',updates:'settings.updates',security:'settings.security',audit:'settings.audit',analytics:'settings.analytics'};
 // What the search of the settings knows: label, where it is, the row it marks, more words to find it by.
 const MP_INDEX=[
  ['화면 움직임 줄이기','settings.prefs','calm','애니메이션'],['테마','settings.prefs','theme','다크 라이트'],['개인 설정 초기화','settings.prefs','reset','초기화'],
   ['멘션 이메일 알림','settings.notif','nMentionEmail','@ 수신함 이메일 메일'],['댓글 알림','settings.notif','nComment','수신함'],['날짜 알림 (리마인더)','settings.notif','nRemind','기한 수신함'],['이메일 · 브라우저 알림','settings.notif','channels','메일 푸시'],
   ['워크스페이스 이름','settings.general','wsName','브랜드 로고'],['소속','settings.general','org','부서'],['부서 드롭박스 주소','settings.general','dropboxUrl','dropbox 링크'],['푸터 링크 (그룹웨어 · 홈페이지 · SNS)','settings.general','lk_groupware','footer 유튜브 인스타 페이스북 youtube instagram facebook',1],
-  ['멤버 · 역할','settings.members','','소유자 관리자 추가 사번'],['팀스페이스','settings.teamspace','','팀 접근'],['업데이트','settings.updates','','최근 변경'],
+  ['멤버 · 역할','settings.members','','소유자 관리자 추가 사번'],['업데이트','settings.updates','','최근 변경'],
   ['로그인 유지 기간','settings.security','','세션 보안',1],['감사 로그','settings.audit','','활동 기록',1],['사용 현황','settings.analytics','','통계 애널리틱스',1],
   ['프로필 (이름 · 사진 · 이메일)','account.profile','','계정 직책'],['로그인 기기','account.logins','','세션 로그아웃'],['내 활동','account.activity','','작성 담당 초안'],['수신함','inbox','','알림'],['휴지통','trash','','복원 삭제']];
 
@@ -42,7 +42,7 @@ function mpClosed(){ if(!MP.open)return; MP.open=false; const d=$('#mp-prev'); i
   const dirty=Object.keys(MP.draft).find(k=>mpDirty(k)); if(dirty)toast('저장하지 않은 변경이 있습니다. 입력한 내용은 그대로 두었습니다.',5000,{t:'이어서 편집',fn:()=>mpOpen(dirty==='ws'?'settings.general':'account.profile')}); }
 function mpGo(to){ const r=mpParse(to), moved=r.menu!==MP.menu||r.tab!==MP.tab; MP.menu=r.menu; MP.tab=r.tab; if(moved){MP.inbox.sel.clear();MP.trash.sel.clear();} mpRender(undefined,moved); }
 // Called for remote changes (sharedRedraw): lists follow, forms and server-side lists are left alone.
-function mpLive(){ if(!MP.open)return; mpNav(); if(['inbox','trash','account.activity','settings.members','settings.teamspace','settings.analytics'].includes(mpKey()))mpRender(); }
+function mpLive(){ if(!MP.open)return; mpNav(); if(['inbox','trash','account.activity','settings.members','settings.analytics'].includes(mpKey()))mpRender(); }
 
 /* ---------- frame ---------- */
 function mpNav(){ const nav=$('#mnav'); if(!nav)return; const un=unreadNotes().length, act=document.activeElement, keep=act&&nav.contains(act)?act.dataset.mp:'', sq=$('#mp-sq'), sel=sq&&sq===act?[sq.selectionStart,sq.selectionEnd]:null;
@@ -57,7 +57,7 @@ function mpWhere(key){ const [a,b]=key.split('.'); const m=MP_MENUS.find(x=>x.k=
 function mpRender(pane,moved){ if(!MP.open)return; if(pane){const r=mpParse(pane); if(r.menu!==MP.menu||r.tab!==MP.tab)moved=true; MP.menu=r.menu; MP.tab=r.tab;}
   { const r=mpParse(mpKey()); MP.menu=r.menu; MP.tab=r.tab; }                      // a tab I may no longer see (my role changed) falls back
   const B=$('#mbody'), st=B.scrollTop, key=mpKey(); mpNav();
-  const old={members:1,teamspace:1,updates:1,security:1,audit:1,analytics:1}[MP.tab];
+  const old={members:1,updates:1,security:1,audit:1,analytics:1}[MP.tab];
   if(MP.menu==='settings'&&old){ renderPaneBase(MP.tab); if(MP.tab==='analytics'){const h=$('#mbody h2'); if(h)h.textContent='사용 현황';} }
   else { const h=key==='inbox'?mpInbox():key==='trash'?mpTrash():key==='account.profile'?mpProfile():key==='account.logins'?mpLogins():key==='account.activity'?mpActivity():key==='settings.prefs'?mpPrefs():key==='settings.notif'?mpNotif():mpWs();
     B.innerHTML=`<div class="pane on"><div class="mpp" data-key="${key}">${h}</div></div>`; if(key==='account.logins')mpLoadSessions(); }
@@ -116,7 +116,7 @@ async function mpSave(form){ if((MP.state[form]||{}).k==='saving'||!mpDirty(form
   applyBranding(); render(true); if(MP.open&&((form==='profile'&&mpKey()==='account.profile')||(form==='ws'&&mpKey()==='settings.general')))mpRender(); }
 
 /* ---------- 계정 › 프로필 ---------- */
-function mpProfile(){ const me=MEMBERS_META[sharedUser]||{}, ws=me.ws||[];
+function mpProfile(){ const me=MEMBERS_META[sharedUser]||{};
   return mpHead('프로필','다른 멤버에게 보이는 내 정보입니다. 사번·역할·소속은 여기서 바꿀 수 없습니다.')+`
   <div class="mp-av" data-row="avatar">${avOf(sharedUser,'big')}<div><div class="bts"><button class="mp-btn sec" data-mp="avatar">사진 ${me.avatar?'바꾸기':'올리기'}</button>${me.avatar?'<button class="mp-btn sec" data-mp="avatar-x">사진 지우기</button>':''}<input type="file" id="mp-avf" accept="image/png,image/jpeg,image/webp,image/gif" hidden></div><small>JPG · PNG · WebP · GIF, 10MB 이하. 가운데를 정사각형으로 잘라 256px로 저장합니다.</small></div></div>
   <div class="mp-form">${mpField('profile','name','이름',{max:40})}${mpField('profile','title','직책',{max:40,ph:'예: 책임 · 팀장'})}
@@ -124,7 +124,7 @@ function mpProfile(){ const me=MEMBERS_META[sharedUser]||{}, ws=me.ws||[];
     ${mpField('profile','phone','연락처',{max:30,ph:'010-0000-0000',note:'담당자 이름을 눌렀을 때 뜨는 멤버 정보에 이메일과 함께 표시됩니다.'})}
     ${mpFixed('사번',`${esc(sharedUser)} <button class="mp-link" data-mp="copy-id">복사</button>`,{note:'로그인에 쓰는 고유 번호라 바꿀 수 없습니다.'})}
     ${mpFixed('역할',esc(roleOf(sharedUser)),{note:hasOwner()?'역할은 소유자가 설정 › 멤버에서 바꿉니다.':'아직 소유자가 지정되지 않았습니다.'})}
-    ${mpFixed('소속',esc(SETTINGS.org||'—')+(ws.length?` · ${ws.map(esc).join(', ')}`:''),{note:'팀스페이스 소속은 소유자·관리자가 지정합니다.'})}</div>
+    ${mpFixed('소속',esc(SETTINGS.org||'—'))}</div>
   <div class="mp-foot"><button class="mp-btn" data-mp="save:profile" disabled>변경 사항 저장</button>${mpDirty('profile')?'<button class="mp-btn sec" data-mp="undo:profile">되돌리기</button>':''}<span class="mp-state" data-mpstate="profile" role="status"></span></div>`+mpAfter('profile'); }
 // The state line and the errors are filled once the form is in the page.
 function mpAfter(form){ setTimeout(()=>mpFormState(form),0); return ''; }

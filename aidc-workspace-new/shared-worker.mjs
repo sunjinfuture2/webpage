@@ -184,6 +184,14 @@ export class Workspace {
   // A change this member may not make: returns the reason, or '' when it is fine.
   denied(c, old, me, R) {
     const id = String(c.id);
+    // Retired feature: stale clients may not recreate memberships or spaces.
+    if(id==='meta:settings' && (c.field==='teamspaces' || (!c.field && JSON.stringify(old?.teamspaces||[])!==JSON.stringify(c.after?.teamspaces||[])))) return '삭제된 기능입니다. 새로고침해 주세요.';
+    if(id==='meta:members'){
+      const prior=old||{}, next=c.after||{};
+      const changed=who=>JSON.stringify(prior[who]?.ws||[])!==JSON.stringify((c.field?next:next[who])?.ws||[]);
+      if(c.field?changed(c.field):[...new Set([...Object.keys(prior),...Object.keys(next)])].some(changed))return '삭제된 기능입니다. 새로고침해 주세요.';
+    }
+
     if (id.startsWith('meta:inbox:')) return id === 'meta:inbox:' + me ? '' : '다른 멤버의 수신함은 바꿀 수 없습니다.';
     if (id.startsWith('item:')) {
       if (this.privateDraft(old, me)) return '다른 멤버의 초안입니다.';
@@ -196,7 +204,7 @@ export class Workspace {
       if (!R.hasOwner) return '';
       const one = (who, before, after) => { const a = before || {}, b = after || {}, ra = a.role || '멤버', rb = b.role || '멤버';
         if (ra !== rb) { if (!R.owner(me)) return '역할은 소유자만 바꿀 수 있습니다.'; if (ra === '소유자' && R.owners.length <= 1 && R.owners[0] === who) return '마지막 소유자는 바꿀 수 없습니다. 다른 소유자를 먼저 지정하세요.'; }
-        if (JSON.stringify(a.ws || []) !== JSON.stringify(b.ws || []) && !R.admin(me)) return '팀스페이스 소속은 소유자·관리자가 바꿉니다.';
+        
         if (who !== me && !R.admin(me)) return '다른 멤버의 정보는 소유자·관리자만 바꿀 수 있습니다.';
         return ''; };
       if (c.field) return one(c.field, (old || {})[c.field], c.after);
