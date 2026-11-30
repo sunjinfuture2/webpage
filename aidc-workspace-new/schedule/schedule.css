@@ -2175,18 +2175,17 @@ html.sch-solo #sb,html.sch-solo .sb-open,html.sch-solo .tb-logo,html.sch-solo .s
 html.sch-solo .content{top:0;overflow-y:auto}
 html.sch-solo .panel{top:0}
 html.sch-solo #sch-actions{margin-top:30px}
-html.sch-solo .sch-title.gs-title{align-items:center}
-html.sch-solo .gs-title .gs-sub{margin-left:22px;font-size:17px;font-weight:500;letter-spacing:-0.02em;color:#9a9a9a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+html.sch-solo .gs-proj{font-size:17px;font-weight:500;letter-spacing:-0.02em;color:#8e8e8e;line-height:22px;margin:0 0 8px 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.sch-solo .gs-title .srch.box{margin-left:auto}
 html.sch-solo .sch-filters{margin-top:34px}
 html.sch-solo .sch-gantt .sg-scroll,html.sch-solo .tbl.sch-list{height:var(--schh)}
-.gs-tools{display:flex;align-items:center;gap:8px;margin-bottom:-5px}
-.gs-tools .sh-btn{height:30px;padding:0 12px;border-radius:6px;font-size:13px;color:#4f4f4f}
-.gs-tools .gs-z{display:inline-flex;align-items:center;gap:4px;margin-right:10px}
-.gs-tools .gs-z .sh-btn{width:30px;padding:0;font-size:17px}
-.gs-tools .gs-z .gs-pc{width:auto;min-width:52px;padding:0 8px;font-size:12.5px;font-variant-numeric:tabular-nums}
-.gs-tools .gs-x{margin-left:10px;color:#111}
-html.dark .act-pop,html.dark .gs-tools .gs-x{color:#eee}
+.sch-filters .sch-pdfb .pdf-ic{margin:-1px -1px 0 -2px}
+.a1-pop{padding:6px;min-width:250px}
+.a1-pop .it{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 10px;border-radius:6px;cursor:pointer;height:auto;line-height:1.35}
+.a1-pop .it:hover{background:#f4f4f4}
+.a1-pop .it b{font-size:13.5px;font-weight:600;color:#222}
+.a1-pop .it small{font-size:12px;color:#8e8e8e}
+html.dark .act-pop{color:#eee}
 
 /* Shared overview/list values, lighter action state, and an unassigned person's empty profile. */
 .person-empty{display:inline-flex;align-items:center;vertical-align:middle;flex:none}

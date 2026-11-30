@@ -217,7 +217,8 @@ function schExpWin(kind,pid){ if($('#dlg'))return; if(kind==='proj'&&!PROJECTS[p
       if(fs.includes('pptx')){ toast('PPT 파일을 만드는 중입니다…',20000); schExpSave(mk().file+'.pptx',await schExpPptx(mk(),main?{main:true,ids,w}:{pid,parts:ps,forms:fm})); made.push('PPT'); await pause(); }
       if(fs.includes('xlsx')){ let xok=true; if(main){ toast('엑셀 파일을 만드는 중입니다…',20000); const X=await schXlsx(), bytes=await X.makeBook(schXMainSheets(ids,w),w.list?'프로젝트 목록':undefined); schExpSave(`AIDC 프로젝트 개발검토 리스트_${schToday()}.xlsx`,new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})); } else xok=await schXlGuideSave(pid,ps,fm); if(xok)made.push('엑셀'); await pause(); }
       if(made.length)toast(`${made.join(' · ')} 파일을 내려받았습니다.`,3600);
-      if(wantPdf)schExpPrint(mk()); }
+      // (fifty-first round) the PDF prints 액션 일정 as the owner's A1 sheets (98-act-a1.js) inside the A4 report, in its form
+      if(wantPdf){ const pd=Object.assign({},mk()); if(ps.includes('act'))pd.a1={pid,form:fm.act==='full'?'full':'sum'}; schExpPrint(pd); } }
     catch(err){ console.error(err); toast('내보내지 못했습니다: '+String(err&&err.message||err),4200); } });
   d.addEventListener('keydown',e=>{ if(e.key==='Escape'){ e.stopPropagation(); close(); } }); }
 document.addEventListener('click',e=>{ if(!PREVIEW_ON||!e.target.closest)return; let el;

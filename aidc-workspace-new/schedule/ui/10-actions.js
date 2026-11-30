@@ -62,9 +62,9 @@ function schChips(pid){ const m=schReady(pid)?schModel(pid):null, out=[], chip=(
   if(SCHU.tab==='list')for(const [k,v] of Object.entries(schCf())){const d=SCH_CF_NAMES[k];if(d)chip('cf:'+k,d[0]+': '+(d[1]?d[1][v]||v:v));}
   return out.join(''); }
 function schActionSection(pid){ const tabs=[['gantt','일정'],['list','리스트'],['net','관계도']];
-  const p=SCH_SOLO&&PROJECTS[pid];   // the window of its own (97-act-solo.js): the same title, with the project's name after the tabs
-  return `<div class="sec sch-sec" id="sch-actions"${SCH_SOLO?'':' style="margin-top:112px"'}>
-    <div class="sec-title sch-title${SCH_SOLO?' gs-title':''}" style="margin-left:-2.8px"><span class="sch-ic">${svg('i-sch-tag',32.5,31)}</span>액션<span class="sch-tabs">${tabs.map(([k,t],i)=>`${i?'<i>·</i>':''}<button class="${SCHU.tab===k?'on':''}" data-sch="tab" data-k="${k}">${t}</button>`).join('')}</span>${p?`<span class="gs-sub">${esc(p.full||pname(p))}</span>`:''}
+  const p=SCH_SOLO&&PROJECTS[pid];   // the window of its own (97-act-solo.js): the project's name above the same title
+  return `<div class="sec sch-sec" id="sch-actions"${SCH_SOLO?'':' style="margin-top:112px"'}>${p?`<div class="gs-proj">${esc(p.full||pname(p))}</div>`:''}
+    <div class="sec-title sch-title${SCH_SOLO?' gs-title':''}" style="margin-left:-2.8px"><span class="sch-ic">${svg('i-sch-tag',32.5,31)}</span>액션<span class="sch-tabs">${tabs.map(([k,t],i)=>`${i?'<i>·</i>':''}<button class="${SCHU.tab===k?'on':''}" data-sch="tab" data-k="${k}">${t}</button>`).join('')}</span>
       ${plusBtn('new-action','새 액션')}<button class="sh-btn lib" data-lib="action">라이브러리</button>
       <label class="srch box">${svg('pic-search',15,15)}<input data-schq="q" placeholder="검색" value="${esc(SCHU.q||'')}">${qx(SCHU.q)}</label></div>
     <div class="sch-chipwrap"><div class="sch-chiprow" data-chips="act">${schChips(pid)}</div></div><div data-sec="sch-act">${schActionBody(pid)}</div></div>`; }
@@ -79,7 +79,7 @@ function schActionBody(pid){ const m=schModel(pid);
   else f=`<div class="seg"><button class="${SCHU.netMode==='all'?'on':''}" data-sch="netmode" data-k="all">${g?esc(schPhaseLabel(g)):'전체 단계'}</button><button class="${SCHU.netMode==='focus'?'on':''}" data-sch="netmode" data-k="focus">선택 업무 중심</button></div>`
     +(SCHU.netMode==='focus'?sf('netDepth',SCHU.netDepth+'단계 연결',false)+sf('netDir',({both:'선행+후행',before:'선행만',after:'후행만'})[SCHU.netDir],false):sf('phase',g?schPhaseLabel(g):'전체 단계',!!g));
   const note=m.err?`<div class="sch-note">일정 관계가 서로 맞지 않아 최근에 추가한 관계 일부를 빼고 계산했습니다: ${esc(m.err)}</div>`:(schScenario(pid)?`<div class="sch-note">시나리오 “${esc((SCHED[pid]['sc:'+schScenario(pid)]||{}).name||'')}”를 보고 있습니다. 여기서 고친 내용은 기본 계획에 반영되지 않습니다. <button class="sh-btn" data-sch="scn-off" style="margin-left:8px;height:22px;padding:0 9px;font-size:12px">기본 계획으로</button></div>`:'');
-  return `<div class="sch-filters ${SCHU.tab==='net'?'net':''}">${f}<div class="right">${schInfo('all')}${schUpBtn('act')}${schUp2Btn()}${SCH_SOLO?schSoloTools():''}</div></div>${note}${SCHU.tab==='gantt'?'<div class="sch-gantt" id="sch-gantt"><div class="sg-scroll"></div>'+schActPopBtn()+'</div>':SCHU.tab==='list'?schListHtml(pid,m):schNetShell(pid,m)}`; }
+  return `<div class="sch-filters ${SCHU.tab==='net'?'net':''}">${f}<div class="right">${schInfo('all')}${schUpBtn('act')}${SCH_SOLO?schActPdfBtn():''}</div></div>${note}${SCHU.tab==='gantt'?'<div class="sch-gantt" id="sch-gantt"><div class="sg-scroll"></div>'+schActPopBtn()+'</div>':SCHU.tab==='list'?schListHtml(pid,m):schNetShell(pid,m)}`; }
 
 // The page's pager look, but with its own attribute (the page's own handler would take data-pg for one of its lists).
 // Pages: the first and the last one ("<<", ">>"), one back and one on, and the numbers ten at a time (1-10, 11-20, ...).
@@ -190,7 +190,7 @@ function schGanttBuild(pid){ const host=$('#sch-gantt .sg-scroll'); if(!host)ret
   const all=m.plan.tasks; let o=Infinity, mx=-Infinity; for(const t of all){const r=m.res.tasks[t.id];o=Math.min(o,D.dayNumber(t.referenceStart),D.dayNumber(r.start));mx=Math.max(mx,D.dayNumber(r.finish));}
   if(!isFinite(o)){ o=D.dayNumber(schToday()); mx=o+150; }   // no task yet: half a year from today
   const origin=o-7, end=Math.min(mx,m.res.operationDate?D.dayNumber(D.addMonths(m.res.operationDate,7)):mx)+14, days=end-origin+1;
-  const viewW=Math.max(mobile?1:300,host.clientWidth-SG.left-1), px=(SCHU.scale==='day'?SG.day:SCHU.scale==='week'?5:SCHU.scale==='month'?1.7:Math.max(.05,viewW/days))*(SCH_SOLO?schSoloZ:1), TW=Math.round(days*px);
+  const viewW=Math.max(mobile?1:300,host.clientWidth-SG.left-1), px=SCHU.scale==='day'?SG.day:SCHU.scale==='week'?5:SCHU.scale==='month'?1.7:Math.max(.05,viewW/days), TW=Math.round(days*px);
   const X=d=>(D.dayNumber(d)-origin)*px; host._px=px; host._o=origin;
   // rows
   const rows=[]; let y=SG.padTop;

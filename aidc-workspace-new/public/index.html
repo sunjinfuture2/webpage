@@ -3383,18 +3383,17 @@ html.sch-solo #sb,html.sch-solo .sb-open,html.sch-solo .tb-logo,html.sch-solo .s
 html.sch-solo .content{top:0;overflow-y:auto}
 html.sch-solo .panel{top:0}
 html.sch-solo #sch-actions{margin-top:30px}
-html.sch-solo .sch-title.gs-title{align-items:center}
-html.sch-solo .gs-title .gs-sub{margin-left:22px;font-size:17px;font-weight:500;letter-spacing:-0.02em;color:#9a9a9a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+html.sch-solo .gs-proj{font-size:17px;font-weight:500;letter-spacing:-0.02em;color:#8e8e8e;line-height:22px;margin:0 0 8px 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.sch-solo .gs-title .srch.box{margin-left:auto}
 html.sch-solo .sch-filters{margin-top:34px}
 html.sch-solo .sch-gantt .sg-scroll,html.sch-solo .tbl.sch-list{height:var(--schh)}
-.gs-tools{display:flex;align-items:center;gap:8px;margin-bottom:-5px}
-.gs-tools .sh-btn{height:30px;padding:0 12px;border-radius:6px;font-size:13px;color:#4f4f4f}
-.gs-tools .gs-z{display:inline-flex;align-items:center;gap:4px;margin-right:10px}
-.gs-tools .gs-z .sh-btn{width:30px;padding:0;font-size:17px}
-.gs-tools .gs-z .gs-pc{width:auto;min-width:52px;padding:0 8px;font-size:12.5px;font-variant-numeric:tabular-nums}
-.gs-tools .gs-x{margin-left:10px;color:#111}
-html.dark .act-pop,html.dark .gs-tools .gs-x{color:#eee}
+.sch-filters .sch-pdfb .pdf-ic{margin:-1px -1px 0 -2px}
+.a1-pop{padding:6px;min-width:250px}
+.a1-pop .it{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 10px;border-radius:6px;cursor:pointer;height:auto;line-height:1.35}
+.a1-pop .it:hover{background:#f4f4f4}
+.a1-pop .it b{font-size:13.5px;font-weight:600;color:#222}
+.a1-pop .it small{font-size:12px;color:#8e8e8e}
+html.dark .act-pop{color:#eee}
 
 /* Shared overview/list values, lighter action state, and an unassigned person's empty profile. */
 .person-empty{display:inline-flex;align-items:center;vertical-align:middle;flex:none}
@@ -7264,9 +7263,9 @@ function schChips(pid){ const m=schReady(pid)?schModel(pid):null, out=[], chip=(
   if(SCHU.tab==='list')for(const [k,v] of Object.entries(schCf())){const d=SCH_CF_NAMES[k];if(d)chip('cf:'+k,d[0]+': '+(d[1]?d[1][v]||v:v));}
   return out.join(''); }
 function schActionSection(pid){ const tabs=[['gantt','일정'],['list','리스트'],['net','관계도']];
-  const p=SCH_SOLO&&PROJECTS[pid];   // the window of its own (97-act-solo.js): the same title, with the project's name after the tabs
-  return `<div class="sec sch-sec" id="sch-actions"${SCH_SOLO?'':' style="margin-top:112px"'}>
-    <div class="sec-title sch-title${SCH_SOLO?' gs-title':''}" style="margin-left:-2.8px"><span class="sch-ic">${svg('i-sch-tag',32.5,31)}</span>액션<span class="sch-tabs">${tabs.map(([k,t],i)=>`${i?'<i>·</i>':''}<button class="${SCHU.tab===k?'on':''}" data-sch="tab" data-k="${k}">${t}</button>`).join('')}</span>${p?`<span class="gs-sub">${esc(p.full||pname(p))}</span>`:''}
+  const p=SCH_SOLO&&PROJECTS[pid];   // the window of its own (97-act-solo.js): the project's name above the same title
+  return `<div class="sec sch-sec" id="sch-actions"${SCH_SOLO?'':' style="margin-top:112px"'}>${p?`<div class="gs-proj">${esc(p.full||pname(p))}</div>`:''}
+    <div class="sec-title sch-title${SCH_SOLO?' gs-title':''}" style="margin-left:-2.8px"><span class="sch-ic">${svg('i-sch-tag',32.5,31)}</span>액션<span class="sch-tabs">${tabs.map(([k,t],i)=>`${i?'<i>·</i>':''}<button class="${SCHU.tab===k?'on':''}" data-sch="tab" data-k="${k}">${t}</button>`).join('')}</span>
       ${plusBtn('new-action','새 액션')}<button class="sh-btn lib" data-lib="action">라이브러리</button>
       <label class="srch box">${svg('pic-search',15,15)}<input data-schq="q" placeholder="검색" value="${esc(SCHU.q||'')}">${qx(SCHU.q)}</label></div>
     <div class="sch-chipwrap"><div class="sch-chiprow" data-chips="act">${schChips(pid)}</div></div><div data-sec="sch-act">${schActionBody(pid)}</div></div>`; }
@@ -7281,7 +7280,7 @@ function schActionBody(pid){ const m=schModel(pid);
   else f=`<div class="seg"><button class="${SCHU.netMode==='all'?'on':''}" data-sch="netmode" data-k="all">${g?esc(schPhaseLabel(g)):'전체 단계'}</button><button class="${SCHU.netMode==='focus'?'on':''}" data-sch="netmode" data-k="focus">선택 업무 중심</button></div>`
     +(SCHU.netMode==='focus'?sf('netDepth',SCHU.netDepth+'단계 연결',false)+sf('netDir',({both:'선행+후행',before:'선행만',after:'후행만'})[SCHU.netDir],false):sf('phase',g?schPhaseLabel(g):'전체 단계',!!g));
   const note=m.err?`<div class="sch-note">일정 관계가 서로 맞지 않아 최근에 추가한 관계 일부를 빼고 계산했습니다: ${esc(m.err)}</div>`:(schScenario(pid)?`<div class="sch-note">시나리오 “${esc((SCHED[pid]['sc:'+schScenario(pid)]||{}).name||'')}”를 보고 있습니다. 여기서 고친 내용은 기본 계획에 반영되지 않습니다. <button class="sh-btn" data-sch="scn-off" style="margin-left:8px;height:22px;padding:0 9px;font-size:12px">기본 계획으로</button></div>`:'');
-  return `<div class="sch-filters ${SCHU.tab==='net'?'net':''}">${f}<div class="right">${schInfo('all')}${schUpBtn('act')}${schUp2Btn()}${SCH_SOLO?schSoloTools():''}</div></div>${note}${SCHU.tab==='gantt'?'<div class="sch-gantt" id="sch-gantt"><div class="sg-scroll"></div>'+schActPopBtn()+'</div>':SCHU.tab==='list'?schListHtml(pid,m):schNetShell(pid,m)}`; }
+  return `<div class="sch-filters ${SCHU.tab==='net'?'net':''}">${f}<div class="right">${schInfo('all')}${schUpBtn('act')}${SCH_SOLO?schActPdfBtn():''}</div></div>${note}${SCHU.tab==='gantt'?'<div class="sch-gantt" id="sch-gantt"><div class="sg-scroll"></div>'+schActPopBtn()+'</div>':SCHU.tab==='list'?schListHtml(pid,m):schNetShell(pid,m)}`; }
 
 // The page's pager look, but with its own attribute (the page's own handler would take data-pg for one of its lists).
 // Pages: the first and the last one ("<<", ">>"), one back and one on, and the numbers ten at a time (1-10, 11-20, ...).
@@ -7392,7 +7391,7 @@ function schGanttBuild(pid){ const host=$('#sch-gantt .sg-scroll'); if(!host)ret
   const all=m.plan.tasks; let o=Infinity, mx=-Infinity; for(const t of all){const r=m.res.tasks[t.id];o=Math.min(o,D.dayNumber(t.referenceStart),D.dayNumber(r.start));mx=Math.max(mx,D.dayNumber(r.finish));}
   if(!isFinite(o)){ o=D.dayNumber(schToday()); mx=o+150; }   // no task yet: half a year from today
   const origin=o-7, end=Math.min(mx,m.res.operationDate?D.dayNumber(D.addMonths(m.res.operationDate,7)):mx)+14, days=end-origin+1;
-  const viewW=Math.max(mobile?1:300,host.clientWidth-SG.left-1), px=(SCHU.scale==='day'?SG.day:SCHU.scale==='week'?5:SCHU.scale==='month'?1.7:Math.max(.05,viewW/days))*(SCH_SOLO?schSoloZ:1), TW=Math.round(days*px);
+  const viewW=Math.max(mobile?1:300,host.clientWidth-SG.left-1), px=SCHU.scale==='day'?SG.day:SCHU.scale==='week'?5:SCHU.scale==='month'?1.7:Math.max(.05,viewW/days), TW=Math.round(days*px);
   const X=d=>(D.dayNumber(d)-origin)*px; host._px=px; host._o=origin;
   // rows
   const rows=[]; let y=SG.padTop;
@@ -9151,7 +9150,7 @@ function schExpHtml(doc,fontCss){ const e=schX, C=SCH_DOC, rn=r=>{let t=e(r.t||'
   const block=(s,b)=>b.k==='p'?`<p class="${b.pre?'pre':''}${b.note?' nt':''}" style="${b.ind?`padding-left:${b.ind*4.2}mm`:''}">${runs(b.runs)}</p>`:b.k==='brk'?'<div class="brk"></div>':b.k==='sh'?`<div class="sh${b.brk?' brk':''}"><b>${e(s.h)}</b><b>${e(b.t)}</b></div>`
     :b.k==='stat'?stat(b):b.k==='note'?`<p class="nl">${e(b.t)}</p>`:b.k==='img'&&b.gantt?`<div class="gx"><img src="${schXGanttSrc(b)}" alt="${e(b.name||'')}"></div>`:b.k==='img'?`<p class="im"><img src="${e(b.src)}" alt=""></p>`:tbl(b);
   // a section whose pages say their own title (액션 일정 in the Word guide) runs across the sheet; the others keep the title at the left
-  const sec=s=>s.blocks.length&&s.blocks[0].k==='sh'?`<section class="flat${s.brk?' brk':''}">${s.blocks.map(b=>block(s,b)).join('')}</section>`:`<section class="sec${s.brk?' brk':''}"><h2>${e(s.h)}</h2><div>${s.blocks.map(b=>block(s,b)).join('')}</div></section>`;
+  const sec=s=>s.k==='act'&&doc.a1&&typeof schA1Pages==='function'?schA1Pages(doc.a1.pid,doc.a1).join(''):s.blocks.length&&s.blocks[0].k==='sh'?`<section class="flat${s.brk?' brk':''}">${s.blocks.map(b=>block(s,b)).join('')}</section>`:`<section class="sec${s.brk?' brk':''}"><h2>${e(s.h)}</h2><div>${s.blocks.map(b=>block(s,b)).join('')}</div></section>`;
   return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${e(doc.file)}</title><style>${fontCss||''}
 @page{size:A4;margin:17.5mm 18mm 19mm 18mm;@top-right{content:"${doc.head.replace(/["\\]/g,' ')}";font:10pt Pretendard,'Malgun Gothic',sans-serif;color:#7f7f7f;vertical-align:top;padding-top:7.5mm}@bottom-left{content:"";background:url(/export/sunjin-logo.png) no-repeat left center/15.6mm auto;width:40mm}@bottom-right{content:counter(page) " / " counter(pages);font:700 10pt Pretendard,'Malgun Gothic',sans-serif;color:#222}}
 *{box-sizing:border-box}html,body{margin:0;padding:0}body{font:10pt/15.5pt Pretendard,'Malgun Gothic','Apple SD Gothic Neo',sans-serif;color:#222;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -9165,12 +9164,16 @@ p{margin:0;text-align:justify;word-break:keep-all;overflow-wrap:anywhere}p.nt{li
 table.d{border-collapse:collapse;width:100%;margin:2pt 0 6pt;table-layout:fixed;line-height:14.6pt}table.d th,table.d td{border:.5pt solid #${C.line};padding:.4pt 3.5pt;vertical-align:middle;text-align:justify;word-break:keep-all;overflow-wrap:anywhere}table.d th{background:#${C.head};font-weight:700;text-align:center}table.d tr{break-inside:avoid}table.d.l td{text-align:left}
 table.d.w{font-size:9.5pt;line-height:13.8pt;margin:0 0 14pt}table.d.w th,table.d.w td{padding:1.1pt 2.75pt}table.d.w td{text-align:left}table.d.w td.c{text-align:center;white-space:nowrap}
 @media screen{body{padding:14mm 12mm;max-width:210mm;margin:0 auto}}
+${doc.a1&&typeof schA1Css==='function'?schA1Css(true):''}
 <\/style><\/head><body><h1><span>${e(doc.title[0])}</span>${doc.label?`<small>${e(doc.label)}</small>`:''}</h1>${doc.title[1]?`<h1><span>${e(doc.title[1])}</span></h1>`:''}<div class="rule"></div>
 ${doc.sections.map(sec).join('')}<\/body><\/html>`; }   // (closing tags are written with a backslash here: the build looks for the page's own closing body tag)
-function schExpPrint(doc){ let font=''; try{ for(const sh of document.styleSheets){ let rules; try{rules=sh.cssRules;}catch(e){continue;} for(const r of rules)if(r.type===5&&/Pretendard/.test(r.cssText)){font+=r.cssText;} if(font)break; } }catch(e){}
+function schExpPrint(doc){ schPrintFrame(font=>schExpHtml(doc,font),'인쇄 창이 열립니다. 대상에서 ‘PDF로 저장’을 고르면 PDF 파일이 됩니다.'); }
+// a document printed through a hidden frame (the report, the A1 sheets of 98-act-a1.js): the page's own font goes along, the A1 sheets'
+// link boxes are fitted once the frame has laid them out (schA1Fit), then the browser's print window opens
+function schPrintFrame(htmlOf,say){ let font=''; try{ for(const sh of document.styleSheets){ let rules; try{rules=sh.cssRules;}catch(e){continue;} for(const r of rules)if(r.type===5&&/Pretendard/.test(r.cssText)){font+=r.cssText;} if(font)break; } }catch(e){}
   const old=document.getElementById('sch-print'); if(old)old.remove(); const fr=document.createElement('iframe'); fr.id='sch-print'; fr.setAttribute('aria-hidden','true'); fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden'; document.body.appendChild(fr);
-  const d=fr.contentDocument; d.open(); d.write(schExpHtml(doc,font)); d.close(); toast('인쇄 창이 열립니다. 대상에서 ‘PDF로 저장’을 고르면 PDF 파일이 됩니다.',5200);
-  const go=()=>{ try{ fr.contentWindow.focus(); fr.contentWindow.print(); }catch(e){ toast('인쇄 창을 열지 못했습니다.',3200); } };
+  const d=fr.contentDocument; d.open(); d.write(htmlOf(font)); d.close(); toast(say,5200);
+  const go=()=>{ try{ if(typeof schA1Fit==='function')schA1Fit(d); fr.contentWindow.focus(); fr.contentWindow.print(); }catch(e){ toast('인쇄 창을 열지 못했습니다.',3200); } };
   const imgs=[...d.images].filter(i=>!i.complete), ready=Promise.all([d.fonts&&d.fonts.ready?d.fonts.ready.catch(()=>{}):null,...imgs.map(i=>new Promise(ok=>{i.onload=i.onerror=ok;}))]);
   Promise.race([ready,new Promise(ok=>setTimeout(ok,2500))]).then(()=>setTimeout(go,60)); }
 
@@ -11603,7 +11606,8 @@ function schExpWin(kind,pid){ if($('#dlg'))return; if(kind==='proj'&&!PROJECTS[p
       if(fs.includes('pptx')){ toast('PPT 파일을 만드는 중입니다…',20000); schExpSave(mk().file+'.pptx',await schExpPptx(mk(),main?{main:true,ids,w}:{pid,parts:ps,forms:fm})); made.push('PPT'); await pause(); }
       if(fs.includes('xlsx')){ let xok=true; if(main){ toast('엑셀 파일을 만드는 중입니다…',20000); const X=await schXlsx(), bytes=await X.makeBook(schXMainSheets(ids,w),w.list?'프로젝트 목록':undefined); schExpSave(`AIDC 프로젝트 개발검토 리스트_${schToday()}.xlsx`,new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})); } else xok=await schXlGuideSave(pid,ps,fm); if(xok)made.push('엑셀'); await pause(); }
       if(made.length)toast(`${made.join(' · ')} 파일을 내려받았습니다.`,3600);
-      if(wantPdf)schExpPrint(mk()); }
+      // (fifty-first round) the PDF prints 액션 일정 as the owner's A1 sheets (98-act-a1.js) inside the A4 report, in its form
+      if(wantPdf){ const pd=Object.assign({},mk()); if(ps.includes('act'))pd.a1={pid,form:fm.act==='full'?'full':'sum'}; schExpPrint(pd); } }
     catch(err){ console.error(err); toast('내보내지 못했습니다: '+String(err&&err.message||err),4200); } });
   d.addEventListener('keydown',e=>{ if(e.key==='Escape'){ e.stopPropagation(); close(); } }); }
 document.addEventListener('click',e=>{ if(!PREVIEW_ON||!e.target.closest)return; let el;
@@ -12048,30 +12052,28 @@ async function schXlGuideSave(pid,parts,forms){ const spec=schXlSpec(pid,parts,f
 /* ---------- 액션 (일정 · 리스트 · 관계도) in a window of its own (fifty-first round) ---------- */
 // Owner, 2026-11-29: "액션 일정의 우하단에 액션관계도처럼 전체보기 뱃지를 하나 달아주는데, 디자인은 새창에서 열어보기 픽토그램처럼 생긴걸
 // 넣어줘. 이걸 누르면 새 창에서 일정이 보이게 될거야. 사이드바 등 다른 ui없이 좌우여백도 현재의 1/2정도로 줄이고 화면에 꽉차게 하고
-// 확대도 되게. 접었다 펴는게 되는 기능을 만들어줘." — and then: "리스트하고 관계도도 새창에서 보이게해놔".
+// 확대도 되게. 접었다 펴는게 되는 기능을 만들어줘." — then "리스트하고 관계도도 새창에서 보이게해놔", "인터넷창에서 하나 새로 열리게",
+// and (2026-11-30) "이 버튼들 싹 없애고 판교 AIDC라고 써진거 위로 위치를 옮겨 … 업로드 바로옆에 pdf 픽토그램이랑 내보내기 버튼".
 //   · the badge: the lower right corner of each of the three views, the relation map's 44 px button with a pictogram of a window
 //     opened outward (`[data-actpop]`, schActPopBtn); a phone has none.
-//   · the window: the same page opened with ?solo=act&tab=<view> (html.sch-solo; the head of original.html sets the class before
-//     anything is drawn): no sidebar, top bar, notice, overview, other section or footer — the 액션 section alone with its three tabs,
-//     its sides 72 (half of the page's 145, fitLayout), its view down to 24 above the window's foot (schSoloFit). It is the app
-//     itself, so the login, the live updates and every change (bars pulled, relations, tasks opened in the panel) are the site's own.
-//   · its tools, at the right of the pickers: 일정 — zoom of the time axis (− / % / +, Ctrl + wheel; schGanttBuild multiplies its px
-//     by schSoloZ) and 모두 펴기 / 모두 접기 of the phases; 관계도 — − / % / + of the map's own zoom (the wheel and the fit badge stay
-//     as on the page); 리스트 — nothing to zoom or fold (it has no phase lines since the thirty-fourth round); 닫기 in all three.
-//   · the pickers of the page go along: sessionStorage (aidc-sch-ui) is copied into a window the page opens, and the view is in its
-//     address (a window already open for the project is reused and only gets the address).
+//   · the window: a browser tab with the same page at ?solo=act&tab=<view> (html.sch-solo; the head of original.html sets the class
+//     before anything is drawn): no sidebar, top bar, notice, overview, other section or footer — the 액션 section alone with its
+//     three tabs, the project's name above its title, its sides 72 (half of the page's 145, fitLayout), its view down to 24 above the
+//     window's foot (schSoloFit). It is the app itself: the login, the live updates and every change are the site's own.
+//   · its pickers' row: (i), 업로드 and 내보내기 with a PDF pictogram (schActPdfBtn: the action schedule as the owner's A1 sheets,
+//     98-act-a1.js). The zoom / fold / close buttons of the first version were taken out again (owner, 2026-11-30); the phases fold by
+//     their triangles and the map zooms by the wheel and its fit badge, as on the page.
+//   · the pickers of the page go along: sessionStorage (aidc-sch-ui) is copied into a tab the page opens, and the view is in its
+//     address (a tab already open for the project is reused and only gets the address).
 const SCH_SOLO=PREVIEW_ON&&(()=>{ try{ return new URLSearchParams(location.search).get('solo')==='act'; }catch(e){ return false; } })();
 if(SCH_SOLO)document.documentElement.classList.add('sch-solo');
-let schSoloZ=1, schSoloH=0;
+let schSoloH=0;
 const SCH_POP_IC='<svg width="20" height="20" viewBox="0 0 22 22" aria-hidden="true"><path d="M9.5 3H4.6A1.6 1.6 0 0 0 3 4.6v12.8A1.6 1.6 0 0 0 4.6 19h12.8a1.6 1.6 0 0 0 1.6-1.6V12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M13.3 3H19v5.7M19 3l-8.4 8.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// a sheet with its corner folded and a red PDF label (the colour PDF is known by)
+const SCH_PDF_IC='<svg class="pdf-ic" width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.2 1.6h6l3.4 3.4v9.4H4.2z" fill="#fff" stroke="#C4302B" stroke-width="1.1" stroke-linejoin="round"/><path d="M10.1 1.7v3.4h3.4" fill="none" stroke="#C4302B" stroke-width="1.1" stroke-linejoin="round"/><rect x=".6" y="7.2" width="10.6" height="5.6" rx="1.2" fill="#C4302B"/><path d="M2.2 11.6V8.4h1.1a.9.9 0 0 1 0 1.8H2.2M5.1 11.6V8.4h.8a1.3 1.4 0 0 1 0 3.2zM8.3 11.6V8.4h1.6M8.3 10h1.3" fill="none" stroke="#fff" stroke-width=".75" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const SCH_SOLO_TAB={gantt:'일정',list:'리스트',net:'관계도'};
 const schActPopBtn=()=>SCH_SOLO||schMob()?'':`<button type="button" class="sh-btn act-pop" data-actpop title="새 창에서 크게 보기 — ${SCH_SOLO_TAB[SCHU.tab]||'일정'}만 화면 가득" aria-label="새 창에서 크게 보기">${SCH_POP_IC}</button>`;
-const schSoloPcTxt=()=>Math.round((SCHU.tab==='net'?SCHU.netZoom||1:schSoloZ)*100)+'%';
-function schSoloPc(){ const pc=$('#sch-actions .gs-pc'); if(pc)pc.textContent=schSoloPcTxt(); }
-// the tools of the window, at the right of the pickers (by view)
-function schSoloTools(){ const v=SCHU.tab, zoom=v==='gantt'||v==='net', hint=v==='gantt'?' (Ctrl + 휠)':' (휠)';
-  return `<div class="gs-tools">${zoom?`<span class="gs-z"><button type="button" class="sh-btn" data-gsolo="zout" title="축소${hint}" aria-label="축소">−</button><button type="button" class="sh-btn gs-pc" data-gsolo="z1" title="원래 크기">${schSoloPcTxt()}</button><button type="button" class="sh-btn" data-gsolo="zin" title="확대${hint}" aria-label="확대">+</button></span>`:''}
-  ${v==='gantt'?'<button type="button" class="sh-btn" data-gsolo="open">모두 펴기</button><button type="button" class="sh-btn" data-gsolo="shut">모두 접기</button>':''}<button type="button" class="sh-btn gs-x" data-gsolo="close" title="이 창 닫기">닫기</button></div>`; }
+const schActPdfBtn=()=>`<button type="button" class="sh-btn lib sch-xl sch-pdfb" data-actpdf title="액션 일정을 A1 PDF로 내보내기 (전체 WBS 요약 · 단계 상세)">${SCH_PDF_IC}내보내기</button>`;
 function schActPop(pid){ schUiSave(); const u=location.pathname+'?solo=act&tab='+encodeURIComponent(SCHU.tab||'gantt')+'#page=project&proj='+encodeURIComponent(pid);
   const win=window.open(u,'aidc-act-'+pid);   // a tab of the browser (owner: "인터넷창에서 하나 새로 열리게"), one per project
   if(!win){ toast('브라우저가 새 창을 막았습니다. 이 사이트의 팝업을 허용한 뒤 다시 눌러주세요.',4200); return; } try{ win.focus(); }catch(e){} }
@@ -12081,31 +12083,195 @@ function schSoloFit(){ if(!SCH_SOLO)return false; const sec=$('#sch-actions'); i
   if(schSoloH&&!sec.style.getPropertyValue('--schh'))sec.style.setProperty('--schh',schSoloH+'px');   // a section drawn anew starts from the last height
   const cur=parseFloat(getComputedStyle(sec).getPropertyValue('--schh'))||600, over=(sec.getBoundingClientRect().bottom-(window.innerHeight-24))/z, h=Math.max(220,Math.floor(cur-over));
   schSoloH=h; if(Math.abs(h-cur)<1)return false; sec.style.setProperty('--schh',h+'px'); return true; }
-// the chart's zoom keeps one date in its place: the buttons the first date in view (the chart grows to the right of what is read),
-// the wheel the date under the pointer
-function schSoloZoom(to,atX){ const host=$('#sch-gantt .sg-scroll'); if(!host||!host._px)return; const z1=Math.max(.25,Math.min(8,to)); if(Math.abs(z1-schSoloZ)<1e-3)return;
-  const z=LAYOUT.zoom||1, view=host.clientWidth-SG.left-1, off=atX==null?0:Math.max(0,Math.min(view,(atX-host.getBoundingClientRect().left)/z-SG.left-1)), at=(host.scrollLeft+off)/host._px+host._o;
-  schSoloZ=z1; schGanttBuild(S.proj); host.scrollLeft=Math.max(0,(at-host._o)*host._px-off); const tb=host.parentElement.querySelector('.sg-topbar'); if(tb){ tb._echo=host.scrollLeft; tb.scrollLeft=host.scrollLeft; }
-  schSoloPc(); }
-// the map's zoom from the buttons: around the middle of the map (the wheel zooms around the pointer, schNetZoomAt)
-function schSoloNetZoom(dir){ const host=$('#sch-net .sn-scroll'); if(!host)return; if(!dir){ SCHU.netFit=false; SCHU.netZoom=1; schNetBuild(S.proj); schUiSave(); }
-  else{ const r=host.getBoundingClientRect(); schNetZoomAt(dir,r.left+r.width/2,r.top+r.height/2); } schSoloPc(); }
-document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-actpop],[data-gsolo]'); if(!t)return; e.stopPropagation(); e.preventDefault();
+// 내보내기: a small menu — 요약 (the whole WBS on one A1 sheet), FULL (that sheet and the phases' detail sheets) and, when the picker
+// shows one phase, that phase's detail alone
+function schActPdfMenu(btn){ const pid=S.proj, m=pid&&schHas(pid)?schModel(pid):null; if(!m||!m.plan.tasks.length){ toast('내보낼 일정이 없습니다.',2600); return; }
+  const g=SCHU.phase&&SCHU.phase!=='none'&&m.phases.find(x=>x.code===SCHU.phase), n=schA1DetailPages(pid).length;
+  const it=(k,t,s)=>`<div class="it" data-a1="${k}"><b>${esc(t)}</b><small>${esc(s)}</small></div>`;
+  openPop(btn,`<div class="a1-menu">${it('sum','요약','전체 WBS 요약 · A1 1장')}${it('full','FULL',`전체 WBS 요약 + 단계 상세 · A1 ${1+n}장`)}${g?it('ph:'+g.code,`${g.code} 상세`,`${schA1PhName(g)} · A1 ${schA1DetailPages(pid,[g.code]).length}장`):''}</div>`,{cls:'a1-pop',right:true}); }
+document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-actpop],[data-actpdf],.a1-pop [data-a1]'); if(!t)return; e.stopPropagation(); e.preventDefault();
   if(t.hasAttribute('data-actpop')){ if(S.page==='project'&&S.proj)schActPop(S.proj); return; }
-  const k=t.dataset.gsolo, m=S.proj&&schHas(S.proj)?schModel(S.proj):null, net=SCHU.tab==='net';
-  if(k==='zin'){ if(net)schSoloNetZoom(1); else schSoloZoom(schSoloZ*1.25); } else if(k==='zout'){ if(net)schSoloNetZoom(-1); else schSoloZoom(schSoloZ/1.25); } else if(k==='z1'){ if(net)schSoloNetZoom(0); else schSoloZoom(1); }
-  else if(k==='open'&&m){ SCHU.open=m.phases.filter(g=>g.tasks.length).map(g=>g.code); schRefresh(); }
-  else if(k==='shut'){ SCHU.open=[]; schRefresh(); }
-  else if(k==='close')window.close(); },true);
-// Ctrl + wheel over the chart zooms its time (not the page); the map zooms by the wheel alone, as on the page
-// (caught on the way down: the map's own handler draws the map anew, and the element under the pointer is gone after it)
-document.addEventListener('wheel',e=>{ if(!SCH_SOLO||!e.target.closest)return; if(e.target.closest('#sch-net')){ setTimeout(schSoloPc,0); return; }
-  if(!(e.ctrlKey||e.metaKey)||!e.target.closest('#sch-gantt'))return; e.preventDefault(); schSoloZoom(schSoloZ*(e.deltaY<0?1.12:1/1.12),e.target.closest('.sg-left')?null:e.clientX); },{passive:false,capture:true});
+  if(t.hasAttribute('data-actpdf')){ if(popEl&&popEl.classList.contains('a1-pop')){ closePop(); return; } schActPdfMenu(t); return; }
+  const k=t.dataset.a1; closePop(); schA1Print(S.proj,k.startsWith('ph:')?{form:'full',codes:[k.slice(3)],noSum:true}:{form:k}); },true);
 if(SCH_SOLO){ { const v=new URLSearchParams(location.search).get('tab'); if(SCH_SOLO_TAB[v])SCHU.tab=v;   // the view asked for; then out of the address, so that a reload keeps the view chosen in the window since
     try{ history.replaceState(history.state,'',location.pathname+'?solo=act'+location.hash); }catch(e){} }
   window.addEventListener('resize',()=>{ clearTimeout(schSoloFit.t); schSoloFit.t=setTimeout(()=>{ if(typeof schMount==='function')schMount(); },120); });
   // the window's name: the project's (applyBranding gives every page the workspace's name)
   const brand=applyBranding; applyBranding=function(){ brand(); const p=S.page==='project'&&PROJECTS[S.proj]; if(p)document.title=(p.full||pname(p))+' · 액션'; }; }
+
+/* ---- schedule/ui/98-act-a1.js ---- */
+/* ---------- 액션 일정 as the owner's A1 sheets (fifty-first round) ---------- */
+// Owner, 2026-11-30: "액션일정을 pdf 내보내기 하면 내가 첨부한 pdf가이드대로 내보내지게 만들어줘" with two A1 sheets (printed from
+// Chromium, 841 × 594 mm, landscape): "판교 AIDC 통합 개발 일정 — 전체 WBS 요약" and "판교 AIDC — W1 사업정의·RFP / W2 사업성·권리 상세
+// 일정". Both are drawn here from the calculated plan and printed through the browser (대상 'PDF로 저장'), like the guides were.
+//   · 요약 = the summary sheet: the phases (navy bars) and rows that sum the tasks up — consecutive WBS numbers of a phase, cut where a
+//     task does not follow the one before it (schA1Cut), a gate's task always a row of its own; when the tasks fit the page
+//     (80 rows) every task is a row. Columns WBS · 작업 · 시작 · 완료 · 기간 · 여유 and months on the right (from the first task's month
+//     to 7 months after the operation date, ▶ = ends beyond). A bar per task coloured by its float to the operation date
+//     (CP ≤ 0, 주의 1–14, 15 and more, outside the path grey, done green, conditional hatched), ◆ milestones (gates black) with
+//     their dates. Figures at the top right: 운영개시 관리목표, 조건부 예상, 예비기간, CP 업무, 데이터 파일.
+//   · FULL = the summary sheet and the detail sheets: phases two (or more) to a sheet while they fit (about 36 tasks), a larger one
+//     over several; a row per task sorted by start with 선행 / 후속 WBS (FS plain, SS / FF marked), 승인 / 실행 역할, 완료기준·조건, 여유
+//     and thirds of months (1~10 · 11~20 · 21~말일); below, the key milestones and gates and every task's predecessors and successors
+//     (dashed = a task of another sheet).
+//   · reached from the window of its own (내보내기 beside 업로드, 97-act-solo.js) and from the export window: a PDF of a report that
+//     holds 액션 일정 prints this part as these A1 sheets inside the A4 report (named page `a1`; Word / PPT keep their own forms).
+const A1C={navy:'1E2B4D',band:'E7ECF5',line:'D5DBE5',grid:'E4E8EE',year:'9AA5B6',ink:'1F2430',grey:'6B7280',cp:'C62828',near:'EF8A1D',ok:'2F6DB5',out:'8F98A6',done:'2E8B57',cond:'C3C8D1',gate:'111111',ms:'2F6DB5',tag:'9A6700'};
+const A1=({W:841,H:594,X:12,T:11,B:8});
+const a1d=s=>s?String(s).slice(2).replace(/-/g,'.'):'';          // 26.11.02
+const a1md=s=>s?String(s).slice(5).replace('-','/'):'';          // 11/02
+const a1n=v=>Math.round(v*100)/100;
+function schA1PhName(g){ return String(g.label||g.code).replace(/^\s*\d+[).]?\s*/,'').trim()||g.code; }
+function schA1PhLabel(g){ const l=String(g.label||'').trim(); return /^\d/.test(l)?l.replace(/^(\d+)[).]?\s*/,'$1 '):`${String(g.code).replace(/^W/,'')} ${schA1PhName(g)}`; }
+// what one task is: its dates, its colour, its float written out
+function schA1Info(m,t,gates){ const P=AIDCSchedule.progress, D=AIDCSchedule.dates, r=m.res.tasks[t.id], done=P.isDone(t), cond=/^조건부/.test(schStatus(t)), ms=t.kind==='milestone';
+  const col=done?'done':cond?'cond':r.criticality==='critical'?'cp':r.criticality==='near'?'near':r.criticality==='outside'?'out':'ok';
+  return {t,r,done,cond,ms,col,gate:gates.get(t.id)||null,days:ms?0:D.diffDays(r.finish,r.start)+1}; }
+function schA1Float(list){ const real=list.filter(x=>!x.cond&&!x.done&&x.r.slack!=null), v=real.length?Math.min(...real.map(x=>x.r.slack)):null;
+  if(v==null)return list.length&&list.every(x=>x.cond)?['조건부','grey']:list.every(x=>x.done)&&list.length?['완료','done']:['—','grey'];
+  return v<=0?['CP','cp']:[v+'일',v<=14?'near':'ok']; }
+// the context both sheets share
+function schA1Ctx(pid){ const m=schModel(pid); if(!m||!m.plan.tasks.length)return null; const D=AIDCSchedule.dates, p=PROJECTS[pid]||{}, src=SCH.src[pid]||{}, root=SCHED[pid]||{};
+  const gl=schGates(pid,m), gates=new Map(gl.filter(g=>g.t).map(g=>[g.t.id,g])), info=new Map(m.plan.tasks.map(t=>[t.id,schA1Info(m,t,gates)]));
+  const op=m.res.operationDate||'', target=op?D.addDays(op,-(m.res.operationDelay||0)):'', file=String(src.sourceFile||'').split(',')[0].trim();
+  const fd=(file.match(/(20\d{2})(\d{2})(\d{2})/)||[]).slice(1).join('-')||((root.src||{}).at||'').slice(0,10)||m.plan.statusDate;
+  const reserve=m.plan.tasks.filter(t=>/예비기간/.test(t.name)).reduce((a,t)=>a+info.get(t.id).days,0);
+  return {pid,m,p,proj:p.tag||pname(p)||'프로젝트',gl,gates,info,op,target,file,fileDate:fd,reserve,phases:m.phases.filter(g=>g.tasks.length)}; }
+const schA1Chain=(m,a,b)=>(m.pred.get(b.id)||[]).some(e=>e.from===a.id);
+// cut a run of tasks into k rows: groups of about equal size, preferring cuts where a task does not follow the one before it
+function schA1Cut(m,seg,k){ const n=seg.length; k=Math.max(1,Math.min(k,n)); if(k===n)return seg.map(t=>[t]); if(k===1)return [seg];
+  const s=n/k, pen=i=>schA1Chain(m,seg[i-1],seg[i])?1.6:0, INF=1e9, dp=Array.from({length:k+1},()=>new Array(n+1).fill(INF)), at=Array.from({length:k+1},()=>new Array(n+1).fill(0)); dp[0][0]=0;
+  for(let j=1;j<=k;j++)for(let i=j;i<=n;i++)for(let a=j-1;a<i;a++){ if(dp[j-1][a]>=INF)continue; const c=dp[j-1][a]+(i-a-s)**2+(a>0?pen(a):0); if(c<dp[j][i]){dp[j][i]=c;at[j][i]=a;} }
+  const out=[]; let i=n; for(let j=k;j>0;j--){ const a=at[j][i]; out.unshift(seg.slice(a,i)); i=a; } return out; }
+function schA1Rows(c,maxRows){ const {m}=c, phs=c.phases, N=phs.reduce((a,g)=>a+g.tasks.length,0), budget=maxRows-phs.length, byNo=(a,b)=>schNoOf(a)-schNoOf(b)||a.order-b.order;
+  if(N<=budget)return {grouped:false,phases:phs.map(g=>({g,rows:g.tasks.slice().sort(byNo).map(t=>[t])}))};
+  return {grouped:true,phases:phs.map(g=>{ const ts=g.tasks.slice().sort(byNo), want=Math.max(1,Math.round(budget*ts.length/N)), segs=[]; let cur=[];
+    for(const t of ts){ if(c.gates.has(t.id)){ if(cur.length)segs.push(cur); cur=[]; segs.push([t]); } else cur.push(t); } if(cur.length)segs.push(cur);
+    const free=segs.filter(x=>!(x.length===1&&c.gates.has(x[0].id))), L=free.reduce((a,x)=>a+x.length,0)||1, k=Math.max(free.length,want-(segs.length-free.length)), rows=[];
+    for(const x of segs){ if(x.length===1&&c.gates.has(x[0].id))rows.push(x); else rows.push(...schA1Cut(m,x,Math.max(1,Math.round(k*x.length/L)))); }
+    return {g,rows}; })}; }
+function schA1Wbs(ts){ const ph=schWk(ts[0]).split('.')[0], nums=[...new Set(ts.map(schNoOf))].sort((a,b)=>a-b), parts=[];
+  for(let i=0;i<nums.length;){ let j=i; while(j+1<nums.length&&nums[j+1]===nums[j]+1)j++; parts.push(j>i?`${ph}.${nums[i]}~${ph}.${nums[j]}`:`${ph}.${nums[i]}`); i=j+1; }
+  return parts.length>3?`${ph}.${nums[0]}~${ph}.${nums[nums.length-1]} 중 ${nums.length}건`:parts.join(', '); }
+// a row's words: the names when they fit (about 40 letters); a chain (each one follows the one before) "A → B" or "A → … → C (n건)",
+// others "A 외 n건"
+function schA1Name(m,ts){ if(ts.length===1)return ts[0].name; const cut=(x,n)=>x.length>n?x.slice(0,n-1)+'…':x, chain=ts.every((t,i)=>!i||schA1Chain(m,ts[i-1],t)), sep=chain?' → ':' · ', full=ts.map(t=>t.name).join(sep);
+  if(full.length<=40)return full; if(!chain)return cut(ts[0].name,30)+` 외 ${ts.length-1}건`;
+  return ts.length===2?cut(ts[0].name,19)+sep+cut(ts[1].name,19):cut(ts[0].name,16)+' → … → '+cut(ts[ts.length-1].name,16)+` (${ts.length}건)`; }
+// a time scale: day -> mm across the given width
+function schA1Scale(a,b,w){ const D=AIDCSchedule.dates, d0=D.dayNumber(a), d1=D.dayNumber(b)+1; return {a,b,d0,d1,w,x:s=>(D.dayNumber(s)-d0)/(d1-d0)*w, xe:s=>(D.dayNumber(s)+1-d0)/(d1-d0)*w}; }
+function schA1Months(a,b){ const D=AIDCSchedule.dates, out=[]; let s=String(a).slice(0,8)+'01'; while(s<=b){ const n=D.addMonths(s,1); out.push({s,e:D.addDays(n,-1),y:+s.slice(0,4),m:+s.slice(5,7)}); s=n; } return out; }
+// the marks of one row (bars, diamonds, labels) as SVG in mm
+function schA1Marks(c,sc,list,h,opt={}){ const bh=Math.min(3.2,h*.42), y=(h-bh)/2, cy=h/2, dz=Math.min(1.75,h*.27), out=[], lab=[]; let beyond=false;
+  for(const x of list){ const r=x.r; if(r.start>sc.b){ beyond=true; continue; } const x0=Math.max(0,sc.x(r.start));
+    if(x.ms){ const cx=x0, f=x.gate?A1C.gate:x.done?A1C.done:A1C.ms; out.push(`<path d="M${a1n(cx)} ${a1n(cy-dz)}L${a1n(cx+dz)} ${a1n(cy)}L${a1n(cx)} ${a1n(cy+dz)}L${a1n(cx-dz)} ${a1n(cy)}Z" fill="#${f}" stroke="#fff" stroke-width=".3"/>`);
+      if(opt.labels!==false)lab.push({x:cx,t:(x.gate?x.gate.code+' ':'')+a1md(r.start)}); continue; }
+    const fin=r.finish>sc.b, x1=fin?sc.w:sc.xe(r.finish); if(fin)beyond=true; const w=Math.max(.6,x1-x0), fill=x.col==='cond'?'url(#a1h)':'#'+A1C[x.col];
+    out.push(`<rect x="${a1n(x0)}" y="${a1n(y)}" width="${a1n(w)}" height="${a1n(bh)}" rx=".5" fill="${fill}"${x.col==='cond'?` stroke="#${A1C.out}" stroke-width=".25" stroke-dasharray=".8 .5"`:''}/>`); }
+  // a label stands right of its diamond, or left of it when a bar of the row continues from there or the edge is near
+  const bars=list.filter(x=>!x.ms&&x.r.start<=sc.b).map(x=>[sc.x(x.r.start),x.r.finish>sc.b?sc.w:sc.xe(x.r.finish)]);
+  for(const l of lab){ const right=!(bars.some(([a,b])=>a>=l.x-.2&&a<l.x+2.5)||l.x>sc.w-14); out.push(`<text x="${a1n(right?l.x+dz+1:l.x-dz-1)}" y="${a1n(cy+.9)}" text-anchor="${right?'start':'end'}" font-size="2.35" fill="#${A1C.ink}">${esc(l.t)}</text>`); }
+  if(beyond)out.push(`<path d="M${a1n(sc.w-2.4)} ${a1n(cy-1.3)}L${a1n(sc.w-.3)} ${a1n(cy)}L${a1n(sc.w-2.4)} ${a1n(cy+1.3)}Z" fill="#${A1C.navy}"/>`);
+  return out.join(''); }
+const A1_HATCH=`<defs><pattern id="a1h" width="1.4" height="1.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1.4" height="1.4" fill="#F1F3F6"/><rect width=".55" height="1.4" fill="#${A1C.cond}"/></pattern></defs>`;
+function schA1Grid(sc,h,lines){ return lines.map(([d,strong])=>{ const x=a1n(sc.x(d)); return `<line x1="${x}" y1="0" x2="${x}" y2="${a1n(h)}" stroke="#${strong?A1C.year:A1C.grid}" stroke-width="${strong?.3:.22}"/>`; }).join(''); }
+function schA1Svg(w,h,body){ return `<svg class="a1-svg" width="${a1n(w)}mm" height="${a1n(h)}mm" viewBox="0 0 ${a1n(w)} ${a1n(h)}">${A1_HATCH}${body}</svg>`; }
+// the parts every sheet has
+function schA1Head(c,title,sub,cards){ return `<div class="a1-hd"><div class="a1-tt"><h1>${esc(title)}</h1><p>${esc(sub)}</p></div><div class="a1-kp">${cards.map(([l,v])=>`<div><span>${esc(l)}</span><b>${esc(v)}</b></div>`).join('')}</div></div><div class="a1-rule"></div>`; }
+function schA1Legend(c,note){ const g=c.gl.map(x=>x.code).filter(Boolean), gl=g.length?`승인게이트 ${g[0]}${g.length>1?'~'+g[g.length-1]:''}`:'승인게이트';
+  const sw=(k,t)=>`<span><i style="background:#${A1C[k]}"></i>${t}</span>`, dia=(f,t)=>`<span><svg width="3.4mm" height="3.4mm" viewBox="0 0 4 4"><path d="M2 .2L3.8 2 2 3.8.2 2Z" fill="#${f}"/></svg>${t}</span>`;
+  return `<div class="a1-lg"><div>${sw('cp','CP (여유 0일 이하)')}${sw('near','주의 (여유 1~14일)')}${sw('ok','여유 15일 이상')}${sw('out','운영 CP 대상 외')}${sw('done','완료')}<span><i class="h"></i>조건부(미발동)</span>${dia(A1C.gate,gl)}${dia(A1C.ms,'마일스톤')}</div><em>${esc(note)}</em></div>`; }
+function schA1Foot(c,i,n){ return `<div class="a1-ft"><span>출처: ${esc(c.file||'일정 자료')} · 상태일 ${esc(c.m.plan.statusDate||'')} · 일정은 확약 전 조건부 예상일</span><span>A1 (841×594mm) · ${i} / ${n}</span></div>`; }
+const A1_IW=A1.W-2*A1.X;
+// ---- the summary sheet ----
+function schA1Summary(c,i,n){ const D=AIDCSchedule.dates, {m}=c, all=[...c.info.values()], s0=all.reduce((a,x)=>x.r.start<a?x.r.start:a,'9999'), f1=all.reduce((a,x)=>x.r.finish>a?x.r.finish:a,'0000');
+  let end=f1; if(c.op){ const cap=D.addMonths(c.op,7); if(cap<end)end=cap; } const months=schA1Months(s0,end), a=months[0].s, b=months[months.length-1].e;
+  const COL=[40,104,18,18,15,13], LW=COL.reduce((x,y)=>x+y,0), TW=A1_IW-LW, sc=schA1Scale(a,b,TW), R=schA1Rows(c,80), nRows=R.phases.reduce((x,p)=>x+1+p.rows.length,0);
+  const bodyH=A1.H-A1.T-A1.B-22-9-12-7, rh=Math.max(4.6,Math.min(7.2,bodyH/nRows)), lines=months.map(x=>[x.s,x.m===1]);
+  // the scale's head: years over months
+  const hy=6, years=[]; for(const x of months){ const l=years[years.length-1]; if(l&&l.y===x.y)l.e=x.e; else years.push({y:x.y,s:x.s,e:x.e}); }
+  const head=schA1Svg(TW,12,years.map(y=>{ const x0=sc.x(y.s), x1=sc.xe(y.e); return `${x0>0?`<line x1="${a1n(x0)}" y1="0" x2="${a1n(x0)}" y2="12" stroke="#fff" stroke-opacity=".45" stroke-width=".3"/>`:''}${x1-x0>9?`<text x="${a1n((x0+x1)/2)}" y="4.2" text-anchor="middle" font-size="3" font-weight="700" fill="#fff">${y.y}년</text>`:''}`; }).join('')
+    +`<line x1="0" y1="${hy}" x2="${a1n(TW)}" y2="${hy}" stroke="#fff" stroke-opacity=".25" stroke-width=".25"/>`+months.map(x=>{ const x0=sc.x(x.s), x1=sc.xe(x.e); return `<line x1="${a1n(x0)}" y1="${hy}" x2="${a1n(x0)}" y2="12" stroke="#fff" stroke-opacity=".25" stroke-width=".22"/><text x="${a1n((x0+x1)/2)}" y="10.3" text-anchor="middle" font-size="2.6" font-weight="700" fill="#fff">${x.m}</text>`; }).join(''));
+  let rows=''; const tr=(cls,cells,svg)=>`<tr class="${cls}" style="height:${a1n(rh)}mm">${cells}<td class="tl">${svg}</td></tr>`;
+  for(const P of R.phases){ const g=P.g, xs=g.tasks.map(t=>c.info.get(t.id)), ps=xs.reduce((a,x)=>x.r.start<a?x.r.start:a,'9999'), pf=xs.reduce((a,x)=>x.r.finish>a?x.r.finish:a,'0000');
+    const bar=ps<=b?`<rect x="${a1n(Math.max(0,sc.x(ps)))}" y="${a1n(rh/2-.85)}" width="${a1n(Math.max(.6,(pf>b?TW:sc.xe(pf))-Math.max(0,sc.x(ps))))}" height="1.7" rx=".4" fill="#${A1C.navy}"/>`:'';
+    rows+=tr('ph',`<td class="c">${esc(g.code)}</td><td class="c">${esc(schA1PhLabel(g))}</td><td class="c">${a1d(ps)}</td><td class="c">${a1d(pf)}</td><td class="c">${D.diffDays(pf,ps)+1}일</td><td></td>`,schA1Svg(TW,rh-.25,schA1Grid(sc,rh,lines)+bar));
+    for(const ts of P.rows){ const xs2=ts.map(t=>c.info.get(t.id)), rs=xs2.reduce((a,x)=>x.r.start<a?x.r.start:a,'9999'), rf=xs2.reduce((a,x)=>x.r.finish>a?x.r.finish:a,'0000'), [ft,fc]=schA1Float(xs2), ms=xs2.every(x=>x.ms);
+      rows+=tr('',`<td class="c w">${esc(R.grouped?schA1Wbs(ts):schWk(ts[0]))}</td><td class="c nm"><div>${esc(R.grouped?schA1Name(m,ts):ts[0].name)}</div></td><td class="c">${a1d(rs)}</td><td class="c">${a1d(rf)}</td><td class="c">${ms?0:D.diffDays(rf,rs)+1}일</td><td class="c fl ${fc}">${esc(ft)}</td>`,schA1Svg(TW,rh-.25,schA1Grid(sc,rh,lines)+schA1Marks(c,sc,xs2,rh))); } }
+  const N=c.m.plan.tasks.length, sub=R.grouped?`마스터스케줄 ${N}개 업무를 ${R.phases.length}개 단계·${nRows-R.phases.length}개 요약행으로 축약. 바 = 하위 업무 기간(색 = 운영 여유), ◆ = 마일스톤·게이트(날짜 표기).`:`업무 ${N}개 · ${R.phases.length}개 단계. 바 = 업무 기간(색 = 운영 여유), ◆ = 마일스톤·게이트(날짜 표기).`;
+  const cards=[['운영개시 관리목표',c.target||'—'],['조건부 예상',c.op||'—'],['예비기간',c.reserve?c.reserve+'일':'—'],['CP 업무',(m.res.criticalCount||0)+'건'],['데이터 파일',c.fileDate||'—']];
+  return `<div class="a1p">${schA1Head(c,`${c.proj} 통합 개발 일정 — 전체 WBS 요약`,sub,cards)}${schA1Legend(c,`여유 = ${R.grouped?'하위 업무 중 최소 ':''}운영 총여유 · 기간 = 달력일 · ▶ = 표시 범위 밖 종료`)}
+    <table class="a1t"><colgroup>${COL.map(w=>`<col style="width:${w}mm">`).join('')}<col style="width:${a1n(TW)}mm"></colgroup><thead><tr style="height:12mm"><th>WBS</th><th>작업${R.grouped?' (축약)':''}</th><th>시작</th><th>완료</th><th>기간</th><th>여유</th><th class="tl">${head}</th></tr></thead><tbody>${rows}</tbody></table>${schA1Foot(c,i,n)}</div>`; }
+// ---- the detail sheets ----
+const A1_DROW=9.6, A1_DPH=7.5;
+function schA1Fits(p,n){ return 4+p*A1_DPH+n*A1_DROW+14*Math.ceil(n/4)<=A1.H-A1.T-A1.B-22-9-12-7-19-9; }
+function schA1DetailPages(pid,codes){ const m=schModel(pid); if(!m)return []; const byStart=(a,b)=>{ const x=m.res.tasks[a.id], y=m.res.tasks[b.id]; return x.start.localeCompare(y.start)||schNoOf(a)-schNoOf(b); };
+  const phs=m.phases.filter(g=>g.tasks.length&&(!codes||codes.includes(g.code))), pages=[]; let cur=null;
+  for(const g of phs){ const ts=g.tasks.slice().sort(byStart); if(cur&&schA1Fits(cur.parts.length+1,cur.n+ts.length)){ cur.parts.push({g,ts}); cur.n+=ts.length; continue; }
+    if(cur){ pages.push(cur); cur=null; } if(schA1Fits(1,ts.length)){ cur={parts:[{g,ts}],n:ts.length}; continue; }
+    let cap=1; while(schA1Fits(1,cap+1))cap++; const k=Math.ceil(ts.length/cap), per=Math.ceil(ts.length/k);
+    for(let j=0;j<k;j++)pages.push({parts:[{g,ts:ts.slice(j*per,(j+1)*per),cont:[j+1,k]}],n:Math.min(per,ts.length-j*per)}); }
+  if(cur)pages.push(cur); return pages; }
+function schA1Bins(a,b){ const D=AIDCSchedule.dates, out=[]; for(const x of schA1Months(a,b)){ const last=+x.e.slice(8); for(const [d0,d1] of [[1,10],[11,20],[21,last]]){ const s=x.s.slice(0,8)+String(d0).padStart(2,'0'), e=x.s.slice(0,8)+String(d1).padStart(2,'0'); if(e<a||s>b)continue; out.push({s,e,y:x.y,m:x.m,t:`${d0}~${d1}일`}); } } return out; }
+function schA1Detail(c,pg,i,n){ const D=AIDCSchedule.dates, {m}=c, on=new Set(pg.parts.flatMap(x=>x.ts.map(t=>t.id))), xs=[...on].map(id=>c.info.get(id));
+  const s0=xs.reduce((a,x)=>x.r.start<a?x.r.start:a,'9999'), f1=xs.reduce((a,x)=>x.r.finish>a?x.r.finish:a,'0000'), cap=D.addMonths(s0,24), end=f1<cap?f1:cap;
+  const bins=schA1Bins(s0,end), a=bins[0].s, b=bins[bins.length-1].e, COL=[16,60,14,14,11,28,36,32,80,13], LW=COL.reduce((x,y)=>x+y,0), TW=A1_IW-LW, sc=schA1Scale(a,b,TW);
+  const lines=bins.map(x=>[x.s,x.s.endsWith('-01')]), months=[]; for(const x of bins){ const l=months[months.length-1]; if(l&&l.y===x.y&&l.m===x.m)l.e=x.e; else months.push({y:x.y,m:x.m,s:x.s,e:x.e}); }
+  const head=schA1Svg(TW,12,months.map(x=>{ const x0=sc.x(x.s), x1=sc.xe(x.e); return `${x0>0?`<line x1="${a1n(x0)}" y1="0" x2="${a1n(x0)}" y2="12" stroke="#fff" stroke-opacity=".45" stroke-width=".3"/>`:''}${x1-x0>12?`<text x="${a1n((x0+x1)/2)}" y="4.2" text-anchor="middle" font-size="2.9" font-weight="700" fill="#fff">${x.y}년 ${x.m}월</text>`:''}`; }).join('')
+    +`<line x1="0" y1="6" x2="${a1n(TW)}" y2="6" stroke="#fff" stroke-opacity=".25" stroke-width=".25"/>`+bins.map(x=>{ const x0=sc.x(x.s), x1=sc.xe(x.e); return `<line x1="${a1n(x0)}" y1="6" x2="${a1n(x0)}" y2="12" stroke="#fff" stroke-opacity=".22" stroke-width=".2"/>${x1-x0>7?`<text x="${a1n((x0+x1)/2)}" y="10.2" text-anchor="middle" font-size="2.3" font-weight="600" fill="#fff">${x.t}</text>`:''}`; }).join(''));
+  const wk=t=>schWk(t), rel=(list,side)=>list.filter(e=>e.active!==false).map(e=>{ const o=m.byId.get(side==='p'?e.from:e.to); return o?{o,type:e.type}:null; }).filter(Boolean);
+  const relCell=l=>l.length?l.map(x=>esc(wk(x.o))+(x.type&&x.type!=='FS'?` <em>${x.type}</em>`:'')).join(', '):'<span class="g">—</span>';
+  let rows='', ths=[]; const tr=(cls,cells,svg,h)=>`<tr class="${cls}" style="height:${h}mm">${cells}<td class="tl">${svg}</td></tr>`;
+  for(const part of pg.parts){ const g=part.g, gx=g.tasks.map(t=>c.info.get(t.id)), ps=gx.reduce((x,y)=>y.r.start<x?y.r.start:x,'9999'), pf=gx.reduce((x,y)=>y.r.finish>x?y.r.finish:x,'0000');
+    const bar=ps<=b?`<rect x="${a1n(Math.max(0,sc.x(ps)))}" y="${a1n(A1_DPH/2-.85)}" width="${a1n(Math.max(.6,(pf>b?TW:sc.xe(pf))-Math.max(0,sc.x(ps))))}" height="1.7" rx=".4" fill="#${A1C.navy}"/>`:'';
+    rows+=tr('ph',`<td class="c">${esc(g.code)}</td><td colspan="9" class="pl"><b>${esc(schA1PhLabel(g))}</b><span>${ps} ~ ${pf} · ${D.diffDays(pf,ps)+1}일${part.cont?` · ${part.cont[0]}/${part.cont[1]}`:''}</span></td>`,schA1Svg(TW,A1_DPH-.25,schA1Grid(sc,A1_DPH,lines)+bar),A1_DPH);
+    for(const t of part.ts){ const x=c.info.get(t.id), [ft,fc]=schA1Float([x]), pr=rel(m.pred.get(t.id)||[],'p'), su=rel(m.succ.get(t.id)||[],'s'), A=(t.roles||{}).A||'', Rr=(t.roles||{}).R||'';
+      ths.push({t,x,pr,su}); const crit=t.criteria||t.conditions||'';
+      rows+=tr('',`<td class="c w">${esc(wk(t))}</td><td class="c nm"><div>${esc(t.name)}</div></td><td class="c">${a1md(x.r.start)}</td><td class="c">${a1md(x.r.finish)}</td><td class="c">${x.days}일</td><td class="c sm"><div>${relCell(pr)}</div></td><td class="c sm"><div>${relCell(su)}</div></td><td class="c ro"><div>${A&&Rr?esc(A)+' / <b>'+esc(Rr)+'</b>':`<b>${esc(A||Rr||'—')}</b>`}</div></td><td class="cr"><div>${crit?esc(crit):'<span class="g">—</span>'}</div></td><td class="c fl ${fc}">${esc(ft)}</td>`,
+        schA1Svg(TW,A1_DROW-.25,schA1Grid(sc,A1_DROW,lines)+schA1Marks(c,sc,[x],A1_DROW)),A1_DROW); } }
+  // the key milestones and gates of the sheet: the gates first, then the other milestones, at most six, by date
+  const msl=ths.filter(y=>y.x.ms), pick=msl.filter(y=>y.x.gate).concat(msl.filter(y=>!y.x.gate)).slice(0,6).sort((p,q)=>p.x.r.start.localeCompare(q.x.r.start));
+  const strip=`<div class="a1-ms"><b>핵심 마일스톤·게이트</b>${pick.length?pick.map(y=>{ const R=(y.t.roles||{}), [ft]=schA1Float([y.x]); return `<div><svg width="3.4mm" height="3.4mm" viewBox="0 0 4 4"><path d="M2 .2L3.8 2 2 3.8.2 2Z" fill="#${y.x.gate?A1C.gate:A1C.ms}"/></svg><p><b>${esc((y.x.gate?y.x.gate.code+' · ':'')+wk(y.t)+' '+y.t.name)}</b><span>${esc([y.x.r.start,R.A||R.R||'',ft==='—'?'':/^[0-9]|^CP/.test(ft)?'여유 '+ft:ft].filter(Boolean).join(' · '))}</span></p></div>`; }).join(''):'<div class="none">이 장의 업무에는 마일스톤이 없습니다.</div>'}</div>`;
+  const chip=(x)=>`<span class="ch${on.has(x.o.id)?'':' out'}"><b>${esc(wk(x.o))}</b> ${esc(x.o.name.length>20?x.o.name.slice(0,19)+'…':x.o.name)}${x.type&&x.type!=='FS'?` <em>${x.type}</em>`:''}</span>`;
+  const links=`<div class="a1-lh"><b>선행·후속 WBS 연결 상세</b><span>(SS·FF 등 FS 외 유형만 표기 · 점선 테두리 = 이 장 밖 업무)</span></div><div class="a1-lk">${ths.map(y=>`<div class="lb"><p class="lt"><b>${esc(wk(y.t))}</b> ${esc(y.t.name)}</p><p><i class="pv">선행</i>${y.pr.length?y.pr.map(chip).join(''):'<span class="g">없음</span>'}</p><p><i class="nx">후속</i>${y.su.length?y.su.map(chip).join(''):'<span class="g">없음</span>'}</p></div>`).join('')}</div>`;
+  const ph=pg.parts.map(x=>x.g), gs=c.gl.filter(x=>x.t&&on.has(x.t.id)).slice(0,2), cards=pg.parts.slice(0,3).map(x=>{ const gx=x.g.tasks.map(t=>c.info.get(t.id)); return [`${x.g.code} 기간`,`${a1d(gx.reduce((p,q)=>q.r.start<p?q.r.start:p,'9999'))} ~ ${a1d(gx.reduce((p,q)=>q.r.finish>p?q.r.finish:p,'0000'))}`]; })
+    .concat(gs.map(x=>[`${x.code} ${x.title}`,x.date||'—'])).concat([['데이터 파일',c.fileDate||'—']]);
+  const cont=pg.parts.length===1&&pg.parts[0].cont?` (${pg.parts[0].cont[0]}/${pg.parts[0].cont[1]})`:'';
+  return `<div class="a1p">${schA1Head(c,`${c.proj} — ${ph.map(g=>g.code+' '+schA1PhName(g)).join(' / ')} 상세 일정${cont}`,`${ths.length}개 업무 일 단위 간트 · 날짜 눈금 = 매월 1~10일 · 11~20일 · 21~말일 · 정렬: 시작일 · 선행/후속의 FS는 생략, SS·FF만 표기`,cards)}${schA1Legend(c,'여유 = 운영 총여유 · 기간 = 달력일 · ▶ = 표시 범위 밖 종료')}
+    <table class="a1t dt"><colgroup>${COL.map(w=>`<col style="width:${w}mm">`).join('')}<col style="width:${a1n(TW)}mm"></colgroup><thead><tr style="height:12mm"><th>WBS</th><th>작업명</th><th>시작</th><th>완료</th><th>기간</th><th>선행 WBS</th><th>후속 WBS</th><th>승인 / 실행 역할</th><th>완료기준·조건</th><th>여유</th><th class="tl">${head}</th></tr></thead><tbody>${rows}</tbody></table>
+    ${strip}<div class="a1-lw">${links}</div>${schA1Foot(c,i,n)}</div>`; }
+// the sheets asked for: {form:'sum'|'full', codes?: phases of the detail, noSum?: the detail alone}
+function schA1Pages(pid,opt={}){ const c=schA1Ctx(pid); if(!c)return []; const det=opt.form==='full'?schA1DetailPages(pid,opt.codes):[], sum=!opt.noSum, n=(sum?1:0)+det.length;
+  return (sum?[schA1Summary(c,1,n)]:[]).concat(det.map((pg,j)=>schA1Detail(c,pg,(sum?2:1)+j,n))); }
+function schA1Css(named){ const C=A1C; return `${named?`@page a1{size:841mm 594mm;margin:0;@top-right{content:none}@bottom-left{content:none;background:none}@bottom-right{content:none}}.a1p{page:a1}`:'@page{size:841mm 594mm;margin:0}'}
+.a1p{position:relative;width:841mm;height:594mm;padding:${A1.T}mm ${A1.X}mm ${A1.B}mm;box-sizing:border-box;overflow:hidden;font:8pt/1.3 Pretendard,'Noto Sans KR','Malgun Gothic',sans-serif;color:#${C.ink};text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-before:page;break-after:page;break-inside:avoid}
+.a1p *{box-sizing:border-box}.a1p p{margin:0;text-align:left}
+.a1-hd{display:flex;justify-content:space-between;align-items:flex-start;height:21mm;gap:10mm}.a1-tt h1{margin:0;font-size:25pt;line-height:12mm;font-weight:700;color:#${C.navy};letter-spacing:-.01em;white-space:nowrap}.a1-tt p{font-size:9.5pt;color:#555;margin-top:1.2mm}
+.a1-kp{display:flex;gap:3mm;flex:none}.a1-kp div{min-width:36mm;border:.35mm solid #D3D9E3;border-radius:1.6mm;padding:2.2mm 3.2mm 2mm;background:#fff}.a1-kp span{display:block;font-size:7.5pt;color:#555;white-space:nowrap}.a1-kp b{display:block;font-size:13.5pt;line-height:1.25;color:#${C.navy};white-space:nowrap}
+.a1-rule{height:.8mm;background:#${C.navy};margin:1mm 0 0}
+.a1-lg{display:flex;justify-content:space-between;align-items:center;height:9mm;font-size:7.5pt;color:#333}.a1-lg>div{display:flex;gap:6mm;align-items:center}.a1-lg span{display:inline-flex;align-items:center;gap:1.6mm;white-space:nowrap}.a1-lg i{display:inline-block;width:10mm;height:2.6mm;border-radius:.5mm}.a1-lg i.h{background:repeating-linear-gradient(45deg,#${C.cond} 0 .5mm,#F1F3F6 .5mm 1.1mm);outline:.25mm dashed #${C.out}}.a1-lg em{font-style:normal;font-size:7.5pt;color:#333}
+table.a1t{border-collapse:collapse;table-layout:fixed;width:${A1_IW}mm;margin:0}.a1t th{background:#${C.navy};color:#fff;font-size:8.5pt;font-weight:700;text-align:center;padding:0;border:0;border-right:.25mm solid rgba(255,255,255,.18)}.a1t th.tl{border-right:0}
+.a1t td{padding:0 1.4mm;border-bottom:.2mm solid #${C.line};border-right:.2mm solid #${C.line};vertical-align:middle;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.a1t td.c{text-align:center}.a1t td.tl{padding:0;border-right:0;line-height:0}
+.a1t td.w{font-size:7pt;color:#444}.a1t.dt td.w{font-size:8.5pt;font-weight:700;color:#${C.ink}}.a1t td.nm>div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.a1t.dt td.nm>div,.a1t.dt td.sm>div,.a1t.dt td.ro>div,.a1t.dt td.cr>div{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
+.a1t.dt td.nm{font-size:8.5pt}.a1t.dt td.sm{font-size:7pt;color:#333;line-height:1.25}.a1t.dt td.ro{font-size:7.5pt;line-height:1.25}.a1t.dt td.cr{font-size:7pt;line-height:1.3;color:#333;white-space:normal}.a1t em{font-style:normal;font-weight:700;color:#${C.tag};font-size:6.5pt}
+.a1t tr.ph td{background:#${C.band};font-weight:700;font-size:9pt}.a1t tr.ph td.tl{background:#${C.band}}.a1t td.pl{text-align:left;padding-left:2mm}.a1t td.pl b{font-size:9.5pt;color:#${C.navy}}.a1t td.pl span{font-weight:400;font-size:7.5pt;color:#555;margin-left:3mm}
+.a1t td.fl{font-weight:700}.a1t .cp{color:#${C.cp}}.a1t .near{color:#${C.near}}.a1t .ok{color:#${C.ok}}.a1t .done{color:#${C.done}}.a1t .grey,.a1p .g{color:#9AA1AD;font-weight:400}
+.a1-svg{display:block;font-family:Pretendard,'Noto Sans KR','Malgun Gothic',sans-serif}
+.a1-ft{position:absolute;left:${A1.X}mm;right:${A1.X}mm;bottom:${A1.B-1}mm;display:flex;justify-content:space-between;font-size:7pt;color:#777}
+.a1-ms{display:flex;gap:2.4mm;margin-top:3mm;height:13mm}.a1-ms>b{flex:none;width:31mm;background:#${C.navy};color:#fff;font-size:8pt;display:flex;align-items:center;justify-content:center;border-radius:1mm}.a1-ms>div{flex:1;min-width:0;display:flex;gap:1.8mm;align-items:center;border:.25mm solid #D3D9E3;border-radius:1mm;padding:0 2.2mm}.a1-ms>div svg{flex:none}.a1-ms p{min-width:0}.a1-ms p b{display:block;font-size:7.5pt;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.a1-ms p span{display:block;font-size:6.8pt;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.a1-ms .none{color:#999;font-size:7.5pt}
+.a1-lw{position:absolute;left:${A1.X}mm;right:${A1.X}mm;bottom:${A1.B+5}mm;border:.25mm solid #C9D0DB;border-radius:1mm;overflow:hidden}
+.a1-lh{background:#${C.navy};color:#fff;height:7mm;display:flex;align-items:center;gap:3mm;padding:0 3mm;font-size:8.5pt}.a1-lh span{font-size:7pt;opacity:.8}
+.a1-lk{column-count:4;column-gap:6mm;column-fill:balance;padding:2.5mm 3mm;font-size:6.8pt;line-height:1.45;overflow:hidden}.a1-lk[data-s="1"]{font-size:6.2pt}.a1-lk[data-s="2"]{font-size:5.7pt}.a1-lk[data-s="3"]{font-size:5.2pt}
+.a1-lk .lb{break-inside:avoid;margin-bottom:1.8mm}.a1-lk p{margin:0 0 .4mm}.a1-lk .lt{font-size:1.06em}.a1-lk .lt b{color:#${C.navy}}.a1-lk i{display:inline-block;font-style:normal;color:#fff;font-weight:700;font-size:.92em;padding:0 1mm;border-radius:.6mm;margin-right:1.2mm}.a1-lk i.pv{background:#7B8494}.a1-lk i.nx{background:#${C.ok}}
+.a1-lk .ch{display:inline-block;border:.2mm solid #C3CAD6;border-radius:.6mm;padding:0 1mm;margin:0 1mm .5mm 0;white-space:nowrap}.a1-lk .ch.out{border-style:dashed}.a1-lk .ch b{color:#${C.ink}}.a1-lk .ch em{font-style:normal;font-weight:700;color:#${C.tag}}
+@media screen{.a1p{margin:0 auto 10mm;box-shadow:0 0 0 .3mm #ccc}}`; }
+// the link sections share the room left below the table: what does not fit is written smaller (measured once the sheets stand)
+function schA1Fit(d){ for(const lw of d.querySelectorAll('.a1-lw')){ const p=lw.closest('.a1p'), ms=p&&p.querySelector('.a1-ms'), lk=lw.querySelector('.a1-lk'); if(!ms||!lk)continue;
+    const top=ms.getBoundingClientRect().bottom-p.getBoundingClientRect().top+2.5*3.78, room=p.getBoundingClientRect().height-top-(A1.B+5)*3.78; lw.style.height=Math.max(20,room)+'px'; lk.style.height=Math.max(10,room-7*3.78-2)+'px';
+    for(let s=1;s<=3&&lk.scrollWidth>lk.clientWidth+2;s++)lk.dataset.s=String(s); } }
+function schA1Doc(pid,opt,font){ const pages=schA1Pages(pid,opt); if(!pages.length)return ''; const c=PROJECTS[pid]||{};
+  return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${esc((c.tag||pname(c)||'')+' 액션 일정 A1')}</title><style>${font||''}html,body{margin:0;padding:0;background:#fff}${schA1Css(false)}<\/style><\/head><body>${pages.join('')}<\/body><\/html>`; }
+function schA1Print(pid,opt){ const m=schModel(pid); if(!m||!m.plan.tasks.length){ toast('내보낼 일정이 없습니다.',2600); return; } schPrintFrame(font=>schA1Doc(pid,opt||{form:'sum'},font),'인쇄 창이 열립니다. 대상에서 ‘PDF로 저장’을 고르면 A1 가로 PDF가 됩니다.'); }
 </script><script>
 /* ---- mypage/10-mypage.js ---- */
 /* My page (preview switch on): 계정 · 수신함 · 설정 · 휴지통, after the owner's specification "마이페이지 고도화 개발 명세서" (2026-11-19).

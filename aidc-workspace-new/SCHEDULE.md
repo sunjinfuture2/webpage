@@ -1548,15 +1548,17 @@ tests: schedule-16 checks the round trip of Word / PPT, the star column and the 
   bar, notice, overview, other section or footer; fitLayout gives it no sidebar and sides of 72 (half of 145). `--sbw: 0` and
   `--L: 72` are !important there: a sidebar width the browser remembers (localStorage aidc-sbw) is written on #app itself and
   pushed the whole window right by it (found by the owner the same day). The section's title is the page's — 액션, its three
-  tabs, then the project's name in grey, +, 라이브러리 and the search (the + and the library open in the panel as on the page) —
-  and the pickers' row keeps (i), 업로드 and 업로드2 before the window's tools. Every view is as tall
+  tabs, +, 라이브러리 and the search (the + and the library open in the panel as on the page). Every view is as tall
   as `--schh` here, and schSoloFit sets `--schh` so that the section ends 24 above the window's foot (schMount: before drawing and,
   when that changed it, once more).
-- Tools at the right of the pickers (schSoloTools): 일정 — − / % / + of the time axis (×1.25; Ctrl + wheel ×1.12 around the date
-  under the pointer, the buttons keep the first date in view; schGanttBuild multiplies its px by `schSoloZ`), 모두 펴기 / 모두 접기
-  (SCHU.open; a phase's triangle still folds it alone); 관계도 — − / % / + of the map's own zoom (schNetZoomAt around the middle,
-  % = SCHU.netZoom, the wheel and the fit badge as on the page); 리스트 — nothing to zoom or fold (no phase lines since the
-  thirty-fourth round; the browser's own Ctrl + / − enlarges it). 닫기 in all three. The window's title is "<project> · 액션".
+- (2026-11-30, owner: "이 버튼들 싹 없애고 판교 AIDC라고 써진거 위로 위치를 옮겨") the window has no tools of its own any more:
+  the − / % / + zoom, 모두 펴기 / 모두 접기 and 닫기 of the first version are gone, with the Ctrl + wheel zoom of the chart. Phases
+  fold by their triangles and the map zooms by the wheel and its fit badge, as on the page. The project's name stands above the
+  title (`.gs-proj`). The pickers' row holds (i), 업로드 and 내보내기 with a red PDF pictogram (schActPdfBtn): a menu of 요약
+  (전체 WBS 요약, A1 1장), FULL (요약 + 단계 상세) and, when the phase picker shows one phase, that phase's detail alone — the A1
+  sheets below. The window's title is "<project> · 액션".
+- 업로드2 (another session's trial, schUp2Btn in 83-upload2.js) has no button anywhere any more (owner, 2026-11-30: "업로드2 버튼도
+  다 없애주고"); its code is left in place.
 - Everything else is the site's: login, live updates, bars pulled, relations, the panel of a task (it opens from the top there).
 
 tests: schedule-16 checks the three badges, the window's frame (also with a remembered sidebar width), the title's +,
@@ -1569,3 +1571,36 @@ A browser that has a login (localStorage `aidc-token` or the cookie `aidc-tok`) 
 the login overlay stays white with its form hidden while /api/state is fetched. shared-client.js takes the class away when the
 app shows (sharedStart), when there is no valid login after all or the start fails (the form then shows as before), and after
 8 s at the latest (tokWait). A browser without a login sees the form at once.
+
+## 액션 일정 as the owner's A1 sheets (owner, 2026-11-30, fifty-first round)
+
+"액션일정을 pdf 내보내기 하면 내가 첨부한 pdf가이드대로 내보내지게 만들어줘" with two A1 sheets (841 × 594 mm landscape, printed
+from Chromium): "판교 AIDC 통합 개발 일정 — 전체 WBS 요약" and "판교 AIDC — W1 사업정의·RFP / W2 사업성·권리 상세 일정". They are the
+standard of the action schedule's PDF; never commit them (the repository is public). schedule/ui/98-act-a1.js draws both from
+the calculated plan as HTML in mm and prints them through the browser (schPrintFrame, shared with the report's print; 대상
+'PDF로 저장'), like the guides were made.
+
+- Common: title 25pt navy (#1E2B4D) with a line under it in 9.5pt, figure cards at the top right, a navy rule, the legend
+  (CP ≤ 0 #C62828 · 주의 1–14 #EF8A1D · 15 and more #2F6DB5 · outside the operation path #8F98A6 · 완료 #2E8B57 · 조건부(미발동)
+  hatched · ◆ 승인게이트 black · ◆ 마일스톤 blue), a navy table head, phases on #E7ECF5, a footer with the source file, the status
+  date and "A1 (841×594mm) · n / N". The colour of a bar is the task's criticality from the engine (slack to the operation date);
+  done and conditional (schStatus "조건부 미발동") come first.
+- 요약 (schA1Summary): columns WBS 40 · 작업 104 · 시작 18 · 완료 18 · 기간 15 · 여유 13 mm and months from the first task's month to
+  7 months after the operation date (years over months; ▶ = ends beyond). When the tasks do not fit 80 rows they are summed up
+  per phase (schA1Rows): a gate's task is a row of its own, the rest are cut into rows of consecutive WBS numbers (schA1Cut: rows
+  of about equal size, cut preferably where a task does not follow the one before it). A row's words: the names when they fit,
+  a chain "A → B → C" / "A → … → C (n건)", otherwise "A 외 n건"; its WBS "W1.6~W1.9, W1.11"; its float the smallest of its tasks;
+  a bar per task and ◆ with "mm/dd" ("G1 mm/dd" for a gate). Figures: 운영개시 관리목표 (operation date − delay), 조건부 예상,
+  예비기간 (the days of the tasks named 예비기간), CP 업무, 데이터 파일 (the date in the source file's name).
+- FULL = the summary and the detail sheets (schA1DetailPages / schA1Detail): phases share a sheet while they fit (about 36 tasks,
+  schA1Fits), a larger phase runs over several (n/m). A row per task sorted by start: WBS · 작업명 · 시작 · 완료 · 기간 · 선행 WBS ·
+  후속 WBS (FS plain, SS / FF marked) · 승인 / 실행 역할 (A / R) · 완료기준·조건 · 여유, and the time in thirds of a month (1~10 ·
+  11~20 · 21~말일, at most 24 months). Below: 핵심 마일스톤·게이트 (gates first, at most six) and 선행·후속 WBS 연결 상세 in four
+  columns (dashed = a task of another sheet); what does not fit its box is written smaller (schA1Fit, measured before printing).
+  Figures: each phase's period, the sheet's gates, 데이터 파일.
+- Where: 내보내기 in the window of its own (요약 / FULL / the phase shown), and the export window: a PDF of a report that holds 액션
+  일정 prints that part as these sheets inside the A4 report, in the form chosen for it (named page `a1`; Chromium writes A4 and
+  A1 pages into one file). Word and PPT keep their forms.
+
+tests: schedule-16 checks the window (no tools of its own, the name above the title, 업로드 · 내보내기, no 업로드2) and the sheets
+(the summary's rows and pages, FULL's detail sheets, the report's A1 part). Brought in step.
