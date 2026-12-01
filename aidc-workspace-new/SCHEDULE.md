@@ -1660,3 +1660,24 @@ window — the browser names the PDF after it, so the page lends the frame's tit
 - 요약 / FULL is no longer in the name (the Excel keeps it in `__AIDC_EXPORT`, the report on its cover).
 - The A1 PDF of the window of its own is 마스터스케쥴 업무분장 too. The main page's export (AIDC 프로젝트 개발검토 리스트_…) and a
   content panel's own export keep their names.
+
+## Agents a member adds (owner, 2026-12-01, fifty-fourth round: "사이드바 에이전트 아래에 +버튼 달아서 추가할 수 있는 기능")
+
+- Under the sidebar's agents stands a + (`#sb-agent-add`, a 22 px square whose cross starts where the rows' names start; on every
+  page, also `?v=1` and a phone). It opens a small window (`.pop.ag-pop`, askAgent in original.html): 이름, 주소, 취소 / 추가.
+  Enter in the name goes on to the address, Enter there adds. Refused with a line of red text: no name, a name an agent already
+  has, an address that cannot be opened (urlHref + a host with a dot).
+- What is added is an item like the three built-in agents: `{id: 'ag_<uuid>', type: 'research', agent: 'user', title, url,
+  proj: '', status: 'published'}` (addAgent). It is an ordinary record, so every member's sidebar lists it at once, the Worker
+  needed no change and MIN_CLIENT stays 4. `agent` keeps it out of every list of research (isLive), as it does the built-in ones.
+- The rows: `#sb-agents-more` after the three built-in rows (which stay in the markup, first), drawn by renderSbAgents from
+  renderSbLists — only when the list, a name or an address changed. A row is what the built-in rows are once their links are set:
+  the name and the arrow are links to the address in a new tab (`a[data-service-link]`, `a.service-arrow`, one underlined link
+  through schSbLinks), the square opens the agent's page here, the number counts its comments (updateBadges). Added agents follow
+  in the order they were made.
+- Its page is the item's panel: 에이전트 열기, notes, comments, files. Name and address are changed there (수정 · the URL field);
+  its 휴지통 takes it out of the sidebar and a restore brings it back (only published agents are listed). There is no separate
+  window to edit or remove an agent.
+- A phone: the sidebar stays open under the window (86-mobile.js lets the + through).
+- tests/schedule-16.cjs has a check for it (brought in step, not run).
+

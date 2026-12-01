@@ -109,6 +109,15 @@ html.tok-wait #login > *{visibility:hidden}
 .sb .agent .cnt{position:absolute;right:30px;top:50%;transform:translateY(-50%);width:15.7px;height:15.7px;background:#eaeaea;border-radius:2px}
 .sb .agent .cnt .dt{position:absolute;left:-3.5px;top:-3px;width:7px;height:7px;border-radius:50%;background:#ff0000;border:0.5px solid #fff}
 .sb .agent .num{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:400;color:#8e8e8e}
+/* the + under the agents (owner, 2026-12-01): a square as high as a row whose cross starts where the rows' names start */
+.sb .agent .sb-add{position:relative;display:flex;align-items:center;justify-content:center;width:22px;height:22px;margin:2px 9.6px 0;border-radius:4px;flex:none}
+.sb .agent .sb-add:hover{background:#eeedec}
+.pop.ag-pop .msg{max-width:none;width:300px;padding-top:0}
+.pop.ag-pop input + input{margin-top:6px}
+.pop.ag-pop .ag-err{font-size:12px;line-height:17px;color:#d92d20}
+.pop.ag-pop .ag-err:not(:empty){margin-top:7px}
+.pop.ag-pop .ag-bt{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+.pop.ag-pop .ag-bt .ok{background:#0f0f0f;color:#fff}
 /* collapsed sidebar */
 #app.sb-off .sb{transform:translateX(calc(-1 * var(--sbw)))}
 #app.sb-off .main{left:0}
@@ -4985,6 +4994,8 @@ html.mob .aud-footer nav{justify-self:end}
       <div class="item" data-open="ag_daily"><span class="tx">기관 및 업체별 일일동향</span><svg class="ext" width="7.5" height="7.5"><use href="#i-ext"/></svg><span class="cnt"></span><span class="num"></span></div>
       <div class="item" data-open="ag_sim"><span class="tx">수익구조 시뮬레이터</span><svg class="ext" width="7.5" height="7.5"><use href="#i-ext"/></svg><span class="cnt"></span><span class="num"></span></div>
       <div class="item" data-open="ag_glossary"><span class="tx">인터렉션 용어사전</span><svg class="ext" width="7.5" height="7.5"><use href="#i-ext"/></svg><span class="cnt"></span><span class="num"></span></div>
+      <div id="sb-agents-more"></div>
+      <button type="button" class="sb-add" id="sb-agent-add" title="에이전트 추가" aria-label="에이전트 추가" aria-haspopup="dialog"><svg width="10" height="10" aria-hidden="true"><use href="#i-plus"/></svg></button>
     </div>
     <div class="hr"></div>
     <div class="sec">저장소</div>
@@ -5928,7 +5939,7 @@ const pageKey=()=>S.page==='main'?'main':S.page==='project'?'project:'+S.proj:'a
 const keyLabel=k=>{if(k==='main')return '메인 페이지';if(k==='archive')return '자료실';if(k.startsWith('project:')){const p=PROJECTS[k.slice(8)];return p?p.full:'';}if(k.startsWith('item:')){const it=item(k.slice(5));return it&&(!ITEMS.includes(it)||canSee(it))?((PREVIEW_ON?oneLine(it.title):(it.title||'').split('\n')[0])||'제목 없음'):'';}return '';};
 function trackRecent(k){if(!k||k==='main')return;S.recent=[k].concat(S.recent.filter(x=>x!==k)).slice(0,PREVIEW_ON?12:8);localStorage.setItem('aidc-recent',JSON.stringify(S.recent));}
 function toggleFav(k){const on=S.favs.includes(k);S.favs=on?S.favs.filter(x=>x!==k):S.favs.concat(k);localStorage.setItem('aidc-favs',JSON.stringify(S.favs));sbState();return !on;}
-function renderSbLists(){const fav=$('#sb-fav'),rec=$('#sb-recent');if(!fav||!rec)return;
+function renderSbLists(){renderSbAgents();const fav=$('#sb-fav'),rec=$('#sb-recent');if(!fav||!rec)return;
   fav.innerHTML=S.favs.map(k=>{const l=keyLabel(k);return l?`<div class="item" data-go="${k}"><span class="tx">${esc(l)}</span><button class="unfav" data-unfav="${k}" title="즐겨찾기 해제">${svg('i-star',12,11.4)}</button></div>`:'';}).join('')||'<div class="item none"><span class="tx">즐겨찾기한 페이지가 없습니다</span></div>';
   rec.innerHTML=PREVIEW_ON&&typeof schRecentHtml==='function'?schRecentHtml():S.recent.map(k=>{const l=keyLabel(k);if(!l)return '';const attr=k.startsWith('item:')?`data-open="${k.slice(5)}"`:`data-go="${k}"`;return `<div class="item" ${attr}><span class="tx">${esc(l)}</span></div>`;}).join('')||'<div class="item none"><span class="tx">최근 연 항목이 여기에 표시됩니다</span></div>';}
 /* notifications for me: comments on my items, @mentions of me in comments or in a body */
@@ -6113,6 +6124,28 @@ function openSearch(el){const p=openPop(el,`<div class="srch"><label class="srch
     else if(ev.key==='ArrowUp'){ev.preventDefault(); if(n){sel=(sel-1+n)%n;draw();}}
     else if(ev.key==='Enter'){ev.preventDefault(); const h=hits[sel]; if(!h)return; closePop(); if(h.go)go(h.go); else openPanel(h.open);}});
   p.addEventListener('click',ev=>{ if(ev.target.closest('[data-smore]')){ev.stopPropagation(); limit+=30; draw(); inp.focus();} });}
+/* ---------- agents a member adds (owner, 2026-12-01: "사이드바 에이전트 아래에 +버튼 달아서 추가할 수 있는 기능") ----------
+   The + under the sidebar's agents asks for a name and an address. What is added is an item like the three built-in agents
+   (`agent`, type research, published, no project): it is stored on the server, so every member's sidebar lists it, and its row
+   works as theirs do — the name and the arrow open the service in a new tab, the square opens its page here (notes, comments,
+   files), the number counts its comments. Name and address are changed on that page (수정); its 휴지통 takes it out of the
+   sidebar and a restore brings it back. The built-in three stay first; added ones follow in the order they were made. */
+const SB_AGENT_FIXED=['ag_daily','ag_sim','ag_glossary'];
+const sbAgentList=()=>ITEMS.filter(i=>i.agent&&!SB_AGENT_FIXED.includes(i.id)&&isPub(i)).sort((a,b)=>String(a.createdAt||'').localeCompare(String(b.createdAt||''))||String(a.id).localeCompare(String(b.id)));
+function renderSbAgents(){const box=$('#sb-agents-more');if(!box)return;const list=sbAgentList(),key=list.map(i=>i.id+'|'+(i.title||'')+'|'+(i.url||'')).join('\n');if(box.dataset.key===key)return;box.dataset.key=key;
+  box.innerHTML=list.map(it=>{const u=agentUrl(it),name=esc(it.title||'이름 없는 에이전트'),id=esc(it.id),a=`href="${esc(u)}" target="_blank" rel="noopener noreferrer" data-stop data-service-link="${id}"`;
+    return `<div class="item" data-open="${id}"><span class="tx">${u?`<a ${a} title="${name} (새 탭)">${name}</a>`:name}</span>${u?`<a class="service-arrow" ${a} aria-label="${name} 새 탭에서 열기"><svg class="ext" width="7.5" height="7.5"><use href="#i-ext"/></svg></a>`:''}<span class="cnt"></span><span class="num"></span></div>`;}).join('');
+  if(typeof schSbLinks==='function')schSbLinks();}
+function askAgent(el){if(popEl&&popEl._anchor===el){closePop();return;}   // the button of an open window closes it
+  const p=openPop(el,`<div class="hd">에이전트 추가</div><div class="msg"><input id="ag-name" maxlength="40" placeholder="이름" aria-label="에이전트 이름" autocomplete="off"><input id="ag-url" maxlength="500" placeholder="주소 (https://…)" aria-label="에이전트 주소" autocomplete="off" inputmode="url"><div class="ag-err" role="alert"></div><div class="ag-bt"><button type="button" class="it" data-ag="cancel">취소</button><button type="button" class="it ok" data-ag="ok">추가</button></div></div>`,{cls:'ag-pop'});
+  const nm=$('#ag-name',p),ur=$('#ag-url',p),err=$('.ag-err',p),say=(t,f)=>{err.textContent=t;f.focus();};nm.focus();
+  const ok=()=>{const name=nm.value.replace(/\s+/g,' ').trim(),raw=ur.value.trim();if(!name)return say('이름을 입력하세요.',nm);
+    if(ITEMS.some(i=>i.agent&&isPub(i)&&norm(i.title)===norm(name)))return say('같은 이름의 에이전트가 이미 있습니다.',nm);
+    let href=urlHref(raw),host='';try{host=new URL(href).hostname;}catch{href='';}if(!href||!/\.|^localhost$/.test(host))return say('열 수 있는 주소를 입력하세요. (예: https://example.com)',ur);
+    addAgent(name,href);closePop();toast(`“${name}” 에이전트를 추가했습니다.`,3200);};
+  p.addEventListener('click',ev=>{const b=ev.target.closest('[data-ag]');if(!b)return;ev.stopPropagation();if(b.dataset.ag==='ok')ok();else closePop();});
+  p.addEventListener('keydown',ev=>{if(ev.key!=='Enter'||ev.isComposing)return;ev.preventDefault();if(ev.target===nm&&!ur.value.trim())ur.focus();else ok();});}
+function addAgent(name,url){const it={id:'ag_'+crypto.randomUUID(),type:'research',agent:'user',title:name,url,proj:'',date:TODAY,created:TODAY,createdAt:new Date().toISOString(),authorId:sharedUser,status:'published',st:'prog',pri:'mid',people:sharedUser?[sharedUser]:[],body:'',comments:[]};ITEMS.push(it);sbState();return it;}
 function askDropbox(el){const p=openPop(el,`<div class="hd">부서 드롭박스</div><div class="msg" style="padding-top:0;max-width:320px">${canAdmin()?'연결할 드롭박스 폴더 주소를 입력하세요. 저장하면 모든 멤버의 사이드바에서 열립니다.':'아직 주소가 등록되지 않았습니다. 소유자·관리자가 설정 > 일반에서 등록할 수 있습니다.'}${canAdmin()?`<input id="dbx-in" placeholder="https://www.dropbox.com/..." style="margin-top:8px"><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px"><button class="it" data-dbx="cancel">취소</button><button class="it" data-dbx="ok" style="background:#0f0f0f;color:#fff">저장</button></div>`:''}</div>`); const inp=$('#dbx-in',p); if(!inp)return; inp.focus();
   p.addEventListener('click',ev=>{const b=ev.target.closest('[data-dbx]'); if(!b)return; ev.stopPropagation(); if(b.dataset.dbx==='ok'){const v=inp.value.trim(); if(!urlHref(v)){inp.focus();return;} SETTINGS.dropboxUrl=v; closePop(); toast('드롭박스 주소를 저장했습니다.');} else closePop();});}
 function purgeOne(k,id){ if(k==='item'){const i=ITEMS.findIndex(x=>x.id===id&&x.status==='trash'); if(i>=0)ITEMS.splice(i,1);} else if(k==='partner'){const i=PARTNERS.findIndex(x=>x.id===id&&x.trash); if(i>=0)PARTNERS.splice(i,1);} else if(k==='project'){const rest={...(SETTINGS.projTrash||{})}; delete rest[id]; SETTINGS.projTrash=rest; if(!PROJECTS[id])delete PHEAD[id];} else {const [si,cid]=id.split(':'); const s=ARCH_SECTIONS[si]; if(s)s.cards=s.cards.filter(c=>!(c.id===cid&&c.trash));} }
@@ -6148,6 +6181,7 @@ document.addEventListener('click',async e=>{
   if(S.panel&&!T.closest('#panel,.topbar,.tb-panel-ic,.pop,.dlg,#ovl,#sb,.sb-resize,.panel-resize,.tb-logo,.sb-open,#toast,[data-open],[data-go],[data-lib],[data-partnername],.slash-menu,.ed-toolbar,.mention-pop')){closePanel();return;}
   if(el=q('[data-unlink]')){const [f,id]=el.dataset.unlink.split(':');const it=itemFromEvent();if(it&&canEditItem(it)&&(f==='actions'||f==='research')){it[f]=(it[f]||[]).filter(x=>x!==id);it.dirty=true;rerenderItem();}return;}
   if(el=q('[data-unfav]')){toggleFav(el.dataset.unfav);toast('즐겨찾기에서 제거했습니다.',1100);return;}
+  if(el=q('#sb-agent-add')){e.stopPropagation();askAgent(el);return;}
   if(el=q('#sb .agent .ext')){const row=el.closest('[data-open]');const u=row?agentUrl(item(row.dataset.open)):'';if(u){e.stopPropagation();window.open(u,'_blank','noopener');return;}}
   if(el=q('[data-go]')){const w=el.dataset.go; if(w){go(w);} return;}
   if(el=q('[data-ext]')){ e.preventDefault(); if(el.dataset.ext==='dropbox'){const u=urlHref(SETTINGS.dropboxUrl); if(u)window.open(u,'_blank','noopener'); else askDropbox(el);} return;}
@@ -10512,6 +10546,7 @@ document.addEventListener('click',e=>{ if(!schMob()||!e.target.closest)return; c
   if(opener)return;
   if(!inSb){ app.classList.add('sb-off'); e.stopPropagation(); e.preventDefault(); return; }       // the dimmed page
   if(e.target.closest('#sb-collapse'))return;                                                    // the page's handler closes it
+  if(e.target.closest('#sb-agent-add'))return;                                                   // the + under the agents opens its window: the sidebar stays
   if(e.target.closest('.item,[data-go],[data-open],a,#sb-inbox,#sb-search,.agent'))setTimeout(()=>{ app.classList.add('sb-off'); },0);
 },true);
 // (Rows of cards that the desktop page pushes with arrows are moved with the finger here: mobile.css takes the offset of the

@@ -23,6 +23,7 @@ document.addEventListener('click',e=>{ if(!schMob()||!e.target.closest)return; c
   if(opener)return;
   if(!inSb){ app.classList.add('sb-off'); e.stopPropagation(); e.preventDefault(); return; }       // the dimmed page
   if(e.target.closest('#sb-collapse'))return;                                                    // the page's handler closes it
+  if(e.target.closest('#sb-agent-add'))return;                                                   // the + under the agents opens its window: the sidebar stays
   if(e.target.closest('.item,[data-go],[data-open],a,#sb-inbox,#sb-search,.agent'))setTimeout(()=>{ app.classList.add('sb-off'); },0);
 },true);
 // (Rows of cards that the desktop page pushes with arrows are moved with the finger here: mobile.css takes the offset of the
