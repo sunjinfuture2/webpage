@@ -91,6 +91,12 @@ const V2 = 'http://127.0.0.1:8787/?v=2';
   console.log('— roles: what the Worker refuses once there is an owner');
   await EB(() => openModal('settings.security')); await sleep(300);
   check('nobody is 소유자 yet: everybody may manage (bootstrap)', await EB(() => canAdmin() && mpKey() === 'settings.security'));
+  // (2026-12-01, owner: "소유자가 생기기 전에는 누구나 관리") the workspace's settings too: the 일반 form is open and the Worker takes its save
+  { await EB(() => mpGo('settings.general')); await sleep(300);
+    const open0 = await EB(() => !!document.querySelector('#mbody input[data-mpf="ws.org"]') && !document.querySelector('#mbody .fl.ro[data-row="org"]'));
+    const was = (await state(b))['meta:settings'].org || ''; await b.fill('#mbody input[data-mpf="ws.org"]', '부트스트랩 소속 ' + sfx); await sleep(150); await EB(() => mpSave('ws')); await sleep(1300);
+    const got = (await state(b))['meta:settings'].org; await EB(v => { SETTINGS.org = v; }, was); await sleep(1300);
+    check('no owner yet: a member changes a workspace setting through 일반 and the Worker stores it', open0 && got === '부트스트랩 소속 ' + sfx && ((await state(b))['meta:settings'].org || '') === was, { open0, got }); }
   await EB(() => closeModal());
   await EA(() => openModal('members')); await sleep(400);
   await a.click(`[data-role="${idA}"]`); await sleep(200); await a.click('.pop .it:has-text("소유자")'); await sleep(1300);

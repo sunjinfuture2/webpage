@@ -24,11 +24,13 @@ points myself. This file says what was built, where it lives, and which points o
   `meta:members` are for owner / manager; `meta:settings` is for owner / manager (except `projTrash`, which deleting a project
   writes, and `templates`, the editor's shared templates); deleting an item for good is for an owner (a member may still drop their own draft); the audit log
   (`/api/history?audit=1`) is for owner / manager.
-  One part of this does not wait for an owner (2026-11-30, another change: "restrict workspace settings writes"): `meta:settings`
-  is for owner / manager **also while nobody is 소유자**, and so is the 일반 form of the page (mpWs). The single exception
-  (2026-12-01): on a database that has no settings record yet, the first page's save that *makes* it (the page's defaults) is let
-  through while nobody is 소유자 (`!old && !R.hasOwner` in `denied()`). Without it a new database refused that record, and with it
-  every other save of the page — nobody could become 소유자. The exception ends with the record or with the first owner.
+  `meta:settings` follows the same rule again (owner, 2026-12-01: "소유자가 생기기 전에는 누구나 관리할수있는 방법으로 가자"):
+  `R.admin(me)` in `denied()` and `canAdmin()` for the 일반 form (mpWs) — everybody while nobody is 소유자, owner / manager from
+  then on. A change of 2026-11-30 ("restrict workspace settings writes") had made both owner / manager only also before the first
+  owner; on a new database that refused the first page's settings record and with it every other save of the page (a whole record
+  refuses the request), so nobody could become 소유자. Do not make a rule of `denied()` stricter than the page's `canAdmin()` /
+  `canOwner()` without the owner's word. The audit log was left as its own change made it (`auditAdmin`: owner / manager only,
+  also before the first owner).
 - **A refusal does not jam the queue.** A refused *field* is left out of the request and the record comes back as the server has
   it, with `denied: [{id, field, why}]`, so the page (also a page built before this change) shows the server's value again. A
   refused *whole record or delete* answers 403 with the same `denied`; `sharedDenied()` takes the server copy back. MIN_CLIENT

@@ -12833,7 +12833,7 @@ function mpNotif(){ return mpHead('알림','알림 종류와 수신 방법을 �
     <div class="mp-note">알림을 꺼도 기존 알림은 남습니다. 끈 동안 발생한 새 알림은 받지 않으며, 날짜가 지난 미확인 알림은 유지됩니다.</div></div>`; }
 
 /* ---------- 설정 › 워크스페이스 › 일반 ---------- */
-function mpWs(){ const adm=['소유자','관리자'].includes(roleOf(sharedUser));
+function mpWs(){ const adm=canAdmin();   // owner / manager, and everybody while nobody is 소유자 (owner, 2026-12-01) — the Worker's rule (R.admin)
   if(!adm)return mpHead('일반','워크스페이스 기본 정보입니다. 소유자·관리자만 바꿀 수 있습니다.')+`<div class="mp-form">${mpFixed('워크스페이스 이름',esc(SETTINGS.wsName||'AIDC WorkSpace'),{row:'wsName'})}${mpFixed('소속',esc(SETTINGS.org||'—'),{row:'org'})}${mpFixed('부서 드롭박스 주소',SETTINGS.dropboxUrl?esc(SETTINGS.dropboxUrl):'—',{row:'dropboxUrl'})}</div>`;
   return mpHead('일반','워크스페이스 기본 정보입니다. 모든 멤버의 화면에 적용됩니다.')+`
   <div class="mp-form">${mpField('ws','wsName','워크스페이스 이름',{max:30,note:'왼쪽 위 로고와 브라우저 탭 제목에 쓰입니다.'})}${mpField('ws','org','소속',{max:60})}${mpField('ws','dropboxUrl','부서 드롭박스 주소',{max:300,ph:'https://www.dropbox.com/...'})}</div>
