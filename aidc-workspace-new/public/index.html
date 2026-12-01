@@ -3450,8 +3450,11 @@ html.dark .act-pop{color:#eee}
 /* Shared overview/list values, lighter action state, and an unassigned person's empty profile. */
 .person-empty{display:inline-flex;align-items:center;vertical-align:middle;flex:none}
 .person-empty .avatar{display:inline-block;width:15.4px;height:15.4px;margin-left:0}
-:is(#sch-actions,.sch-list,.sch-props,.action-props,.sn-node) .sch-st.action-state{font-weight:500}
-:is(#sch-actions,.sch-list,.sch-props,.action-props,.sn-node) .sch-st.action-state .si{font-size:.85em}
+/* (2026-12-01, owner: "상태 … 중요도보다 픽토그램, 폰트사이즈가 좀 큰거같거든 액션리스트에 맞는 사이즈로 통일") the measure of the
+   action list holds wherever a state stands in a row of a table or among a panel's fields (`.tbl .rw`, `.props`): weight 500,
+   the pictogram at .85em, the words 1px under the row's text — the size of 중요도 beside it. */
+:is(#sch-actions,.sch-list,.sch-props,.action-props,.sn-node,.tbl .rw,.props) .sch-st.action-state{font-weight:500}
+:is(#sch-actions,.sch-list,.sch-props,.action-props,.sn-node,.tbl .rw,.props) .sch-st.action-state .si{font-size:.85em}
 .rcard .tt.research-preview-title{display:block;-webkit-line-clamp:unset}
 .rcard .research-title-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 
@@ -3489,7 +3492,8 @@ html.dark .act-pop{color:#eee}
 :is(.phead,.sch-dlg) table :is(th,td){border-color:var(--table-row-rule)}
 :is(.phead,.sch-dlg) table thead th{background:var(--table-head);color:var(--table-label)}
 /* The requested one-pixel reduction applies only to action state values. */
-:is(#sch-actions,.sch-list,.sch-props,.action-props) .sch-st.action-state{font-size:calc(1em - 1px)}
+:is(#sch-actions,.sch-list,.sch-props,.action-props,.tbl .rw,.props) .sch-st.action-state{font-size:calc(1em - 1px)}
+.sch-on .props .pr .v .pri{font-size:calc(1em - 1px)}   /* 중요도 of a panel as large as the state beside it (in a table both are 14) */
 .sn-node .dd .sch-st.action-state{font-size:12.5px}
 /* TABLE_VISUAL_THEME_END */
 
@@ -5226,7 +5230,7 @@ const relTime=ts=>{const n=new Date(ts);if(!ts||isNaN(n))return '';const s=(Date
 // The preview calls an action item simply 액션 (owner, 2026-11-19). The switch is read here because this script runs before schedule/ui.
 const PREVIEW_ON=(()=>{try{const v=new URLSearchParams(location.search).get('v');return v==='2'||(v!=='1'&&localStorage.getItem('aidc-preview')!=='0');}catch(e){return true;}})();   // on for everybody since 2026-11-24 (see schPreview); the old page only with ?v=1
 const ACT=PREVIEW_ON?'액션':'액션'+'아이템';
-const TYPE_NAME={meeting:'미팅',action:ACT,research:'리서치',contract:'계약서'};
+const TYPE_NAME={meeting:'미팅',action:ACT,research:'리서치',contract:'중요문서'};   // (owner, 2026-12-01: "계약서를 중요문서로 바꿔주고 거기에 맞게 말을 통일") the type is still `contract` in the records
 const archTabOf=it=>it.arch||(ITEMS.includes(it)?null:(archRowOf(it.id)||{}).tab)||null;
 const typeName=it=>{if(!it)return '';const t=archTabOf(it);return t?'자료실 · '+t:(it.agent?'에이전트':(TYPE_NAME[it.type]||''));};
 const priTxt={std:'Standard',high:'높음',mid:'중간',low:'낮음'}, stTxt={prog:'진행중',done:'완료'};   // std: the archive's own top level (owner, 2026-11-23)
@@ -5840,7 +5844,7 @@ function itemHtml(it,mode){ // mode 'panel'|'full'
   if(window.AIDCEditor&&it.id!==NB_TRIAL&&(E||isPub(it))) head+=`<button type="button" class="nb-more" data-ed="docmenu" title="문서 메뉴 (찾기 · 내보내기 · 가져오기)" aria-label="문서 메뉴" aria-haspopup="menu">⋯</button>`;
  if(PREVIEW_ON&&it.status!=='new'&&typeof schExpBtn==='function') head+=schExpBtn();
  if(PREVIEW_ON||E||isPub(it)) head+=it.own&&it.task?`<button class="trash" data-schp="del" title="이 업무 삭제" aria-label="이 업무 삭제"><svg class="pict" aria-hidden="true"><use href="#pic-trash"/></svg></button>`:`<button class="trash" data-ed="trash" title="휴지통" aria-label="휴지통"><svg class="pict" aria-hidden="true"><use href="#pic-trash"/></svg></button>`;
-  const ph=it.type==='contract'?'새 계약서':meeting?'새 미팅':(it.type==='action'?'새 '+ACT:(tab?'새 자료':'새 리서치'));
+  const ph=it.type==='contract'?'새 중요문서':meeting?'새 미팅':(it.type==='action'?'새 '+ACT:(tab?'새 자료':'새 리서치'));
   const titleEmpty=!it.title; const title=`<div class="ititle ${titleEmpty?'empty':''} ${E?'ed':''}" ${E?'contenteditable="true"':''} data-f="title" data-ph="${ph}"${typeof schTitleAttr==='function'?schTitleAttr(it):''}>${titleEmpty?ph:esc(typeof schResearchBodyTitle==='function'?schResearchBodyTitle(it):(E?it.title:it.title.split('\n').join(' ')))}</div>`;
   const V=(k,inner,cls='')=>`<div class="pr"><span class="k">${k}</span><span class="v ${cls} ${E?'pk':''}" data-pf="${k}">${inner}</span></div>`;
   const none=t=>`<span class="plain" style="color:#c4c4c4">${t}</span>`;
@@ -5930,7 +5934,7 @@ function crumbsFor(){const parts=[{t:'메인 페이지',go:'main'}]; const openI
   [S.full,S.panel].forEach((cur,n)=>{ if(!cur)return; const it=item(cur);
     if(it){const p=proj(it.proj), tab=archTabOf(it);
       if(n===0||!S.full){if(tab){if(S.full||S.page!=='archive')parts.push({t:'자료실',go:'archive'});}else if(!freeResearch(it)&&PROJECTS[it.proj]&&(S.full||!(S.page==='project'&&S.proj===it.proj)))parts.push({t:pname(p),go:'project:'+it.proj,color:p.color});}
-      parts.push({t:it.title?(PREVIEW_ON?oneLine(it.title):it.title.split('\n')[0]):(it.type==='contract'?'새 계약서':it.type==='meeting'?'새 미팅':(it.type==='action'?'새 '+ACT:'새 리서치')),go:'',color:tab||freeResearch(it)?'':p.color});}
+      parts.push({t:it.title?(PREVIEW_ON?oneLine(it.title):it.title.split('\n')[0]):(it.type==='contract'?'새 중요문서':it.type==='meeting'?'새 미팅':(it.type==='action'?'새 '+ACT:'새 리서치')),go:'',color:tab||freeResearch(it)?'':p.color});}
     else if(cur.startsWith('pt')){const pt=PARTNERS.find(x=>x.id===cur);if(pt)parts.push({t:pt.name,go:''});} else if(cur.startsWith('lib:')){parts.push({t:'라이브러리',go:''});} else if(cur.includes(':')){const [si,cid]=cur.split(':');const c=(ARCH_SECTIONS[si]||{cards:[]}).cards.find(x=>x.id===cid);if(c)parts.push({t:c.name,go:''});}});
   setCrumbs(parts);}
 const loadList=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:d;}catch{return d;}};
@@ -6403,7 +6407,7 @@ async function loadAudit(reset){const box=$('#aud-list'); if(!box)return; if(res
     S._aud.n+=r.events.length; S._aud.next=r.next; if(!S._aud.n)box.insertAdjacentHTML('beforeend','<div class="empty">기록이 없습니다.</div>'); if(more)more.style.display=r.next?'':'none';
   }catch(err){const w=$('#aud-wait'); if(w)w.textContent=err.message||'기록을 가져오지 못했습니다.';}}
 
-const UPDATE_TABS=[['','전체'],['project','프로젝트'],['meeting','미팅'],['action','액션'],['research','리서치'],['contract','계약서'],['partner','협력업체'],['library','자료실']];
+const UPDATE_TABS=[['','전체'],['project','프로젝트'],['meeting','미팅'],['action','액션'],['research','리서치'],['contract','중요문서'],['partner','협력업체'],['library','자료실']];
 const UPDATES={tab:'',from:'',to:'',q:'',run:0};
 function updateCategory(ev){if(ev.scope==='library')return 'library';return ev.type==='item'?ev.sub:ev.type==='project'?'project':ev.type==='partner'?'partner':/^meta:(archive|rows|tabs)$/.test(ev.rid||'')?'library':'';}
 function updateMatches(ev,filter){
@@ -10424,7 +10428,7 @@ function schProjectMeetSection(pid,PV=schPreview()){return PV&&schViewOf('meet')
      <div class="track" style="top:${PV?147:57.4}px"><div class="inner" id="meet-inner">${meetingCards(pid,PV?schMeetRows(pid):null)}</div></div>${PV?'<div class="fade l"></div><div class="fade r"></div>':''}
      <button class="circ l" data-car="meet:-1" title="이전">${svg('i-arr-l',6.6,13.2,'color:#8e8e8e;margin-left:-1px')}</button><button class="circ r" data-car="meet:1" title="다음">${svg('i-arr-r',6.6,13.2,'color:#8e8e8e;margin-left:2px')}</button></div>`;}
 
-const SCH_CONTRACT_COLS=[['name','계약서명'],['date','날짜'],['st','상태'],['pri','중요도'],['who','담당자'],['meetings','관련 미팅'],['actions','관련 액션']];
+const SCH_CONTRACT_COLS=[['name','문서명'],['date','날짜'],['st','상태'],['pri','중요도'],['who','담당자'],['meetings','관련 미팅'],['actions','관련 액션']];
 const SCH_CONTRACT_FILTERS={};
 function schContractFilter(pid=S.proj){if(!SCH_CONTRACT_FILTERS[pid]){try{SCH_CONTRACT_FILTERS[pid]=JSON.parse(sessionStorage.getItem('aidc-contract-filter:'+pid)||'{}')||{};}catch{SCH_CONTRACT_FILTERS[pid]={};}}return SCH_CONTRACT_FILTERS[pid];}
 function schContractFilterSave(){try{sessionStorage.setItem('aidc-contract-filter:'+S.proj,JSON.stringify(schContractFilter()));}catch{}}
@@ -10457,7 +10461,7 @@ function schContractChips(pid){
 }
 function schContractSection(pid){
  const c=schContractFilter(pid);
- return '<div class="sec contract-section" style="margin-top:117.2px"><div class="sec-title sch-title"><span class="sch-ic">'+pict('contract')+'</span>계약서'+plusBtn('new-contract','새 계약서')+'<label class="srch box">'+svg('pic-search',15,15)+'<input data-contract-search aria-label="계약서 검색" placeholder="검색" value="'+esc(c.q||'')+'"><button type="button" data-contract-clear="q" aria-label="검색 지우기" class="contract-qclear" '+(c.q?'':'hidden')+'>×</button></label></div><div class="contract-filter-chips">'+schContractChips(pid)+'</div><div class="contract-scroll">'+schContractTable(pid)+'</div></div>';
+ return '<div class="sec contract-section" style="margin-top:117.2px"><div class="sec-title sch-title"><span class="sch-ic">'+pict('contract')+'</span>중요문서'+plusBtn('new-contract','새 중요문서')+'<label class="srch box">'+svg('pic-search',15,15)+'<input data-contract-search aria-label="중요문서 검색" placeholder="검색" value="'+esc(c.q||'')+'"><button type="button" data-contract-clear="q" aria-label="검색 지우기" class="contract-qclear" '+(c.q?'':'hidden')+'>×</button></label></div><div class="contract-filter-chips">'+schContractChips(pid)+'</div><div class="contract-scroll">'+schContractTable(pid)+'</div></div>';
 }
 function schContractRefresh(){
  schContractFilterSave();const root=document.querySelector('.contract-section');if(!root)return;
@@ -10475,7 +10479,7 @@ function schContractColMenu(el,key){
  else if(key==='pri')for(const v of ['high','mid','low'])add(v,priTxt[v]);
  else if(key==='who'){add('__none','미지정');for(const id of [...new Set(all.flatMap(x=>x.people||[]))])add(id,userName(id));}
  else if(key==='date'){for(const[v,t]of Object.entries({today:'오늘',month:'이번 달',past:'지난 날짜',next:'오늘 이후',__none:'날짜 없음'}))add(v,t);opts.push({t:'기간 직접 지정…',fn:()=>schContractRange(el)});}
- else if(key==='name')opts.push({t:'포함하는 제목…',fn:()=>askInput('계약서명에 포함된 글자',c.name||'',v=>{c.name=(v||'').trim();schContractRefresh();})});
+ else if(key==='name')opts.push({t:'포함하는 제목…',fn:()=>askInput('문서명에 포함된 글자',c.name||'',v=>{c.name=(v||'').trim();schContractRefresh();})});
  else {add('__any','연결 있음');add('__none','연결 없음');for(const x of [...new Map(all.flatMap(it=>schContractLinked(it,key)).map(x=>[x.id,x])).values()])add(x.id,oneLine(x.title)||'(제목 없음)');}
  menuPop(el,opts.map((x,i)=>x==='-'||x.hd?x:{...x,k:String(i)}),{cls:'sch-colmenu'});
 }
@@ -10493,7 +10497,7 @@ function schContractTable(pid){
  return '<div class="tbl sch-proc contract-table"><div class="hd">'+SCH_CONTRACT_COLS.map(th).join('')+'</div>'+rows.map(it=>{
   const meetings=(it.meetings||[]).map(item).filter(x=>x&&x.type==='meeting'&&isLive(x)),actions=(it.actions||[]).map(item).filter(x=>x&&x.type==='action'&&isLive(x)),ppl=it.people||[];
   return '<div class="rw" data-open="'+esc(it.id)+'"><div class="nm" title="'+esc(oneLine(it.title))+'"><span class="e">'+esc(oneLine(it.title)||'(제목 없음)')+'</span></div><div>'+esc(dateShow(it))+'</div><div>'+schStIcon(it.st==='done'?'완료':'진행')+'</div><div><span class="pri pri-'+esc(it.pri||'mid')+'">'+esc(priTxt[it.pri||'mid'])+'</span></div><div class="who">'+(ppl.length?ppl.map(k=>'<span data-user="'+esc(k)+'">'+av()+esc(userName(k))+'</span>').join(''):emptyPerson())+'</div><div class="contract-links contract-meetings">'+meetings.map(m=>chipFull(m)).join('')+'</div><div class="contract-links contract-actions">'+actions.map(a=>chipFull(a)).join('')+'</div></div>';
- }).join('')+(rows.length?'':'<div class="none">'+(schContractActive(c)?'조건에 맞는 계약서가 없습니다.':'등록된 계약서가 없습니다.')+'</div>')+'<div class="ft"></div></div>';
+ }).join('')+(rows.length?'':'<div class="none">'+(schContractActive(c)?'조건에 맞는 중요문서가 없습니다.':'등록된 중요문서가 없습니다.')+'</div>')+'<div class="ft"></div></div>';
 }
 const schContractStyle=document.createElement('style');schContractStyle.textContent=`
 .contract-section .contract-scroll{margin-top:34px;overflow-x:auto}

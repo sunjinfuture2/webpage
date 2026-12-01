@@ -1681,3 +1681,20 @@ window — the browser names the PDF after it, so the page lends the frame's tit
 - A phone: the sidebar stays open under the window (86-mobile.js lets the + through).
 - tests/schedule-16.cjs has a check for it (brought in step, not run).
 
+## 중요문서 (was 계약서), and one size for a state (owner, 2026-12-01, fifty-fifth round)
+
+"프로젝트페이지에 계약서를 중요문서로 바꿔주고 거기에 맞게 말을 통일해줘. 그리고 상태에 대해서 진행, 완료 이런 분류가 중요도보다
+픽토그램, 폰트사이즈가 좀 큰거같거든 액션리스트에 맞는 사이즈로 통일시켜 줘."
+
+- The section of a project page, its type and every word about it read 중요문서: the title and its + (새 중요문서), the column
+  문서명 (was 계약서명) and its menu, the search box's label, the two empty lines, the type above a panel's title, the empty title
+  of a new one, 설정 › 업데이트's tab, the trash and the searches (all through TYPE_NAME). Only words changed: the records keep
+  `type: 'contract'`, and the classes / functions keep their names (schedule/ui/85-contracts.js, `.contract-*`, `pic-contract`).
+  Write the type's name only through TYPE_NAME.
+- A state drawn by schStIcon (`.sch-st.action-state`) has the action list's measure wherever it stands in a row of a table or
+  among a panel's fields (`.tbl .rw`, `.props`): weight 500, the pictogram at .85em, the words 1 px under the row's text
+  (14 in a 15 px row). It used to hold only inside 액션 (`#sch-actions`, `.sch-list`, `.sch-props`), so the state of 중요문서 —
+  and of any other table or panel outside it — stood at 15 / 600 with a full-size pictogram beside a 14 px 중요도.
+  중요도 of a panel is 1 px under the row's text as well (`.sch-on .props .pr .v .pri`), so the two are one size there too.
+- Looked at in a browser (the table and the panel of 중요문서, the action list, a research panel); tests not run.
+

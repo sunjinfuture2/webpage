@@ -3,7 +3,7 @@ function schProjectMeetSection(pid,PV=schPreview()){return PV&&schViewOf('meet')
      <div class="track" style="top:${PV?147:57.4}px"><div class="inner" id="meet-inner">${meetingCards(pid,PV?schMeetRows(pid):null)}</div></div>${PV?'<div class="fade l"></div><div class="fade r"></div>':''}
      <button class="circ l" data-car="meet:-1" title="이전">${svg('i-arr-l',6.6,13.2,'color:#8e8e8e;margin-left:-1px')}</button><button class="circ r" data-car="meet:1" title="다음">${svg('i-arr-r',6.6,13.2,'color:#8e8e8e;margin-left:2px')}</button></div>`;}
 
-const SCH_CONTRACT_COLS=[['name','계약서명'],['date','날짜'],['st','상태'],['pri','중요도'],['who','담당자'],['meetings','관련 미팅'],['actions','관련 액션']];
+const SCH_CONTRACT_COLS=[['name','문서명'],['date','날짜'],['st','상태'],['pri','중요도'],['who','담당자'],['meetings','관련 미팅'],['actions','관련 액션']];
 const SCH_CONTRACT_FILTERS={};
 function schContractFilter(pid=S.proj){if(!SCH_CONTRACT_FILTERS[pid]){try{SCH_CONTRACT_FILTERS[pid]=JSON.parse(sessionStorage.getItem('aidc-contract-filter:'+pid)||'{}')||{};}catch{SCH_CONTRACT_FILTERS[pid]={};}}return SCH_CONTRACT_FILTERS[pid];}
 function schContractFilterSave(){try{sessionStorage.setItem('aidc-contract-filter:'+S.proj,JSON.stringify(schContractFilter()));}catch{}}
@@ -36,7 +36,7 @@ function schContractChips(pid){
 }
 function schContractSection(pid){
  const c=schContractFilter(pid);
- return '<div class="sec contract-section" style="margin-top:117.2px"><div class="sec-title sch-title"><span class="sch-ic">'+pict('contract')+'</span>계약서'+plusBtn('new-contract','새 계약서')+'<label class="srch box">'+svg('pic-search',15,15)+'<input data-contract-search aria-label="계약서 검색" placeholder="검색" value="'+esc(c.q||'')+'"><button type="button" data-contract-clear="q" aria-label="검색 지우기" class="contract-qclear" '+(c.q?'':'hidden')+'>×</button></label></div><div class="contract-filter-chips">'+schContractChips(pid)+'</div><div class="contract-scroll">'+schContractTable(pid)+'</div></div>';
+ return '<div class="sec contract-section" style="margin-top:117.2px"><div class="sec-title sch-title"><span class="sch-ic">'+pict('contract')+'</span>중요문서'+plusBtn('new-contract','새 중요문서')+'<label class="srch box">'+svg('pic-search',15,15)+'<input data-contract-search aria-label="중요문서 검색" placeholder="검색" value="'+esc(c.q||'')+'"><button type="button" data-contract-clear="q" aria-label="검색 지우기" class="contract-qclear" '+(c.q?'':'hidden')+'>×</button></label></div><div class="contract-filter-chips">'+schContractChips(pid)+'</div><div class="contract-scroll">'+schContractTable(pid)+'</div></div>';
 }
 function schContractRefresh(){
  schContractFilterSave();const root=document.querySelector('.contract-section');if(!root)return;
@@ -54,7 +54,7 @@ function schContractColMenu(el,key){
  else if(key==='pri')for(const v of ['high','mid','low'])add(v,priTxt[v]);
  else if(key==='who'){add('__none','미지정');for(const id of [...new Set(all.flatMap(x=>x.people||[]))])add(id,userName(id));}
  else if(key==='date'){for(const[v,t]of Object.entries({today:'오늘',month:'이번 달',past:'지난 날짜',next:'오늘 이후',__none:'날짜 없음'}))add(v,t);opts.push({t:'기간 직접 지정…',fn:()=>schContractRange(el)});}
- else if(key==='name')opts.push({t:'포함하는 제목…',fn:()=>askInput('계약서명에 포함된 글자',c.name||'',v=>{c.name=(v||'').trim();schContractRefresh();})});
+ else if(key==='name')opts.push({t:'포함하는 제목…',fn:()=>askInput('문서명에 포함된 글자',c.name||'',v=>{c.name=(v||'').trim();schContractRefresh();})});
  else {add('__any','연결 있음');add('__none','연결 없음');for(const x of [...new Map(all.flatMap(it=>schContractLinked(it,key)).map(x=>[x.id,x])).values()])add(x.id,oneLine(x.title)||'(제목 없음)');}
  menuPop(el,opts.map((x,i)=>x==='-'||x.hd?x:{...x,k:String(i)}),{cls:'sch-colmenu'});
 }
@@ -72,7 +72,7 @@ function schContractTable(pid){
  return '<div class="tbl sch-proc contract-table"><div class="hd">'+SCH_CONTRACT_COLS.map(th).join('')+'</div>'+rows.map(it=>{
   const meetings=(it.meetings||[]).map(item).filter(x=>x&&x.type==='meeting'&&isLive(x)),actions=(it.actions||[]).map(item).filter(x=>x&&x.type==='action'&&isLive(x)),ppl=it.people||[];
   return '<div class="rw" data-open="'+esc(it.id)+'"><div class="nm" title="'+esc(oneLine(it.title))+'"><span class="e">'+esc(oneLine(it.title)||'(제목 없음)')+'</span></div><div>'+esc(dateShow(it))+'</div><div>'+schStIcon(it.st==='done'?'완료':'진행')+'</div><div><span class="pri pri-'+esc(it.pri||'mid')+'">'+esc(priTxt[it.pri||'mid'])+'</span></div><div class="who">'+(ppl.length?ppl.map(k=>'<span data-user="'+esc(k)+'">'+av()+esc(userName(k))+'</span>').join(''):emptyPerson())+'</div><div class="contract-links contract-meetings">'+meetings.map(m=>chipFull(m)).join('')+'</div><div class="contract-links contract-actions">'+actions.map(a=>chipFull(a)).join('')+'</div></div>';
- }).join('')+(rows.length?'':'<div class="none">'+(schContractActive(c)?'조건에 맞는 계약서가 없습니다.':'등록된 계약서가 없습니다.')+'</div>')+'<div class="ft"></div></div>';
+ }).join('')+(rows.length?'':'<div class="none">'+(schContractActive(c)?'조건에 맞는 중요문서가 없습니다.':'등록된 중요문서가 없습니다.')+'</div>')+'<div class="ft"></div></div>';
 }
 const schContractStyle=document.createElement('style');schContractStyle.textContent=`
 .contract-section .contract-scroll{margin-top:34px;overflow-x:auto}

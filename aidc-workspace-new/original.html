@@ -1553,7 +1553,7 @@ const relTime=ts=>{const n=new Date(ts);if(!ts||isNaN(n))return '';const s=(Date
 // The preview calls an action item simply 액션 (owner, 2026-11-19). The switch is read here because this script runs before schedule/ui.
 const PREVIEW_ON=(()=>{try{const v=new URLSearchParams(location.search).get('v');return v==='2'||(v!=='1'&&localStorage.getItem('aidc-preview')!=='0');}catch(e){return true;}})();   // on for everybody since 2026-11-24 (see schPreview); the old page only with ?v=1
 const ACT=PREVIEW_ON?'액션':'액션'+'아이템';
-const TYPE_NAME={meeting:'미팅',action:ACT,research:'리서치',contract:'계약서'};
+const TYPE_NAME={meeting:'미팅',action:ACT,research:'리서치',contract:'중요문서'};   // (owner, 2026-12-01: "계약서를 중요문서로 바꿔주고 거기에 맞게 말을 통일") the type is still `contract` in the records
 const archTabOf=it=>it.arch||(ITEMS.includes(it)?null:(archRowOf(it.id)||{}).tab)||null;
 const typeName=it=>{if(!it)return '';const t=archTabOf(it);return t?'자료실 · '+t:(it.agent?'에이전트':(TYPE_NAME[it.type]||''));};
 const priTxt={std:'Standard',high:'높음',mid:'중간',low:'낮음'}, stTxt={prog:'진행중',done:'완료'};   // std: the archive's own top level (owner, 2026-11-23)
@@ -2167,7 +2167,7 @@ function itemHtml(it,mode){ // mode 'panel'|'full'
   if(window.AIDCEditor&&it.id!==NB_TRIAL&&(E||isPub(it))) head+=`<button type="button" class="nb-more" data-ed="docmenu" title="문서 메뉴 (찾기 · 내보내기 · 가져오기)" aria-label="문서 메뉴" aria-haspopup="menu">⋯</button>`;
  if(PREVIEW_ON&&it.status!=='new'&&typeof schExpBtn==='function') head+=schExpBtn();
  if(PREVIEW_ON||E||isPub(it)) head+=it.own&&it.task?`<button class="trash" data-schp="del" title="이 업무 삭제" aria-label="이 업무 삭제"><svg class="pict" aria-hidden="true"><use href="#pic-trash"/></svg></button>`:`<button class="trash" data-ed="trash" title="휴지통" aria-label="휴지통"><svg class="pict" aria-hidden="true"><use href="#pic-trash"/></svg></button>`;
-  const ph=it.type==='contract'?'새 계약서':meeting?'새 미팅':(it.type==='action'?'새 '+ACT:(tab?'새 자료':'새 리서치'));
+  const ph=it.type==='contract'?'새 중요문서':meeting?'새 미팅':(it.type==='action'?'새 '+ACT:(tab?'새 자료':'새 리서치'));
   const titleEmpty=!it.title; const title=`<div class="ititle ${titleEmpty?'empty':''} ${E?'ed':''}" ${E?'contenteditable="true"':''} data-f="title" data-ph="${ph}"${typeof schTitleAttr==='function'?schTitleAttr(it):''}>${titleEmpty?ph:esc(typeof schResearchBodyTitle==='function'?schResearchBodyTitle(it):(E?it.title:it.title.split('\n').join(' ')))}</div>`;
   const V=(k,inner,cls='')=>`<div class="pr"><span class="k">${k}</span><span class="v ${cls} ${E?'pk':''}" data-pf="${k}">${inner}</span></div>`;
   const none=t=>`<span class="plain" style="color:#c4c4c4">${t}</span>`;
@@ -2257,7 +2257,7 @@ function crumbsFor(){const parts=[{t:'메인 페이지',go:'main'}]; const openI
   [S.full,S.panel].forEach((cur,n)=>{ if(!cur)return; const it=item(cur);
     if(it){const p=proj(it.proj), tab=archTabOf(it);
       if(n===0||!S.full){if(tab){if(S.full||S.page!=='archive')parts.push({t:'자료실',go:'archive'});}else if(!freeResearch(it)&&PROJECTS[it.proj]&&(S.full||!(S.page==='project'&&S.proj===it.proj)))parts.push({t:pname(p),go:'project:'+it.proj,color:p.color});}
-      parts.push({t:it.title?(PREVIEW_ON?oneLine(it.title):it.title.split('\n')[0]):(it.type==='contract'?'새 계약서':it.type==='meeting'?'새 미팅':(it.type==='action'?'새 '+ACT:'새 리서치')),go:'',color:tab||freeResearch(it)?'':p.color});}
+      parts.push({t:it.title?(PREVIEW_ON?oneLine(it.title):it.title.split('\n')[0]):(it.type==='contract'?'새 중요문서':it.type==='meeting'?'새 미팅':(it.type==='action'?'새 '+ACT:'새 리서치')),go:'',color:tab||freeResearch(it)?'':p.color});}
     else if(cur.startsWith('pt')){const pt=PARTNERS.find(x=>x.id===cur);if(pt)parts.push({t:pt.name,go:''});} else if(cur.startsWith('lib:')){parts.push({t:'라이브러리',go:''});} else if(cur.includes(':')){const [si,cid]=cur.split(':');const c=(ARCH_SECTIONS[si]||{cards:[]}).cards.find(x=>x.id===cid);if(c)parts.push({t:c.name,go:''});}});
   setCrumbs(parts);}
 const loadList=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:d;}catch{return d;}};
@@ -2730,7 +2730,7 @@ async function loadAudit(reset){const box=$('#aud-list'); if(!box)return; if(res
     S._aud.n+=r.events.length; S._aud.next=r.next; if(!S._aud.n)box.insertAdjacentHTML('beforeend','<div class="empty">기록이 없습니다.</div>'); if(more)more.style.display=r.next?'':'none';
   }catch(err){const w=$('#aud-wait'); if(w)w.textContent=err.message||'기록을 가져오지 못했습니다.';}}
 
-const UPDATE_TABS=[['','전체'],['project','프로젝트'],['meeting','미팅'],['action','액션'],['research','리서치'],['contract','계약서'],['partner','협력업체'],['library','자료실']];
+const UPDATE_TABS=[['','전체'],['project','프로젝트'],['meeting','미팅'],['action','액션'],['research','리서치'],['contract','중요문서'],['partner','협력업체'],['library','자료실']];
 const UPDATES={tab:'',from:'',to:'',q:'',run:0};
 function updateCategory(ev){if(ev.scope==='library')return 'library';return ev.type==='item'?ev.sub:ev.type==='project'?'project':ev.type==='partner'?'partner':/^meta:(archive|rows|tabs)$/.test(ev.rid||'')?'library':'';}
 function updateMatches(ev,filter){

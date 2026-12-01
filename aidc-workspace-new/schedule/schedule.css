@@ -2226,8 +2226,11 @@ html.dark .act-pop{color:#eee}
 /* Shared overview/list values, lighter action state, and an unassigned person's empty profile. */
 .person-empty{display:inline-flex;align-items:center;vertical-align:middle;flex:none}
 .person-empty .avatar{display:inline-block;width:15.4px;height:15.4px;margin-left:0}
-:is(#sch-actions,.sch-list,.sch-props,.action-props,.sn-node) .sch-st.action-state{font-weight:500}
-:is(#sch-actions,.sch-list,.sch-props,.action-props,.sn-node) .sch-st.action-state .si{font-size:.85em}
+/* (2026-12-01, owner: "상태 … 중요도보다 픽토그램, 폰트사이즈가 좀 큰거같거든 액션리스트에 맞는 사이즈로 통일") the measure of the
+   action list holds wherever a state stands in a row of a table or among a panel's fields (`.tbl .rw`, `.props`): weight 500,
+   the pictogram at .85em, the words 1px under the row's text — the size of 중요도 beside it. */
+:is(#sch-actions,.sch-list,.sch-props,.action-props,.sn-node,.tbl .rw,.props) .sch-st.action-state{font-weight:500}
+:is(#sch-actions,.sch-list,.sch-props,.action-props,.sn-node,.tbl .rw,.props) .sch-st.action-state .si{font-size:.85em}
 .rcard .tt.research-preview-title{display:block;-webkit-line-clamp:unset}
 .rcard .research-title-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 
@@ -2265,7 +2268,8 @@ html.dark .act-pop{color:#eee}
 :is(.phead,.sch-dlg) table :is(th,td){border-color:var(--table-row-rule)}
 :is(.phead,.sch-dlg) table thead th{background:var(--table-head);color:var(--table-label)}
 /* The requested one-pixel reduction applies only to action state values. */
-:is(#sch-actions,.sch-list,.sch-props,.action-props) .sch-st.action-state{font-size:calc(1em - 1px)}
+:is(#sch-actions,.sch-list,.sch-props,.action-props,.tbl .rw,.props) .sch-st.action-state{font-size:calc(1em - 1px)}
+.sch-on .props .pr .v .pri{font-size:calc(1em - 1px)}   /* 중요도 of a panel as large as the state beside it (in a table both are 14) */
 .sn-node .dd .sch-st.action-state{font-size:12.5px}
 /* TABLE_VISUAL_THEME_END */
 
