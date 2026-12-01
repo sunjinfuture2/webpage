@@ -11,6 +11,10 @@ const V2 = 'http://127.0.0.1:8787/?v=2';
   const EA = (f, x) => a.evaluate(f, x), EB = (f, x) => b.evaluate(f, x);
   const state = p => p.evaluate(async () => (await (await apiFetch('/api/state')).json()).records);
   const flush = p => p.evaluate(() => sharedFlush(true));
+  // (2026-12-01) a database without an owner and without a settings record: the first page's saves must be taken — the record is the
+  // page's defaults, and refusing it refused every other save of that page with it (nobody could become 소유자 on a new database)
+  { await sleep(1200); const s0 = await state(a), said = await EA(() => [...document.querySelectorAll('.toast')].map(t => t.textContent).join('|'));
+    check('a new database takes the first page\'s saves: the settings record is there and no refusal was said', !!s0['meta:settings'] && !/소유자·관리자만/.test(said), { has: !!s0['meta:settings'], said }); }
 
   console.log('— what is gone (DEL)');
   await EA(() => go('project:pangyo')); await a.waitForFunction(() => schReady('pangyo'), null, { timeout: 15000 }); await sleep(500);

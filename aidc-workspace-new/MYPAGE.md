@@ -24,10 +24,18 @@ points myself. This file says what was built, where it lives, and which points o
   `meta:members` are for owner / manager; `meta:settings` is for owner / manager (except `projTrash`, which deleting a project
   writes, and `templates`, the editor's shared templates); deleting an item for good is for an owner (a member may still drop their own draft); the audit log
   (`/api/history?audit=1`) is for owner / manager.
+  One part of this does not wait for an owner (2026-11-30, another change: "restrict workspace settings writes"): `meta:settings`
+  is for owner / manager **also while nobody is 소유자**, and so is the 일반 form of the page (mpWs). The single exception
+  (2026-12-01): on a database that has no settings record yet, the first page's save that *makes* it (the page's defaults) is let
+  through while nobody is 소유자 (`!old && !R.hasOwner` in `denied()`). Without it a new database refused that record, and with it
+  every other save of the page — nobody could become 소유자. The exception ends with the record or with the first owner.
 - **A refusal does not jam the queue.** A refused *field* is left out of the request and the record comes back as the server has
   it, with `denied: [{id, field, why}]`, so the page (also a page built before this change) shows the server's value again. A
   refused *whole record or delete* answers 403 with the same `denied`; `sharedDenied()` takes the server copy back. MIN_CLIENT
-  stays 4.
+  stays 4. Where the server has no copy to take back (a meta record it has none of: the page keeps its default), the page remembers
+  what was refused (`sharedRefused`) and leaves it out of its saves until what it holds changes or the server has the record — it
+  used to offer the same record with every save, and since a refused record refuses the request nothing else was stored
+  (2026-12-01).
 - **Private records.** `meta:inbox:<사번>` of other members and other members' drafts (also trashed drafts) are neither sent
   (`/api/state`, live socket) nor writable. The demo drafts the design lists (`table / card / cal`) stay listed.
 - **Personal settings** live in `prefs` inside my own inbox record, so they follow me to every device. `archived` there is the

@@ -192,7 +192,7 @@ function restoreLocal(){const raw=localStorage.getItem(recoveryKey());if(!raw)re
 async function sharedFlush(wait=false){
  if(wait===true)while(sharedBusy)await new Promise(r=>setTimeout(r,50));
  if(!sharedReady||sharedBusy||(wait!==true&&Date.now()<sharedRetryAt))return false;
- const sent=sharedRecords();const changes=sharedDiff(sharedBase,sent);if(!changes.length)return true;
+ const sent=sharedRecords();const changes=sharedDiff(sharedBase,sent).filter(c=>!sharedRefusedSame(c));if(!changes.length)return true;
  sharedBusy=true;sharedSeq++;preserveLocal();
  try{const r=await postJson('/api/change',{changes,src:sharedPage});const data=await r.json().catch(()=>({}));
   if(r.status===401){sharedEnd(data.error);return false;}
@@ -215,8 +215,14 @@ async function sharedFlush(wait=false){
 // The server refused a change because of my role (my-page spec): its copy is taken back, whatever the page shows, and the reason is said.
 let sharedDeniedAt=0,sharedDeniedWhy='';
 function sharedDeniedNote(data){sharedDeniedAt=Date.now();sharedDeniedWhy=data.error||'권한이 없어 적용되지 않았습니다.';toast(sharedDeniedWhy,3600);if($('#ovl').classList.contains('on')&&typeof renderPane==='function')setTimeout(()=>{if($('#ovl').classList.contains('on'))renderPane();},0);}
+// A whole record the server would not take and has none of itself (a settings record on a database without one, refused for my
+// role): the page keeps its default for it, so the same record would be offered again with every save and — a refused record
+// refuses the request — nothing else of this page would ever be stored (2026-12-01, a new local database). It is remembered and
+// left out until what the page holds for it changes or the server has the record.
+const sharedRefused=new Map();
+const sharedRefusedSame=c=>c.field===undefined&&sharedRefused.has(c.id)&&(sharedBase[c.id]?(sharedRefused.delete(c.id),false):same(sharedRefused.get(c.id),c.after??null));
 async function sharedDenied(data){const ids=(data.denied||[]).map(d=>d.id);
- try{const r=await apiFetch('/api/state');if(r.status===401){sharedEnd();return;}if(r.ok){const d=await r.json();sharedMeta(d);for(const id of ids)applyRecord(id,d.records[id]??null);}else sharedRetryAt=Date.now()+3000;}catch{sharedRetryAt=Date.now()+3000;}
+ try{const r=await apiFetch('/api/state');if(r.status===401){sharedEnd();return;}if(r.ok){const d=await r.json();sharedMeta(d);for(const id of ids){const v=d.records[id]??null;applyRecord(id,v);if(v==null){const mine=sharedRecords()[id];if(mine!==undefined)sharedRefused.set(id,copy(mine));}}}else sharedRetryAt=Date.now()+3000;}catch{sharedRetryAt=Date.now()+3000;}
  sharedDeniedNote(data);}
 async function sharedResolveConflict(){
  const r=await apiFetch('/api/state');if(r.status===401){sharedEnd();return;}if(!r.ok){sharedRetryAt=Date.now()+3000;return;}

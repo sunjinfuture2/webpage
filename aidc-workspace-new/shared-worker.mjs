@@ -214,7 +214,11 @@ export class Workspace {
       return '';
     }
     // Two fields of the settings record are every member's to write: the trash of projects (deleting a project) and the editor's shared templates.
-    if (id === 'meta:settings') { if (c.field === 'projTrash' || c.field === 'templates' || ['소유자','관리자'].includes(R.role(me))) return ''; return '워크스페이스 설정은 소유자·관리자만 바꿀 수 있습니다.'; }
+    // (2026-12-01) The record itself is made by the first page that saves on a database that has none — the page's own defaults, not a
+    // member changing the workspace. While nobody is 소유자 that is let through: refusing it refused that page's every other save with
+    // it (a whole record refuses the request), so on a new database nobody could become 소유자 either. Once the record or an owner
+    // exists the rule is as strict as before.
+    if (id === 'meta:settings') { if (c.field === 'projTrash' || c.field === 'templates' || ['소유자','관리자'].includes(R.role(me)) || (!old && !R.hasOwner)) return ''; return '워크스페이스 설정은 소유자·관리자만 바꿀 수 있습니다.'; }
     return '';
   }
   // Login lifetime chosen in 설정 > 보안 (7 / 14 / 30 / 90 days after the last request).
