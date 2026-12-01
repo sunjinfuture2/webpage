@@ -118,7 +118,10 @@ const V2 = 'http://127.0.0.1:8787/?v=2';
   check('the last 소유자 cannot be taken away', (await state(a))['meta:members'][idA].role === '소유자' && await EA(id => roleOf(id) === '소유자', idA));
   check('the owner still has every tab', await EA(() => { mpGo('settings.audit'); return mpKey() === 'settings.audit' && !!document.querySelector('#mnav [data-mp="go:settings.security"]'); }));
   await sleep(900);
-  check('the audit log lists what happened (the other login that was ended among it)', await EA(() => /다른 기기 로그아웃/.test(document.querySelector('#aud-list').textContent)));
+  // (fifty-third round) the audit pane is the my page's own: its head with the count, the four pickers, the search box, the table of the my page
+  const aud = await EA(() => { const w = document.querySelector('#mbody .mpp.aud-wrap'), rows = document.querySelector('#aud-rows'), r = rows && rows.querySelector('.rw.aud-tr'); return { text: rows ? rows.textContent : '', pane: !!w, head: !!(w && w.querySelector('.mp-hd h2') && /\d+건/.test((w.querySelector('#aud-total') || {}).textContent || '')), picks: [...document.querySelectorAll('.aud-drop > summary.mp-sel [data-aud-sum]')].map(x => x.textContent).join(), q: !!document.querySelector('.aud-q #aud-q'), tbl: !!document.querySelector('.mp-tbl.aud-table > .hd.aud-tr'), cells: r ? [...r.children].map(c => c.className || c.tagName.toLowerCase()).join() : '', day: r ? (r.querySelector('time b') || {}).textContent : '', pager: !!document.querySelector('#aud-pages .pager .cur') }; });
+  check('the audit log lists what happened (the other login that was ended among it)', /다른 기기 로그아웃/.test(aud.text));
+  check('the audit pane in the my page\'s design: head and count, pickers 날짜 · 사용자 · 이벤트 · 추가 필터, the search box, the table (who · what · on what · result · when) with the day as yyyy. mm. dd, the site\'s pager', aud.pane && aud.head && aud.picks === '날짜,사용자,이벤트,추가 필터' && aud.q && aud.tbl && aud.cells === 'aud-user,aud-event,aud-tg,aud-res,time,aud-actions' && /^\d{4}\. \d{2}\. \d{2}$/.test(aud.day || '') && aud.pager, aud);
   await EA(() => mpGo('settings.security')); await sleep(300);
   check('보안 has no export switch', await EA(() => !document.querySelector('#sec-export') && !/내보내기/.test(document.querySelector('#mbody').textContent) && !!document.querySelector('#sec-days')));
 

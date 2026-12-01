@@ -644,3 +644,25 @@ html.mob .sch-dlg .bt button{min-height:44px}
 
 /* (forty-eighth round) the x of a partner's project is large enough for a finger */
 html.mob .pt-project-tag.has-x .pt-x{width:28px;height:28px}
+
+/* 감사 로그 on a phone (fifty-third round): the pickers share the rows and open their lists across the pane, the search box takes a
+   row of its own, the table is moved sideways (never shrunk), the sheet of an event covers the pane */
+html.mob .aud-wrap .mp-hd{flex-wrap:wrap;row-gap:8px}
+html.mob .aud-toolbar{position:relative;gap:6px}
+html.mob .aud-drop{position:static}
+html.mob .aud-pop,html.mob .aud-pop.date{left:0;right:0;width:auto;max-height:56vh}
+html.mob .aud-toolbar .sp{display:none}
+html.mob .aud-q{order:8;flex:1 1 60%;min-width:0;width:auto;height:38px}
+html.mob .aud-icb{order:9}
+html.mob .aud-toolbar .mp-link{order:10}
+html.mob .aud-q input,html.mob .aud-pop input:not([type="checkbox"]),html.mob .aud-pop select,html.mob .aud-footer select,html.mob .aud-days input{font-size:16px}
+html.mob .aud-drop>summary,html.mob .aud-icb{height:38px}
+html.mob .aud-icb{width:38px}
+html.mob .aud-table{overflow-x:auto}
+html.mob .aud-table .aud-tr{min-width:780px}
+html.mob .aud-pin>.aud-detail{width:100%;padding:20px 18px 26px}
+html.mob .aud-pin>.aud-shade{padding:20px 12px 12px}
+html.mob .aud-modal{padding:20px 18px 18px}
+html.mob .aud-cks{grid-template-columns:1fr}
+html.mob .aud-footer{grid-template-columns:auto 1fr;row-gap:14px}
+html.mob .aud-footer nav{justify-self:end}
