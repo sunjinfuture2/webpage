@@ -123,3 +123,5 @@ The owner's specification "마이페이지 고도화 개발 명세서" was built
 - A form in the my page says 저장됨 only after the Worker has the change (mpCommit). It never asks "저장할까요?": what was typed stays and a toast offers the way back.
 - Do not add a switch for something the app cannot do (language, mail): the specification asks for that explicitly. The theme is a real choice since 2026-11-23 (dark mode: `html.dark`, themeApply; SCHEDULE.md "Dark mode"). A new element that shows a photo as a background picture must be added to the dark mode's list of pictures in schedule/schedule.css.
 - tests/mypage-1.cjs (82 checks, three members, needs a fresh database because it starts without an owner). Run it first: it leaves an owner behind, so the suites after it run as plain members.
+
+- 2026-12-02: project AI authoring is retired at the owner’s request. Do not restore the AI upload UI, Anthropic project endpoint, or automatic AI trial creation. retire-ai-projects.mjs moves only the two fixed trial IDs to the existing project trash once; manual overview editing and normal report import remain unchanged.

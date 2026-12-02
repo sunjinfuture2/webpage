@@ -96,8 +96,6 @@ for(const [i,s] of [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].entries()
 await fs.writeFile(new URL('public/index.html',root),html);
 console.log(`Built and syntax checked. Seed records: ${Object.keys(JSON.parse(seed)).length}`);
 
-// PPTX text reader, loaded only by the AI trial overview.
-await build({entryPoints:[path.join(here,'ai-documents.js')],absWorkingDir:here,bundle:true,format:'iife',minify:true,target:['es2020'],outfile:path.join(here,'public/ai-documents.js')});
 
 // Lazy Excel export for administrator audit records; no external service receives logs.
 await build({entryPoints:[path.join(here,'audit-export.js')],absWorkingDir:here,bundle:true,format:'iife',minify:true,target:['es2020'],platform:'browser',outfile:path.join(here,'public/audit-export.js')});

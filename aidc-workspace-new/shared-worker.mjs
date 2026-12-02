@@ -1,6 +1,6 @@
 import {auditInit,auditContext,auditWrite,auditChange,auditRoute,auditMaintenance,auditAdmin} from './audit-service.mjs';
 import { movePartnerDescriptions } from './partner-description-migration.mjs';
-import { ensureAIProject, aiProjectRoute } from './ai-project.mjs';
+import { retireAIProjects } from './retire-ai-projects.mjs';
 import seedText from './seed.json';
 import { fetchHolidays } from './holiday-service.mjs';
 import devReport from './devreport.mjs'; // the development review list (owner, 2026-11-24: "코드에 넣어"); never part of the page's own code
@@ -123,7 +123,7 @@ export class Workspace {
     // One-time steps of other changes. Neither may keep the workspace from starting (2026-11-26: the live site answered every
     // request with Cloudflare's "Error 1101 Worker threw exception" — an uncaught error while this object starts); a step
     // that fails is logged (Workers Logs) and tried again the next time the object starts.
-    for (const [name, step] of [['ensureAIProject', ensureAIProject], ['movePartnerDescriptions', movePartnerDescriptions]]) {
+    for (const [name, step] of [['retireAIProjects', retireAIProjects], ['movePartnerDescriptions', movePartnerDescriptions]]) {
       try { step(this); } catch (e) { console.error('startup step failed:', name, e && e.stack || e); }
     }
   }
@@ -337,7 +337,6 @@ export class Workspace {
       if(path.startsWith('/api/audit'))return auditRoute(this,req,me);
       if (path === '/api/state') { try { this.sql.exec("UPDATE live_sessions SET ua=? WHERE token=? AND (ua IS NULL OR ua='')", String(req.headers.get('User-Agent') || '').slice(0, 300), token); } catch { } }
 
-      if (path.startsWith('/api/ai-project/')) {const result=await aiProjectRoute(this,req,me,token);if(req.method==='POST')auditWrite(this,aud,{kind:'system.ai',targetId:path,targetName:'AI 프로젝트 작업',result:result.ok?'success':'failure'});return result;}
       if (path === '/api/logout') {
         auditWrite(this,aud,{kind:'account.logout',targetId:'user:'+me,targetName:aud.actor.name});
         this.sql.exec('DELETE FROM live_sessions WHERE token=?', token); this.sql.exec('DELETE FROM edit_locks WHERE token=?', token); this.sql.exec('DELETE FROM co_locks WHERE token=?', token); this.promote();

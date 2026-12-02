@@ -1,3 +1,5 @@
+> Retired 2026-12-02 at the owner’s request. Historical notes only; do not re-enable project AI generation or recreate the trial projects. Manual project entry and ordinary file import remain supported.
+
 # AI적용테스트 프로젝트
 적용 범위: ai-application-test 프로젝트 개요만. 캘린더 이하 및 기존 개요 업로드 방식은 유지.
 ## API 키 등록

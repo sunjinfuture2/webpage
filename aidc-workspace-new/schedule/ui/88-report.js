@@ -91,7 +91,7 @@ function schRepEditSharedValue(h,key){
  return String(kp?kp[0]:h[key]||'');
 }
 function schRepSyncSharedInput(e){
- const el=e.target?.closest?.('.phead.rep:not(.ai-overview) [contenteditable="true"][data-k]');
+ const el=e.target?.closest?.('.phead.rep [contenteditable="true"][data-k]');
  if(!el||!S.editProj||e.isComposing)return;
  const h=PHEAD[S.proj],root=el.closest('.phead'),key=el.dataset.k,group=schRepSharedField(h,key,root);if(!group)return;
  const value=el.textContent.replace(/\u00a0/g,' '),trimmed=value.trim();
@@ -125,12 +125,7 @@ const schRepState=s=>REP_PLAN_ST[s]?schMark(REP_PLAN_ST[s],s):`<span class="nil"
 // the export and delete pictograms of a project's title line (every project's head carries them while it is not edited)
 const schRepExpBtn=()=>`<button type="button" class="pexp" data-projexp title="내보내기 — 이 프로젝트의 지금 진행 상황을 보고서로 (범위 · 요약형/풀버전 · PDF/Word/엑셀)" aria-label="내보내기">${svg('i-sch-exp2',24,24)}</button>`;
 const schRepDelBtn=()=>`<button class="trash pdel" data-projdel title="프로젝트 삭제" aria-label="프로젝트 삭제"><svg class="pict" aria-hidden="true"><use href="#pic-trash"/></svg></button>`;
-// (owner, 2026-11-26: "여기에는 왜 프로젝트 삭제 픽토그램이 안뜨는지 확인해보고 수정해") the AI trial projects draw a head of their
-// own (schAIHead in 89-ai-project.js, another session's file — left as it is) that had neither pictogram; they are put into its
-// title line here, as on every other project, and left out while its overview is edited
-function schRepTitleTools(html){ if(/data-ai-direct="save"/.test(html))return html; const k='</h1></div>', i=html.indexOf(k); if(i<0)return html;
-  return html.slice(0,i)+'</h1>'+schRepExpBtn()+'</div>'+schRepDelBtn()+html.slice(i+k.length); }
-function schRepHead(pid){ if(schAIProject(pid))return schRepTitleTools(schAIHead(pid)); const p=PROJECTS[pid], d=headOf(pid), E=!!S.editProj, SC=schHas(pid), EC=E?' editable':'', no=schRepNos()[pid]||'';
+function schRepHead(pid){ const p=PROJECTS[pid], d=headOf(pid), E=!!S.editProj, SC=schHas(pid), EC=E?' editable':'', no=schRepNos()[pid]||'';
   const edk=(k,ph='입력')=>E?`contenteditable="true" data-k="${k}" data-ph="${esc(ph)}"`:'', chev=E?svg('i-chev-d',7.2,3.6,'color:#8e8e8e'):'';
   const lines=s=>String(s||'').split('\n').map(x=>x.replace(/^\s*[•·\-–]\s+/,'').trim()).filter(Boolean), nil='<span class="nil">내용 없음</span>';
   // a text: as it was typed, or a list (always for `list`, for 추진 현황 when it has more than one line)
