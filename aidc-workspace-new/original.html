@@ -1080,13 +1080,14 @@ html{overflow:hidden}
 .props .pr .v [data-pick="end"],.props .pr .v [data-pick="date"]{border-radius:3px;padding:0 3px;margin:0 -3px}
 .props .pr .v [data-pick="end"]:hover,.props .pr .v [data-pick="date"]:hover{background:#efefef}
 .ititle.ed{white-space:pre-wrap}
-.cmt-list .c .cb{min-width:0;line-height:21px}
-.cmt-list .c .ct{word-break:break-word;white-space:pre-wrap}
+.cmt-list .c .cb{min-width:0;flex:1;line-height:21px}
+.cmt-list .c .ct{display:block;margin-top:4px;word-break:break-word;white-space:pre-wrap;tab-size:4}
 .cmt-list .c .cact{margin-left:10px;display:none;gap:2px}
 .cmt-list .c:hover .cact{display:inline-flex}
 .cmt-list .c .cact button{font-size:12px;color:#8e8e8e;padding:0 5px;border-radius:3px}
 .cmt-list .c .cact button:hover{background:#f0f0f0;color:#0f0f0f}
-.cmt-list .c .cedit{font-size:14px;border:1px solid #d9d9d9;border-radius:4px;padding:2px 6px;outline:none;width:min(520px,60%)}
+.cmt-list .c .cedit{display:block;box-sizing:border-box;font:inherit;line-height:21px;color:var(--ink);background:transparent;border:1px solid #d9d9d9;border-radius:4px;padding:4px 6px;outline:none;width:100%;min-height:31px;resize:none;overflow:hidden;white-space:pre-wrap;tab-size:4;margin-top:4px}
+.cmt-list .c .cedit-actions{display:flex;gap:10px;margin:5px 0}.cedit-actions button{font:inherit;font-size:12px;cursor:pointer}
 .dp .g button.tdy{box-shadow:inset 0 0 0 1px #c4c4c4}
 .dp .g button[disabled]{color:#d3d3d3;cursor:default}
 .dp .g button[disabled]:hover{background:none}
@@ -1207,7 +1208,7 @@ html{overflow:hidden}
 .partner-body .editable{outline:none}
 .partner-body .editable:empty:before{content:attr(data-ph);color:#b5b5b5}
 
-.comment-compose{font:inherit;color:var(--ink);background:transparent;border:0;outline:none;resize:none;overflow:hidden;box-sizing:border-box;min-height:24px;height:24px;line-height:24px;padding:0;max-width:100%;width:600px;margin-left:9px;white-space:pre-wrap}
+.comment-compose{font:inherit;color:var(--ink);background:transparent;border:0;outline:none;resize:none;overflow:hidden;box-sizing:border-box;min-height:24px;height:24px;line-height:24px;padding:0;max-width:100%;width:600px;margin-left:9px;white-space:pre-wrap;tab-size:4}
 .upd-tabs{display:flex;gap:8px;overflow-x:auto;border-bottom:1px solid #ddd;margin-bottom:18px}
 .upd-tabs button{font:inherit;white-space:nowrap;border:0;background:transparent;color:inherit;padding:10px 12px;cursor:pointer}
 .upd-tabs [aria-selected="true"]{font-weight:700;border-bottom:2px solid currentColor}
@@ -2620,9 +2621,10 @@ document.addEventListener('click',async e=>{
       menuPop(el,names.slice(0,60).map((n,i)=>({t:n,k:'p'+i,sel:it.partner===n,fn:()=>{it.partner=n;rerenderItem();}})).concat(['-',{t:'직접 입력…',k:'__new',fn:()=>askInput('협력업체 이름',it.partner||'',v=>{it.partner=(v||'').trim();it.dirty=true;rerenderItem();})},{t:'선택 해제',k:'__none',fn:()=>{it.partner='';rerenderItem();}}]),{cls:'link'});return;}
     if(k==='extAtt'){const p=openPop(el,`<div class="hd">참석자 (협력업체)</div><div class="msg" style="padding-top:0"><input id="pk-txt" value="${esc(it.extAtt||'')}" placeholder="예: 홍길동 부장, 김철수 차장"><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px"><button class="it" data-pk="cancel">취소</button><button class="it" data-pk="ok" style="background:#0f0f0f;color:#fff">저장</button></div></div>`);$('#pk-txt').focus();p.querySelector('[data-pk="ok"]').onclick=()=>{it.extAtt=$('#pk-txt').value.trim();closePop();rerenderItem();};p.querySelector('[data-pk="cancel"]').onclick=closePop;return;}
   }
-  if(el=q('[data-cedit]')){const it=itemFromEvent();const ci=+el.dataset.cedit;const c=it&&(it.comments||[])[ci];if(!c||c.authorId!==sharedUser)return;const row=el.closest('.c');const inp=document.createElement('input');inp.className='cedit';inp.value=c.text;$('.ct',row).replaceWith(inp);$('.cact',row).style.display='none';inp.focus();
-    const done=save=>{if(done.x)return;done.x=1;const v=inp.value.trim();if(save&&v&&v!==c.text)it.comments=it.comments.map((x,i)=>i===ci?{...x,text:v,edited:true}:x);rerenderItem(it.id);};
-    inp.onkeydown=ev=>{if(ev.isComposing)return;if(ev.key==='Enter'){ev.preventDefault();done(true);}if(ev.key==='Escape'){ev.stopPropagation();done(false);}};inp.onblur=()=>setTimeout(()=>done(true),120);return;}
+  if(el=q('[data-cedit]')){const it=itemFromEvent();const ci=+el.dataset.cedit;const c=it&&(it.comments||[])[ci];if(!c||c.authorId!==sharedUser)return;const row=el.closest('.c');if(row.querySelector('.cedit'))return;const inp=document.createElement('textarea');inp.className='cedit';inp.rows=1;inp.setAttribute('aria-label','댓글 수정');inp.title='Enter 줄바꿈 · Ctrl+Enter 확인 · Esc 취소';inp.value=c.text;$('.ct',row).replaceWith(inp);$('.cact',row).style.display='none';const actions=document.createElement('span');actions.className='cedit-actions';actions.innerHTML='<button type="button" data-comment-save>확인</button><button type="button" data-comment-cancel>취소</button>';inp.after(actions);inp.focus({preventScroll:true});commentGrow(inp);
+    const done=save=>{if(done.x)return;if(save&&!inp.value.trim()){toast('댓글 내용을 입력하세요.');inp.focus();return;}done.x=1;const v=inp.value;if(save&&v!==c.text){nbCommentEdit(it.id,list=>list.map((x,i)=>(c.id?x.id===c.id:i===ci)?{...x,text:v,edited:true}:x));return;}rerenderItem(it.id);};
+    actions.querySelector('[data-comment-save]').onclick=ev=>{ev.stopPropagation();done(true);};actions.querySelector('[data-comment-cancel]').onclick=ev=>{ev.stopPropagation();done(false);};
+    inp.onkeydown=ev=>{ev.stopPropagation();if(ev.isComposing||ev.keyCode===229)return;if(ev.key==='Enter'&&(ev.ctrlKey||ev.metaKey)){ev.preventDefault();done(true);}if(ev.key==='Escape'){ev.preventDefault();done(false);}};return;}
   if(el=q('[data-cdel]')){const it=itemFromEvent();const ci=+el.dataset.cdel;const c=it&&(it.comments||[])[ci];if(!c||c.authorId!==sharedUser)return;confirmDlg('이 댓글을 삭제할까요?',[{t:'삭제',pri:true,fn:()=>{it.comments=(it.comments||[]).filter(x=>x!==c&&!same(x,c));rerenderItem(it.id);toast('댓글을 삭제했습니다.');}},{t:'취소',fn:()=>{}}]);return;}
   if(el=q('[data-cjump]')){ if(!nbJump(el.dataset.cjump))toast('이 댓글이 달린 블록은 지금 본문에 없습니다.',2400); return; }
   if(el=q('[data-cmt]')){startComment(el,itemFromEvent());return;}
@@ -2647,7 +2649,7 @@ document.addEventListener('click',async e=>{
   if(el=q('[data-inbox-cb]')){const id=el.dataset.inboxCb;const on=(INBOX_STATE.checked||[]).includes(id);INBOX_STATE.checked=on?INBOX_STATE.checked.filter(x=>x!==id):(INBOX_STATE.checked||[]).concat(id);if(!on)markRead([id]);renderPane('inbox');return;}
   if(el=q('[data-readall]')){markRead(notifications().map(n=>n.id));renderPane('inbox');toast('모두 읽음으로 표시했습니다.');return;}
   if(el=q('[data-inbox-open]')){const n=notifications().find(x=>x.id===el.dataset.inboxOpen);if(!n)return;markRead([n.id]);closeModal();openPanel(n.item);return;}
-  if(el=q('[data-inbox-reply]')){const existing=el.querySelector('textarea');if(existing){existing.focus({preventScroll:true});return;}const n=notifications().find(x=>x.id===el.dataset.inboxReply);const it=n&&ITEMS.find(x=>x.id===n.item);if(!it)return;el.innerHTML=`${svg('i-reply',11.6,19.2,'')}${av()}<textarea class="comment-compose" rows="1" aria-label="답글 작성" title="Enter 등록 · Shift+Enter 줄바꿈" placeholder="답글 추가"></textarea>`;const inp=el.querySelector('textarea');inp.focus({preventScroll:true});commentGrow(inp);inp.onkeydown=ev=>{if(ev.isComposing)return; if(ev.key==='Enter'&&ev.shiftKey){return;}if(cmtSend(ev)&&inp.value.trim()){ev.preventDefault();it.comments=(it.comments||[]).concat({id:'c'+crypto.randomUUID().slice(0,8),authorId:sharedUser,who:sharedName,text:inp.value.trim(),ts:new Date().toISOString()});markRead([n.id]);renderPane('inbox');toast('댓글을 등록했습니다.');}if(ev.key==='Escape'){ev.stopPropagation();renderPane('inbox');}};return;}
+  if(el=q('[data-inbox-reply]')){const existing=el.querySelector('textarea');if(existing){existing.focus({preventScroll:true});return;}const n=notifications().find(x=>x.id===el.dataset.inboxReply);const it=n&&ITEMS.find(x=>x.id===n.item);if(!it)return;el.innerHTML=`${svg('i-reply',11.6,19.2,'')}${av()}<textarea class="comment-compose" rows="1" aria-label="답글 작성" title="Enter 등록 · Shift+Enter 줄바꿈" placeholder="답글 추가"></textarea>`;const inp=el.querySelector('textarea');inp.focus({preventScroll:true});commentGrow(inp);inp.onkeydown=ev=>{if(ev.isComposing)return; if(ev.key==='Enter'&&ev.shiftKey){return;}if(cmtSend(ev)&&inp.value.trim()){ev.preventDefault();it.comments=(it.comments||[]).concat({id:'c'+crypto.randomUUID().slice(0,8),authorId:sharedUser,who:sharedName,text:inp.value,ts:new Date().toISOString()});markRead([n.id]);renderPane('inbox');toast('댓글을 등록했습니다.');}if(ev.key==='Escape'){ev.stopPropagation();renderPane('inbox');}};return;}
   if(el=q('[data-role]')){const id=el.dataset.role;if(!canOwner())return;menuPop(el,['소유자','관리자','멤버'].map(r=>({t:r,k:r,sel:roleOf(id)===r,fn:()=>{if(roleOf(id)==='소유자'&&r!=='소유자'&&Object.keys(MEMBERS_META).filter(k=>roleOf(k)==='소유자').length<=1){toast('소유자는 한 명 이상 있어야 합니다. 먼저 다른 멤버를 소유자로 지정하세요.',2800);return;}MEMBERS_META[id]={...(MEMBERS_META[id]||{}),role:r};renderPane('members');}})));return;}
   if(el=q('[data-addmember]')){openPop(el,`<div class="hd">멤버 추가</div><div class="msg" style="padding-top:0;max-width:300px">미리 등록해 두면 그 사번으로 바로 로그인할 수 있습니다.<input id="nm-id" placeholder="사번" style="margin-top:8px"><input id="nm-name" placeholder="이름 (예: 홍길동 대리)" style="margin-top:6px"><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button class="it" data-nm="cancel">취소</button><button class="it" data-nm="ok" style="background:#0068ff;color:#fff">추가</button></div></div>`);$('#nm-id').focus();return;}
   if(el=q('[data-nm]')){if(el.dataset.nm==='ok'){const id=$('#nm-id').value.trim(),n=$('#nm-name').value.trim();if(!id){$('#nm-id').focus();return;}if(!n){$('#nm-name').focus();return;}try{await sharedAddUser(id,n);closePop();S.memPage=1;renderPane('members');toast('멤버를 추가했습니다.');}catch(err){toast(err.message||'멤버를 추가하지 못했습니다.',2600);}}else closePop();return;}
@@ -2934,23 +2936,34 @@ const mentionHtml=t=>esc(t).replace(/@([가-힣A-Za-z]+(?:\s[가-힣A-Za-z]+)?)/
 /* ===================== COMMENTS with @mention ===================== */
 
 function commentGrow(inp){
- if(!inp||!inp.matches('.comment-compose'))return;
+ if(!inp||!inp.matches('.comment-compose,.cedit'))return;
  inp.style.height='0px';
  const cs=getComputedStyle(inp);
  inp.style.height=(inp.scrollHeight+(parseFloat(cs.borderTopWidth)||0)+(parseFloat(cs.borderBottomWidth)||0))+'px';
  const row=inp.closest('.cmt-row'),pin=row&&row.parentElement;
  if(pin)pin.style.setProperty('--compose-shift',Math.max(0,inp.offsetHeight-24)+'px');
+ const list=inp.closest('.cmt-list');if(list)list.parentElement.style.setProperty('--cshift',list.offsetHeight+'px');
 }
+function commentTab(inp,ev){
+ const value=inp.value,a=inp.selectionStart,b=inp.selectionEnd;
+ if(!ev.shiftKey&&!value.slice(a,b).includes('\n'))inp.setRangeText('\t',a,b,'end');
+ else{const from=a===0?0:value.lastIndexOf('\n',a-1)+1,to=b>a&&value[b-1]==='\n'?b-1:b;const lines=value.slice(from,to).split('\n');let first=0,total=0;
+ const next=lines.map((line,i)=>{if(ev.shiftKey){const n=(line.match(/^(?:\t| {1,4})/)||[''])[0].length;if(!i)first=-n;total-=n;return line.slice(n);}if(!i)first=1;total++;return '\t'+line;}).join('\n');
+ inp.setRangeText(next,from,to,'preserve');inp.setSelectionRange(Math.max(from,a+first),Math.max(from,b+total));}
+ inp.dispatchEvent(new Event('input',{bubbles:true}));}
+document.addEventListener('keydown',ev=>{const inp=ev.target;if(ev.key!=='Tab'||ev.ctrlKey||ev.altKey||ev.metaKey||ev.isComposing||!inp.matches?.('.comment-compose,.cedit,.nb-cthread textarea'))return;
+ if(inp.matches('.comment-compose')&&document.querySelector('.mention-pop .sel'))return;
+ ev.preventDefault();ev.stopImmediatePropagation();commentTab(inp,ev);},true);
 document.addEventListener('input',e=>commentGrow(e.target),true);
-window.addEventListener('resize',()=>document.querySelectorAll('.comment-compose').forEach(commentGrow));
+window.addEventListener('resize',()=>document.querySelectorAll('.comment-compose,.cedit').forEach(commentGrow));
 
 function startComment(el,it){ const existing=el.querySelector('textarea');if(existing){existing.focus({preventScroll:true});return;} el.innerHTML=`${av()}<textarea class="comment-compose" rows="1" aria-label="댓글 작성" title="Enter 등록 · Shift+Enter 줄바꿈 · @로 멘션" placeholder="댓글 추가"></textarea>`; const inp=el.querySelector('textarea'); inp.focus({preventScroll:true});commentGrow(inp);
   let mp=null; const closeMp=()=>{if(mp){mp.remove();mp=null;}};
   const showMp=()=>{const v=inp.value.slice(0,inp.selectionStart); const m=v.match(/@([^@\s]*)$/); if(!m){closeMp();return;} const q=m[1]; const list=Object.keys(PEOPLE).filter(k=>PEOPLE[k].includes(q)); if(!list.length){closeMp();return;} if(!mp){mp=document.createElement('div');mp.className='pop mention-pop';document.body.appendChild(mp);} const r=inp.getBoundingClientRect(); mp.style.left=r.left+'px'; mp.style.top=(r.bottom+6)+'px'; mp.innerHTML=`<div class="hd">멤버 멘션</div>${list.map((k,i)=>`<div class="it ${i===0?'sel':''}" data-mk="${k}">${av('av15')}${esc(PEOPLE[k])}</div>`).join('')}`;
     mp.querySelectorAll('.it').forEach(x=>x.onmousedown=ev=>{ev.preventDefault();pick(x.dataset.mk);});};
   const pick=k=>{const v=inp.value; const pos=inp.selectionStart; const before=v.slice(0,pos).replace(/@([^@\s]*)$/,'@'+PEOPLE[k]+' '); inp.value=before+v.slice(pos); commentGrow(inp); inp.focus(); inp.setSelectionRange(before.length,before.length); closeMp();};
-  inp.oninput=showMp; inp.onkeydown=ev=>{ if(ev.isComposing)return; if(ev.key==='Enter'&&ev.shiftKey){closeMp();return;} if(mp){const sel=mp.querySelector('.it.sel'); const its=[...mp.querySelectorAll('.it')]; if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();let i=its.indexOf(sel);i=(i+(ev.key==='ArrowDown'?1:-1)+its.length)%its.length;its.forEach(x=>x.classList.remove('sel'));its[i].classList.add('sel');return;} if(ev.key==='Enter'||ev.key==='Tab'){ev.preventDefault();pick(sel.dataset.mk);return;} if(ev.key==='Escape'){closeMp();return;} }
-    if(cmtSend(ev)){ev.preventDefault();const v=inp.value.trim(); closeMp(); if(v&&it){adoptRow(it);it.comments=(it.comments||[]).concat({id:'c'+crypto.randomUUID().slice(0,8),authorId:sharedUser,who:sharedName,text:v,ts:new Date().toISOString()}); if(v.includes('@'))toast('멘션한 멤버의 수신함에 알림이 표시됩니다.'); rerenderItem(it.id); render(true);} else if(v){toast('댓글이 등록되었습니다.');el.innerHTML=`${av()}<span class="tx">댓글 추가</span>`;} else rerenderItem();}
+  inp.oninput=showMp; inp.onkeydown=ev=>{ if(ev.isComposing)return; if(ev.key==='Enter'&&ev.shiftKey){closeMp();return;} if(mp){const sel=mp.querySelector('.it.sel'); const its=[...mp.querySelectorAll('.it')]; if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();let i=its.indexOf(sel);i=(i+(ev.key==='ArrowDown'?1:-1)+its.length)%its.length;its.forEach(x=>x.classList.remove('sel'));its[i].classList.add('sel');return;} if(ev.key==='Enter'||ev.key==='Tab'){ev.preventDefault();ev.stopPropagation();pick(sel.dataset.mk);return;} if(ev.key==='Escape'){closeMp();return;} }
+    if(cmtSend(ev)){ev.preventDefault();const v=inp.value; closeMp(); if(v.trim()&&it){adoptRow(it);const one={id:'c'+crypto.randomUUID().slice(0,8),authorId:sharedUser,who:sharedName,text:v,ts:new Date().toISOString()};nbCommentEdit(it.id,list=>list.concat(copy(one))); if(v.includes('@'))toast('멘션한 멤버의 수신함에 알림이 표시됩니다.'); rerenderItem(it.id); render(true);} else if(v.trim()){toast('댓글이 등록되었습니다.');el.innerHTML=`${av()}<span class="tx">댓글 추가</span>`;} else rerenderItem();}
     if(ev.key==='Escape'){ev.stopPropagation();closeMp();rerenderItem();}};
   inp.onblur=()=>{setTimeout(()=>{closeMp(); if(document.body.contains(inp)&&!inp.value.trim())rerenderItem();},150);};}
 

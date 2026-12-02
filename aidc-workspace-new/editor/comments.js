@@ -22,7 +22,7 @@ export function openThread(itemId, blockId, rect, opt = {}) {
       el('div', { class: 'nb-c-h' }, el('b', { text: c.who || '' }), el('time', { text: stamp(c.ts) + (c.resolved ? ' · 해결됨' : '') }), c.mine && ctx.deleteComment ? el('button', { type: 'button', class: 'nb-c-x', text: '삭제', 'aria-label': '내 댓글 삭제', onclick: e => { e.preventDefault(); ctx.deleteComment(itemId, c.id); changed(); } }) : null),
       el('div', { class: 'nb-c-t', text: c.text || '' }))));
     const inp = el('textarea', { class: 'nb-in', rows: '2', placeholder: open.length ? '답글 입력 · Enter로 등록' : '댓글 입력 · Enter로 등록', 'aria-label': '댓글' }); inp.value = typed;
-    const send = () => { const v = inp.value.trim(); if (!v) return; if (ctx.addComment(itemId, { block: blockId, quote: opt.quote || '', text: v.slice(0, 2000) }) === false) return; inp.value = ''; changed(); };
+    const send = () => { const v = inp.value; if (!v.trim()) return; if (ctx.addComment(itemId, { block: blockId, quote: opt.quote || '', text: v.slice(0, 2000) }) === false) return; inp.value = ''; changed(); };
     inp.addEventListener('keydown', e => { if (e.isComposing || e.keyCode === 229) return; if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
     const foot = el('div', { class: 'nb-ask-x' }, el('button', { type: 'button', class: 'nb-btn pri', text: '등록', onclick: e => { e.preventDefault(); send(); } }),
       open.length && ctx.resolveComments ? el('button', { type: 'button', class: 'nb-btn', text: '해결', title: '이 블록의 댓글을 해결됨으로 표시', onclick: e => { e.preventDefault(); ctx.resolveComments(itemId, blockId, true); changed(); if (api) api.close('ok'); } }) : null,
