@@ -196,6 +196,9 @@ function schExpHtml(doc,fontCss){ const e=schX, C=SCH_DOC, rn=r=>{let t=e(r.t||'
     :b.k==='stat'?stat(b):b.k==='note'?`<p class="nl">${e(b.t)}</p>`:b.k==='img'&&b.gantt?`<div class="gx"><img src="${schXGanttSrc(b)}" alt="${e(b.name||'')}"></div>`:b.k==='img'?`<p class="im"><img src="${e(b.src)}" alt=""></p>`:tbl(b);
   // a section whose pages say their own title (액션 일정 in the Word guide) runs across the sheet; the others keep the title at the left
   const sec=s=>s.k==='act'&&doc.a1&&typeof schA1Pages==='function'?schA1Pages(doc.a1.pid,doc.a1).join(''):s.blocks.length&&s.blocks[0].k==='sh'?`<section class="flat${s.brk?' brk':''}">${s.blocks.map(b=>block(s,b)).join('')}</section>`:`<section class="sec${s.brk?' brk':''}"><h2>${e(s.h)}</h2><div>${s.blocks.map(b=>block(s,b)).join('')}</div></section>`;
+  // (fifty-sixth round, owner: "표지는 쓸모없으니 빼줘") a report that is nothing but 액션 일정 as the A1 sheets has no A4 page: the
+  // report's title lines would stand alone on a first sheet, a cover nobody asked for — the sheets say their own titles
+  const bare=!!(doc.a1&&typeof schA1Pages==='function'&&doc.sections.length&&doc.sections.every(s=>s.k==='act'));
   return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${e(doc.file)}</title><style>${fontCss||''}
 @page{size:A4;margin:17.5mm 18mm 19mm 18mm;@top-right{content:"${doc.head.replace(/["\\]/g,' ')}";font:10pt Pretendard,'Malgun Gothic',sans-serif;color:#7f7f7f;vertical-align:top;padding-top:7.5mm}@bottom-left{content:"";background:url(/export/sunjin-logo.png) no-repeat left center/15.6mm auto;width:40mm}@bottom-right{content:counter(page) " / " counter(pages);font:700 10pt Pretendard,'Malgun Gothic',sans-serif;color:#222}}
 *{box-sizing:border-box}html,body{margin:0;padding:0}body{font:10pt/15.5pt Pretendard,'Malgun Gothic','Apple SD Gothic Neo',sans-serif;color:#222;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -210,7 +213,7 @@ table.d{border-collapse:collapse;width:100%;margin:2pt 0 6pt;table-layout:fixed;
 table.d.w{font-size:9.5pt;line-height:13.8pt;margin:0 0 14pt}table.d.w th,table.d.w td{padding:1.1pt 2.75pt}table.d.w td{text-align:left}table.d.w td.c{text-align:center;white-space:nowrap}
 @media screen{body{padding:14mm 12mm;max-width:210mm;margin:0 auto}}
 ${doc.a1&&typeof schA1Css==='function'?schA1Css(true):''}
-<\/style><\/head><body><h1><span>${e(doc.title[0])}</span>${doc.label?`<small>${e(doc.label)}</small>`:''}</h1>${doc.title[1]?`<h1><span>${e(doc.title[1])}</span></h1>`:''}<div class="rule"></div>
+<\/style><\/head><body>${bare?'':`<h1><span>${e(doc.title[0])}</span>${doc.label?`<small>${e(doc.label)}</small>`:''}</h1>${doc.title[1]?`<h1><span>${e(doc.title[1])}</span></h1>`:''}<div class="rule"></div>`}
 ${doc.sections.map(sec).join('')}<\/body><\/html>`; }   // (closing tags are written with a backslash here: the build looks for the page's own closing body tag)
 function schExpPrint(doc){ schPrintFrame(font=>schExpHtml(doc,font),'인쇄 창이 열립니다. 대상에서 ‘PDF로 저장’을 고르면 PDF 파일이 됩니다.'); }
 // a document printed through a hidden frame (the report, the A1 sheets of 98-act-a1.js): the page's own font goes along, the A1 sheets'
@@ -218,9 +221,17 @@ function schExpPrint(doc){ schPrintFrame(font=>schExpHtml(doc,font),'인쇄 창�
 function schPrintFrame(htmlOf,say){ let font=''; try{ for(const sh of document.styleSheets){ let rules; try{rules=sh.cssRules;}catch(e){continue;} for(const r of rules)if(r.type===5&&/Pretendard/.test(r.cssText)){font+=r.cssText;} if(font)break; } }catch(e){}
   const old=document.getElementById('sch-print'); if(old)old.remove(); const fr=document.createElement('iframe'); fr.id='sch-print'; fr.setAttribute('aria-hidden','true'); fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden'; document.body.appendChild(fr);
   const d=fr.contentDocument; d.open(); d.write(htmlOf(font)); d.close(); toast(say,5200);
-  // the PDF is named by the browser after the title: the frame's (schXFileName) is lent to the page while the print window is open
-  const go=()=>{ const t0=document.title, back=()=>{ if(document.title!==t0)document.title=t0; };
-    try{ if(typeof schA1Fit==='function')schA1Fit(d); if(d.title)document.title=d.title; fr.contentWindow.addEventListener('afterprint',back); fr.contentWindow.focus(); fr.contentWindow.print(); }catch(e){ toast('인쇄 창을 열지 못했습니다.',3200); }
-    setTimeout(back,1500); };
+  // The PDF is named by the browser after a title — the frame's or, in some browsers, the page's, and some read it only when 저장 is
+  // pressed. So the file's name (schXFileName, the same as the Excel's) is lent to the page for as long as the print window is
+  // open, not for a moment (fifty-sixth round, owner: "엑셀 pdf내보내기 할때 파일제목 통일이 안돼있어"): it is given back when the
+  // print window closes (afterprint; where a browser has no such event, when the page is looked at again), and a redraw that sets
+  // the page's own title meanwhile is undone.
+  const go=()=>{ const t0=document.title, want=d.title, at=Date.now(); let done=false, ob=null;
+    const back=()=>{ if(done)return; done=true; if(ob)ob.disconnect(); window.removeEventListener('afterprint',back); window.removeEventListener('focus',seen); if(document.title===want)document.title=t0; };
+    const seen=()=>{ if(Date.now()-at>1200)back(); };
+    try{ if(typeof schA1Fit==='function')schA1Fit(d);
+      if(want){ document.title=want; const te=document.querySelector('title'); if(te&&window.MutationObserver){ ob=new MutationObserver(()=>{ if(!done&&document.title!==want)document.title=want; }); ob.observe(te,{childList:true,characterData:true,subtree:true}); } }
+      fr.contentWindow.addEventListener('afterprint',back); window.addEventListener('afterprint',back); window.addEventListener('focus',seen); fr.contentWindow.focus(); fr.contentWindow.print(); }catch(e){ back(); toast('인쇄 창을 열지 못했습니다.',3200); }
+    setTimeout(back,600000); };
   const imgs=[...d.images].filter(i=>!i.complete), ready=Promise.all([d.fonts&&d.fonts.ready?d.fonts.ready.catch(()=>{}):null,...imgs.map(i=>new Promise(ok=>{i.onload=i.onerror=ok;}))]);
   Promise.race([ready,new Promise(ok=>setTimeout(ok,2500))]).then(()=>setTimeout(go,60)); }

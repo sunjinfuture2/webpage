@@ -1698,3 +1698,21 @@ window — the browser names the PDF after it, so the page lends the frame's tit
   중요도 of a panel is 1 px under the row's text as well (`.sch-on .props .pr .v .pri`), so the two are one size there too.
 - Looked at in a browser (the table and the panel of 중요문서, the action list, a research panel); tests not run.
 
+## One name for the Excel and the PDF of 액션 일정, and no cover (owner, 2026-12-02, fifty-sixth round)
+
+"액션일정 엑셀 pdf내보내기 할때 파일제목 통일이 안돼있어, 해주고 표지는 쓸모없으니 빼줘."
+
+- The file's name was one already (schXFileName: "<project> 마스터스케쥴 업무분장_<yyyymmdd>"), but the PDF did not get it: the
+  browser names a PDF after a title, the page lent its title for 1.5 seconds only, and the window of its own writes
+  "<project> · 액션" there. schPrintFrame (70-export.js) now lends the name for as long as the print window is open: it is given
+  back on `afterprint` (of the frame or the page; a browser without the event: when the page is looked at again, at the latest
+  after ten minutes), and a redraw that sets the page's own title meanwhile is undone (a MutationObserver on the title).
+- Inside the files the project is written one way too: the A1 sheets' titles use `pname(p)` like the Excel's title row and the
+  file's name (they used the short name `tag`).
+- No cover: a report's PDF that is nothing but 액션 일정 drawn as the A1 sheets starts with the first A1 sheet. Its A4 title lines
+  (project, "프로젝트 보고서 · …", the rule) stood alone on a first sheet. With another part beside 액션 일정 they stay — there
+  they head the first page of text (`bare` in schExpHtml).
+- The print window itself cannot be opened by a test; it is stood in for (window.print noting the titles). The name the browser
+  really offers in its 저장 window was not seen here — the owner's browser is the check. tests/schedule-16.cjs was brought in
+  step (not run).
+

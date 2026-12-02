@@ -34,7 +34,7 @@ function schA1Ctx(pid,codes){ const m=schModel(pid); if(!m||!m.plan.tasks.length
   const op=m.res.operationDate||'', target=op?D.addDays(op,-(m.res.operationDelay||0)):'', file=String(src.sourceFile||'').split(',')[0].trim();
   const fd=(file.match(/(20\d{2})(\d{2})(\d{2})/)||[]).slice(1).join('-')||((root.src||{}).at||'').slice(0,10)||m.plan.statusDate;
   const reserve=m.plan.tasks.filter(t=>/예비기간/.test(t.name)).reduce((a,t)=>a+info.get(t.id).days,0);
-  return {pid,m,p,proj:p.tag||pname(p)||'프로젝트',gl,gates,info,op,target,file,fileDate:fd,reserve,codes:codes&&codes.length?codes:null,phases:m.phases.filter(g=>g.tasks.length&&(!codes||!codes.length||codes.includes(g.code)))}; }
+  return {pid,m,p,proj:pname(p)||p.tag||'프로젝트',   /* the project as the file's name and the Excel's title write it (fifty-sixth round) */gl,gates,info,op,target,file,fileDate:fd,reserve,codes:codes&&codes.length?codes:null,phases:m.phases.filter(g=>g.tasks.length&&(!codes||!codes.length||codes.includes(g.code)))}; }
 const schA1Chain=(m,a,b)=>(m.pred.get(b.id)||[]).some(e=>e.from===a.id);
 // cut a run of tasks into k rows: groups of about equal size, preferring cuts where a task does not follow the one before it
 function schA1Cut(m,seg,k){ const n=seg.length; k=Math.max(1,Math.min(k,n)); if(k===n)return seg.map(t=>[t]); if(k===1)return [seg];
