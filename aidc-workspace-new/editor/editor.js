@@ -410,7 +410,7 @@ function chrome(inst) { const ed = inst.editor, view = ed.view; const on = (t, t
 function blockMenu(inst, b, range, rect) { const ed = inst.editor; const node = b.node, name = node.type.name; const multi = blocksIn(ed.state.doc, range.from, range.to).length > 1; const kind = kindAt(ed.state.doc, b.pos);
   const fire = tr => ed.view.dispatch(closeHistory(tr));
   const set = attrs => { const n = ed.state.doc.nodeAt(b.pos); if (n && n.type === node.type) fire(ed.state.tr.setNodeMarkup(b.pos, undefined, { ...n.attrs, ...attrs })); };
-  const items = []; const text = ed.state.doc.textBetween(range.from, range.to, '\n', ' ');
+  const items = [], more = []; const from = ed.state.doc.resolve(range.from), to = ed.state.doc.resolve(range.to); const canUp = from.sameParent(to) && from.index() > 0, canDown = from.sameParent(to) && to.index() < from.parent.childCount;
   if (blocksIn(ed.state.doc, range.from, range.to).some(x => canTurn(x.node))) items.push({ label: '전환', icon: '⇄', children: TURN.map(t => ({ label: t.label, icon: t.icon, checked: !multi && t.k === kind, run: () => turnInto(ed, range, t.k) })) });
   if (blocksIn(ed.state.doc, range.from, range.to).some(x => x.node.type.spec.attrs && ('blockColor' in x.node.type.spec.attrs))) items.push({ label: '색', icon: swatch('tx', 'red'), children: colorItems(v => colorBlocks(ed, range, v), node.attrs.blockColor || null) });
   if (!multi) {
@@ -433,10 +433,12 @@ function blockMenu(inst, b, range, rect) { const ed = inst.editor; const node = 
   }
   if (items.length) items.push({ sep: true });
   if (!multi && node.attrs.id && ctx.addComment) items.push({ label: '댓글', icon: '💬', run: () => commentOn(inst, node.attrs.id, rect) });
-  if (!multi && node.attrs.id && name !== 'synced' && ctx.blockHtml) items.push({ label: '동기화 블록으로 복사', icon: '⟳', run: () => { copySynced(inst.itemId, node.attrs.id); ctx.toast('복사했습니다. 넣을 곳에서 ‘/동기화’를 고르세요. 원본을 저장해야 내용이 보입니다.', 4200); } });
-  items.push({ label: '템플릿으로 저장', icon: '▤', run: () => saveAsTemplate(inst, range, rect) }, { label: '복제', icon: '⧉', kbd: 'Ctrl+D', run: () => duplicateBlocks(ed, range) }, { label: '위로 이동', icon: '↑', kbd: 'Ctrl+Shift+↑', run: () => moveBlocks(ed, range, -1) }, { label: '아래로 이동', icon: '↓', kbd: 'Ctrl+Shift+↓', run: () => moveBlocks(ed, range, 1) });
-  if (!multi && node.attrs.id && ctx.blockLink) items.push({ label: '블록 링크 복사', icon: '🔗', run: () => copyText(ctx.blockLink(inst.itemId, node.attrs.id), '블록 링크를 복사했습니다.') });
-  items.push({ label: '삭제', icon: '✕', kbd: 'Del', danger: true, run: () => deleteBlocks(ed, range) }, { sep: true }, { custom: el('div', { class: 'nb-note', text: `글자 수 ${text.replace(/\s/g, '').length.toLocaleString()} · 블록 ${blocksIn(ed.state.doc, range.from, range.to).length}개` }) });
+  if (!multi && node.attrs.id && name !== 'synced' && ctx.blockHtml) more.push({ label: '동기화 블록으로 복사', icon: '⟳', run: () => { copySynced(inst.itemId, node.attrs.id); ctx.toast('복사했습니다. 넣을 곳에서 ‘/동기화’를 고르세요. 원본을 저장해야 내용이 보입니다.', 4200); } });
+  items.push({ label: '복제', icon: '⧉', kbd: 'Ctrl+D', run: () => duplicateBlocks(ed, range) });
+  more.push({ label: '템플릿으로 저장', icon: '▤', run: () => saveAsTemplate(inst, range, rect) });
+  if (!multi && node.attrs.id && ctx.blockLink) more.push({ label: '블록 링크 복사', icon: '🔗', run: () => copyText(ctx.blockLink(inst.itemId, node.attrs.id), '블록 링크를 복사했습니다.') });
+  more.push({ sep: true }, { label: '위로 이동', icon: '↑', kbd: 'Ctrl+Shift+↑', disabled: !canUp, run: () => moveBlocks(ed, range, -1) }, { label: '아래로 이동', icon: '↓', kbd: 'Ctrl+Shift+↓', disabled: !canDown, run: () => moveBlocks(ed, range, 1) });
+  items.push({ label: '삭제', icon: '✕', kbd: 'Del', danger: true, run: () => deleteBlocks(ed, range) }, { sep: true }, { label: '더보기', icon: '⋯', children: more });
   openMenu(items, { rect, cls: 'nb-blockmenu', takeFocus: true, onClose: () => { if (!inst.destroyed) inst.editor.view.focus(); } }); }
 
 export { hydrate, upgrade };
