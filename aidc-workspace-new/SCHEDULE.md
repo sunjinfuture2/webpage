@@ -1752,3 +1752,37 @@ the plan was said first and taken as it stood ("그대로 진행"), with one wor
   page, the page 참고사이트, dark mode, a phone. The older suites were brought in step on the day the owner asked for a
   regression run (the next section).
 
+
+## The regression run of 2026-12-10 (owner: "회귀검사 한번해봐 같이 맞춰서")
+
+Run on fresh local databases, the suites brought in step on the way. The result that counts — one database, the official order,
+nothing else running on the machine: mypage-1, editor-1…7, leave-1, panel-1, schedule-1…16, mobile-1, mobile-records and
+schedule-17 last, **29 suites, 1,282 checks, none failed**; then the fourteen single checks (`*-check.cjs`, indent-persistence),
+each on a database of its own, all passed; tests/schedule-engine.mjs 22, holiday-labels 4 and indent-browser.mjs passed too.
+
+- **How to run it.** One suite after another on one database (they leave things behind for each other: mypage-1 first — it
+  starts without an owner and leaves one —, schedule-17 last). The single checks are written for a database of their own:
+  `rm -rf .wrangler/state` before each. Do not run two servers' worth of suites at once and trust a failure: the suites wait
+  fixed times, and a loaded machine made leave-1's "another member sees the saved text" fail once. tests/indent-browser.mjs is an
+  ES module and does not find a global Playwright through NODE_PATH: it needs `node_modules/playwright` (a link for the time of
+  the run is enough; do not commit it).
+- **Three defects found, all fixed.** (1) editor/comments.js: a block's comment window was placed before its content was drawn
+  and ran off the bottom of the screen for a block near the window's foot — it is placed again once drawn. (2) 88-report.js
+  (schRepSyncSharedInput): a shared field of the overview that was emptied mirrored a line break into its linked fields.
+  (3) 89-docread.js (schDocApplyTo): since the list writes a place short (schRepShortAddress), the main page's own report read
+  back by 개요 업로드 put the short place over the whole address kept in the record, as soon as an overview had been saved once —
+  a cell of the list that equals what the list shows now is no change, whatever the record holds; and the project's `area` /
+  `it` are written only when the document changed 연면적 / IT LOAD (they were written on every read, also to nothing).
+- **What the suites had not followed** (and now do): 자료실 in place of 리서치 and of the archive's two views (schedule-1, 6–11,
+  14–16, mobile-1, mobile-records — the tab 기타, the column menus in place of the pickers, 참고사이트 alone on the archive's page,
+  125 / 34 for 자료실's tabs and cards against 93 / 34 elsewhere); the block menu's 더보기 (editor-4, 5, 7: `menuPick` opens it
+  when an entry is not in the first menu); the comment field as a textarea where Enter sends, the settings that were taken away
+  and the question before 초기화 (mypage-1, 85 checks now); the removed team spaces (mobile-records); a day's first row that is a
+  milestone (schedule-3 measures a row without the mark — which day is looked at follows today's date).
+- **Measure in one step.** Four checks failed now and then because they held an element that had been drawn again meanwhile:
+  what is no longer on the page has no size and no computed style (0, ""). Playwright's `locator.evaluate` / `evaluateAll` find
+  first and evaluate after — a redraw fits in between. In a check that measures, find the element inside the evaluated function
+  (`page.evaluate(sel => document.querySelector(sel)…)`), as mobile-records' inspectTable and schedule-10's chips do now.
+- **Left as they are**: tests/ai-layout.cjs, ai-project-browser.cjs, ai-project.test.mjs and ai-original-pdf.cjs test the project
+  AI authoring that was retired on 2026-12-02 (ai-project.mjs is gone) and cannot pass; the last one logs in to the live site
+  and must not be run from here. They are another session's: the owner decides whether they go.

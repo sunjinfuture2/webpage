@@ -55,7 +55,7 @@ points myself. This file says what was built, where it lives, and which points o
 
 ## Specification, point by point
 
-Done = built and covered by `tests/mypage-1.cjs` (82 checks). Part = the part that this app can do without new infrastructure.
+Done = built and covered by `tests/mypage-1.cjs` (85 checks). Part = the part that this app can do without new infrastructure.
 
 | id | state | note |
 | --- | --- | --- |
