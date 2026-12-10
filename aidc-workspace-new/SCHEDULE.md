@@ -1716,3 +1716,41 @@ window — the browser names the PDF after it, so the page lends the frame's tit
   really offers in its 저장 window was not seen here — the owner's browser is the check. tests/schedule-16.cjs was brought in
   step (not run).
 
+## 자료실: 리서치 and the archive's documents as one (owner, 2026-12-10, fifty-seventh round)
+
+"지금 리서치랑 자료실에 있는 문서목록을 합칠거야. 이름은 자료실, 지금 리서치에 있는 것들은 전부 다 기타 탭에 넣어줘. 참고 사이트는
+넣지 말고 만들되 카드뉴스랑 리스트형태로 보이게 하는건 그대로 만들어주고 그 외 기본적인 레이아웃은 자료실 처럼 만들어줘." —
+the plan was said first and taken as it stood ("그대로 진행"), with one word on the columns 상태 · 구분: "그건 기타 칸에만".
+
+- **The section.** What was the section 리서치 (main page and every project page, `.sec.sec-doc`) is 자료실: title with the number
+  of documents, +, 라이브러리, the cards / table switch (`schViewOf('res')`), the search box; below it the archive's kinds as tabs
+  with the + above the tab and the tab menu, then the tab's documents as cards (researchGrid) or as the archive's table with its
+  column menus and tags; ten rows or whole rows of cards a page (`S.archPage`). schDocSecHtml in schedule/ui/76-archive.js draws it;
+  researchSecHtml hands over to it on the combined page. It sits inside `.arch.doc-home`, so the archive's rules (tabs, table,
+  tags, a phone) hold as they are. The row of pickers of 리서치 (구분 · 기간 · 담당자 · 첨부) is gone: the column titles filter.
+- **What was 리서치 is in 기타** — schDocEtc(): the tab named 기타, else the last tab. schDocList(tab) puts the notes
+  (sortResearch: REF first, then fresh ones) before that tab's own documents. **No record was changed for it**: a note is still an
+  item of type research without `arch` (freeResearch), so its 구분 (`cats`), its state, its page, the links to it from meetings and
+  actions and every helper written for it work as before, and nothing had to be moved in the live database (nothing to undo).
+  A note's type line reads "자료실 · 기타" (typeName).
+- **기타 alone has two more columns**: 구분 before the title (the note's categories; the title then stands without its `[…]`) and
+  상태 after it, each with its menu (`SCH_ARCH.col.cat` / `.st`); the last column is called URL there (a note's own address).
+  The other tabs keep 제목 · 담당자 · 기한 · 중요도 · 최종수정일자 · 드롭박스 URL. A search (the section's box, `S.q.research`) looks
+  through every tab at once and shows the six columns with the tab named before the title; a tab pressed then clears the search.
+- **Adding**: the title's + and the tab's + do one thing (schDocAdd) — in 기타 a new note opens (as 새 리서치 did), in the other
+  tabs the archive's small window asks for a title and an address. The archive's own handlers (tabs, tab menu, the window's 추가)
+  end in renderArchive -> schArchRender, which now also draws the open page's section again (schDocRefresh).
+- **A title**: a note opens its page; a document of the archive opens its site when it has one (the archive's click rule).
+- **The archive's own page** (`#page=archive`) is 참고사이트 alone: the site cards with their search, the title with their number.
+  The sidebar row, the footer's link, the trail and the page search call it 참고사이트. A document's trail reads
+  메인 페이지 / 자료실 / …; the recent list files notes and documents under 자료실 › <tab>.
+- **Words**: 리서치 reads 자료실 on the combined page — `RES` in original.html (TYPE_NAME.research, 설정 › 업데이트's tab, which now
+  also holds the archive's changes, the linked items of a meeting / an action, the library's title, the searches, the export).
+  The `?v=1` page keeps 리서치 and its old section. Left as they were: the editor's menu hint and its template "리서치 메모"
+  (editor/ — its suites would have to be run).
+- Looked at in a browser: 1920 wide (cards, table, 기타, a search, column menus and tags, both +, pages, a note's page), a project
+  page, the page 참고사이트, dark mode, a phone. tests/schedule-16.cjs has one check for it (not run). **The older suites still
+  describe the section 리서치 and the archive's two views** (about seventy lines in schedule-1, 5–11, 14–16, mobile-1 and four
+  single checks: `[data-rpick]`, `S.rf`, `.vt-res`, `#arch-pw [data-arview]`, the word 리서치) — they were NOT rewritten blind;
+  bring them in step when the owner asks for a regression run.
+

@@ -3507,6 +3507,25 @@ html.dark .act-pop{color:#eee}
 button.editing-lock .editing-lock-name{font-weight:700}
 button.editing-lock .editing-lock-icon{flex:none;vertical-align:-2px;margin-right:4px}
 @media(max-width:700px){.phead.rep .rcells > .rt > .rep-inline-hint{margin-left:0}}
+
+/* 자료실 on the main page and the project pages (fifty-seventh round, owner 2026-12-10): what was 리서치 and the archive's documents
+   as one section — the archive's tabs, + and table inside it (`.arch.doc-home` takes the archive's rules), cards or a table by the
+   switch beside the search box. In the tab 기타 the table has 구분 before the title and 상태 after it. */
+.sec-doc .doc-home .ar-docs .tabs{margin-top:86px}
+.doc-home .doc-cards{margin-top:34px}
+.doc-home .doc-cards .rgrid .none{padding:18px 2px;font-size:14px;color:#939393}
+.doc-home .ar-chips{margin:26px 0 -34px 1px}
+.doc-home.as-cards .ar-chips{margin-bottom:0}
+.doc-home.as-cards .ar-note{margin-bottom:0}
+.tbl.archive.pv.etc .hd,.tbl.archive.pv.etc .rw{grid-template-columns:104px calc(450.8px + var(--d)) 86px 150px 120px 86px 176px 110px;column-gap:8px}
+.tbl.archive.pv.etc .rw .ct{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbl.archive.pv.etc .rw .ct .research-prefix{font-weight:600}
+.tbl.archive.pv.etc .rw .ct .nil{color:#c4c4c4}
+.tbl.archive.pv.etc .rw .stc{font-size:15px}
+.tbl.archive.pv .rw.sel{background:var(--table-selected)}
+/* the archive's own page is 참고사이트 alone: its title with the number of sites, the search box at the right */
+.arch .arch-title .rep-n{margin-left:10px;font-weight:600;color:#c4c4c4}
+.arch .ar-pv.sites .ar-top{margin-bottom:46px;min-height:38px}
 </style>
 <script src="/schedule.js?v=28ad91b5fd00"></script>
 <style id="mp-style">
@@ -5231,9 +5250,10 @@ const relTime=ts=>{const n=new Date(ts);if(!ts||isNaN(n))return '';const s=(Date
 // The preview calls an action item simply 액션 (owner, 2026-11-19). The switch is read here because this script runs before schedule/ui.
 const PREVIEW_ON=(()=>{try{const v=new URLSearchParams(location.search).get('v');return v==='2'||(v!=='1'&&localStorage.getItem('aidc-preview')!=='0');}catch(e){return true;}})();   // on for everybody since 2026-11-24 (see schPreview); the old page only with ?v=1
 const ACT=PREVIEW_ON?'액션':'액션'+'아이템';
-const TYPE_NAME={meeting:'미팅',action:ACT,research:'리서치',contract:'중요문서'};   // (owner, 2026-12-01: "계약서를 중요문서로 바꿔주고 거기에 맞게 말을 통일") the type is still `contract` in the records
+const RES=PREVIEW_ON?'자료실':'리서치';   // (fifty-seventh round) what was 리서치 is part of 자료실 on the combined page: a note is listed in its tab 기타 (schedule/ui/76-archive.js)
+const TYPE_NAME={meeting:'미팅',action:ACT,research:RES,contract:'중요문서'};   // (owner, 2026-12-01: "계약서를 중요문서로 바꿔주고 거기에 맞게 말을 통일") the type is still `contract` in the records
 const archTabOf=it=>it.arch||(ITEMS.includes(it)?null:(archRowOf(it.id)||{}).tab)||null;
-const typeName=it=>{if(!it)return '';const t=archTabOf(it);return t?'자료실 · '+t:(it.agent?'에이전트':(TYPE_NAME[it.type]||''));};
+const typeName=it=>{if(!it)return '';const t=archTabOf(it)||(freeResearch(it)&&typeof schDocEtc==='function'?schDocEtc():'');return t?'자료실 · '+t:(it.agent?'에이전트':(TYPE_NAME[it.type]||''));};
 const priTxt={std:'Standard',high:'높음',mid:'중간',low:'낮음'}, stTxt={prog:'진행중',done:'완료'};   // std: the archive's own top level (owner, 2026-11-23)
 // with the schedule preview on, every status on the page is drawn with the one design of schedule/ (schStIcon)
 const stIcon=st=>typeof schPreview==='function'&&schPreview()?schStIcon(st==='done'?'완료':'진행'):st==='done'?`<span class="status-ic st-done">${svg('i-check',9.3,7.1)}완료</span>`:`<span class="status-ic st-prog">${svg('i-prog',10.5,10.5,'margin:-1px -1px 0 -1px')}진행중</span>`;
@@ -5369,7 +5389,7 @@ function rightList(opts){ // what is on for the selected date (today unless a da
   if(main&&evs.length&&(ais.length||rss.length)) h+=`<div class="hr"></div>`;
   let any=evs.length>0;
   const sec=(cls,name,list)=>{if(!list.length)return '';const gap=any?(main?43.4:36.2):6;any=true;return `<div class="it ${cls}" style="padding-top:${gap}px"><div class="cat" style="top:${gap}px"><i>${pict(cls==='ai'?'action':'research')}</i>${name}</div>${list.map((x,i)=>`<div class="tt" style="margin-top:${i?8:18.7}px" data-open="${x.id}"><b>${one(x.title)}</b>${avstack(x.people)}</div>`).join('')}</div>`;};
-  h+=sec('ai',ACT,ais)+sec('rs','리서치',rss);
+  h+=sec('ai',ACT,ais)+sec('rs',RES,rss);
   if(main&&all.length) h+=`<div class="hr2"></div>`;
   h+=`</div>`; return h;
 }
@@ -5568,7 +5588,8 @@ function moveCarousel(k,dir){const c=carouselInfo(k);if(!c)return;let off=(S.car
 const actRows=pid=>sortActs(liveItems('action',pid).filter(i=>matchQ(S.q.action,i.title,...(i.people||[]).map(userName),proj(i.proj).tag)));
 function actionSecHtml(pid){if(!pid&&schPreview())return schMainActions(); const acts=actRows(pid); const total=Math.max(1,Math.ceil(acts.length/S.actPer)); S.actPage=Math.min(Math.max(1,S.actPage),total); const rows=acts.slice((S.actPage-1)*S.actPer,S.actPage*S.actPer);
   return `<div class="view-wrap" style="margin-top:28.5px">${actionTable(rows,{noproj:!!pid})}</div>${pager(S.actPage,total,'pg-act').replace('class="pager',`style="margin-top:${pid?32:59}px" class="pager`)}`;}
-function researchSecHtml(pid){const found=liveItems('research',PREVIEW_ON?null:pid).filter(i=>matchQ(S.q.research,i.title,i.desc)), res=PREVIEW_ON?schResFilter(found):sortResearch(found), tbl=PREVIEW_ON&&typeof schViewOf==='function'&&schViewOf('res')==='table', per=tbl?SCH_V_PER:PREVIEW_ON?schResPer():12; const total=Math.max(1,Math.ceil(res.length/per)); S.resPage=Math.min(Math.max(1,S.resPage),total); const rows=res.slice((S.resPage-1)*per,S.resPage*per);
+function researchSecHtml(pid){if(PREVIEW_ON&&typeof schDocSecHtml==='function')return schDocSecHtml();   // 자료실: the archive's documents and what was 리서치, as one (76-archive.js)
+  const found=liveItems('research',PREVIEW_ON?null:pid).filter(i=>matchQ(S.q.research,i.title,i.desc)), res=PREVIEW_ON?schResFilter(found):sortResearch(found), tbl=PREVIEW_ON&&typeof schViewOf==='function'&&schViewOf('res')==='table', per=tbl?SCH_V_PER:PREVIEW_ON?schResPer():12; const total=Math.max(1,Math.ceil(res.length/per)); S.resPage=Math.min(Math.max(1,S.resPage),total); const rows=res.slice((S.resPage-1)*per,S.resPage*per);
   return `${PREVIEW_ON?schResBar(pid):''}<div style="margin-top:${PREVIEW_ON?34:pid?37:37.1}px">${tbl?schResTable(rows):researchGrid(rows)}</div>${pager(S.resPage,total,'pg-res').replace('class="pager',`style="margin-top:${pid?49.4:59.3}px" class="pager`)}`;}
 const partnerRows=()=>PARTNERS.filter(p=>!p.trash&&(!S.partnerProject||schPartnerProjects(p).includes(S.partnerProject))&&(!S.partnerCat||(PREVIEW_ON?partnerCategories(p.cat).includes(S.partnerCat):p.cat===S.partnerCat))&&matchQ(S.q.partner,p.name,p.cat,p.desc,p.body,p.site));
 function partnerSecHtml(){const pts=partnerRows(); const total=Math.max(1,Math.ceil(pts.length/10)); S.ptPage=Math.min(Math.max(1,S.ptPage),total);
@@ -5585,7 +5606,7 @@ function renderMain(){ schPartnerScope('main'); if(schPreview())schPids().forEac
      <button class="arr l" data-car="proj:-1" title="이전">${svg('i-car-l',9.4,18.1)}</button><button class="arr r" data-car="proj:1" title="다음">${svg('i-car-r',9.4,18.1)}</button></div>`}
    <div class="sec" id="sec-actions"><div class="sec-title ${schPreview()?'sch-title':''}" style="margin-left:-2.8px">${schPreview()?`<span class="sch-ic">${svg('i-sch-tag',32.5,31)}</span>액션`:ACT}${plusBtn('new-action','새 '+ACT)}<button class="sh-btn lib" data-lib="action">라이브러리</button>${schPreview()?'':perBox()}${searchBox('action',ACT+' 검색')}</div>
      <div data-sec="action">${actionSecHtml(null)}</div></div>
-   <div class="sec" id="sec-research" style="margin-top:115.1px"><div class="sec-title ${schPreview()?'sch-title':''}" style="margin-left:-2.8px">${schPreview()?schTitleIcon('research'):''}리서치${plusBtn('new-research','새 리서치')}<button class="sh-btn lib" data-lib="research" style="margin-left:19.6px">라이브러리</button>${PREVIEW_ON&&typeof schViewToggle==='function'?schViewToggle('res'):''}${searchBox('research','리서치 검색')}</div>
+   <div class="sec ${PREVIEW_ON?'sec-doc':''}" id="sec-research" style="margin-top:115.1px"><div class="sec-title ${schPreview()?'sch-title':''}" style="margin-left:-2.8px">${schPreview()?schTitleIcon('research'):''}${RES}${PREVIEW_ON&&typeof schDocCount==='function'?`<span class="rep-n">${schDocCount()}</span>`:''}${plusBtn('new-research',PREVIEW_ON?'열린 탭에 자료 추가':'새 리서치')}<button class="sh-btn lib" data-lib="research" style="margin-left:19.6px">라이브러리</button>${PREVIEW_ON&&typeof schViewToggle==='function'?schViewToggle('res'):''}${searchBox('research',RES+' 검색')}</div>
      <div data-sec="research">${researchSecHtml(null)}</div></div>
    ${partnerSection('margin-top:137.6px;padding-bottom:206.7px')}`;
 }
@@ -5637,7 +5658,7 @@ function renderProject(pid){
      <div data-sec="action">${actionSecHtml(pid)}</div></div>`}
    ${PV?'':`<div class="road" style="margin-top:94.8px"><div class="sec-title" style="top:0;left:-5px">업무 로드맵</div><div class="hr"></div>
      <div class="box scroll" id="road-box"><div class="inner">${roadmapHtml(pid)}</div></div><div class="ruler" id="road-ruler">${rulerHtml()}</div><div class="hr bt"></div></div>`}
-   <div class="sec" style="margin-top:${PV?128:145.7}px;padding-bottom:122.2px"><div class="sec-title ${PV?'sch-title':''}" style="margin-left:-2.8px">${PV?schTitleIcon('research'):''}리서치${plusBtn('new-research','새 리서치')}<button class="sh-btn lib" data-lib="research" style="margin-left:19.6px">라이브러리</button>${PREVIEW_ON&&typeof schViewToggle==='function'?schViewToggle('res'):''}${searchBox('research','리서치 검색')}</div>
+   <div class="sec ${PV?'sec-doc':''}" style="margin-top:${PV?128:145.7}px;padding-bottom:122.2px"><div class="sec-title ${PV?'sch-title':''}" style="margin-left:-2.8px">${PV?schTitleIcon('research'):''}${RES}${PV&&typeof schDocCount==='function'?`<span class="rep-n">${schDocCount()}</span>`:''}${plusBtn('new-research',PV?'열린 탭에 자료 추가':'새 리서치')}<button class="sh-btn lib" data-lib="research" style="margin-left:19.6px">라이브러리</button>${PREVIEW_ON&&typeof schViewToggle==='function'?schViewToggle('res'):''}${searchBox('research',RES+' 검색')}</div>
      <div data-sec="research">${researchSecHtml(pid)}</div></div>${partnerSection('margin-top:0;padding-bottom:120px')}`;
 }
 // Each project has its own roadmap. An entry made before projects were separated goes with the project of the items it links, else 판교.
@@ -5785,7 +5806,7 @@ function nbConfigure(){ if(!window.AIDCEditor)return; const first=t=>normT(t||''
       if(t.tagName==='LI'){const p=t.parentElement.cloneNode(false); p.removeAttribute('data-id'); p.appendChild(t.cloneNode(true)); html=p.outerHTML;} return {html,title:nbFirst(x.title)||'제목 없음'};},
     queryItems:f=>ITEMS.filter(x=>nbSeeable(x)&&isPub(x)&&!x.arch&&(!f.kind||f.kind==='all'||x.type===f.kind)&&(!f.proj||x.proj===f.proj)&&(!f.state||(x.st||'prog')===f.state)&&(!f.mine||x.authorId===sharedUser||(x.people||[]).includes(sharedUser)))
       .map(x=>({id:x.id,title:nbFirst(x.title)||'제목 없음',kind:typeName(x),status:stTxt[x.st||'prog']||'',done:x.st==='done',who:(x.people||[]).map(k=>PEOPLE[k]||userName(k)).join(', '),date:/^\d{4}-\d{2}-\d{2}/.test(x.date||'')?x.date.slice(0,10):''})),
-    itemFilters:()=>({kinds:[['all','전체'],['action',ACT],['research','리서치'],['meeting','미팅']],projs:Object.keys(PROJECTS).map(k=>[k,pname(PROJECTS[k])||nbFirst(PROJECTS[k].full||k)]),states:[['prog','진행중'],['done','완료']]}),
+    itemFilters:()=>({kinds:[['all','전체'],['action',ACT],['research',RES],['meeting','미팅']],projs:Object.keys(PROJECTS).map(k=>[k,pname(PROJECTS[k])||nbFirst(PROJECTS[k].full||k)]),states:[['prog','진행중'],['done','완료']]}),
     templates:()=>SETTINGS.templates||[],
     saveTemplate:t=>{ SETTINGS.templates=[...(SETTINGS.templates||[]),{id:'tpl'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:String(t.name).slice(0,40),html:cleanBody(t.html),by:sharedUser,at:new Date().toISOString()}]; },
     deleteTemplate:id=>{ SETTINGS.templates=(SETTINGS.templates||[]).filter(t=>t.id!==id); },
@@ -5845,7 +5866,7 @@ function itemHtml(it,mode){ // mode 'panel'|'full'
   if(window.AIDCEditor&&it.id!==NB_TRIAL&&(E||isPub(it))) head+=`<button type="button" class="nb-more" data-ed="docmenu" title="문서 메뉴 (찾기 · 내보내기 · 가져오기)" aria-label="문서 메뉴" aria-haspopup="menu">⋯</button>`;
  if(PREVIEW_ON&&it.status!=='new'&&typeof schExpBtn==='function') head+=schExpBtn();
  if(PREVIEW_ON||E||isPub(it)) head+=it.own&&it.task?`<button class="trash" data-schp="del" title="이 업무 삭제" aria-label="이 업무 삭제"><svg class="pict" aria-hidden="true"><use href="#pic-trash"/></svg></button>`:`<button class="trash" data-ed="trash" title="휴지통" aria-label="휴지통"><svg class="pict" aria-hidden="true"><use href="#pic-trash"/></svg></button>`;
-  const ph=it.type==='contract'?'새 중요문서':meeting?'새 미팅':(it.type==='action'?'새 '+ACT:(tab?'새 자료':'새 리서치'));
+  const ph=it.type==='contract'?'새 중요문서':meeting?'새 미팅':(it.type==='action'?'새 '+ACT:(tab||PREVIEW_ON?'새 자료':'새 리서치'));
   const titleEmpty=!it.title; const title=`<div class="ititle ${titleEmpty?'empty':''} ${E?'ed':''}" ${E?'contenteditable="true"':''} data-f="title" data-ph="${ph}"${typeof schTitleAttr==='function'?schTitleAttr(it):''}>${titleEmpty?ph:esc(typeof schResearchBodyTitle==='function'?schResearchBodyTitle(it):(E?it.title:it.title.split('\n').join(' ')))}</div>`;
   const V=(k,inner,cls='')=>`<div class="pr"><span class="k">${k}</span><span class="v ${cls} ${E?'pk':''}" data-pf="${k}">${inner}</span></div>`;
   const none=t=>`<span class="plain" style="color:#c4c4c4">${t}</span>`;
@@ -5863,7 +5884,7 @@ function itemHtml(it,mode){ // mode 'panel'|'full'
     const mp=meetParts(it), mln=(ic,inner)=>`<span class="mt-ln"><i class="bx">${pict(ic)}</i>${inner}</span>`, mtin={place:'mplace',agenda:'magenda',extAtt:'mguests'}, mtv=(k,v,ph)=>E&&mtin[k]?`<span class="plain mt-v mt-in" contenteditable="true" data-f="${mtin[k]}" data-ph="${esc(ph)}" data-stop>${esc(v||'')}</span>`:`<span class="plain mt-v ${v?'':'nil'}" ${pk(k)}>${esc(v||(E?ph:''))}</span>`;   // (thirty-eighth round) place, agenda and guests are typed in place while the panel is edited (schedule/ui/32-fields.js: schMeetInRead); the time is still picked
     const L=PREVIEW_ON?`${V('사업명',projV)}${V('일자 · 장소',mln('clock',mdate+mtv('mtime',meetTimeTxt(mp.time),'시간')+mtv('place',mp.place,'장소')),'txt mt')}${V('주요안건',mln('agenda',mtv('agenda',mp.agenda,'주요안건 입력')),'txt mt')}${V('협력업체',partner)}${V('참석자 (선진)',`<span class="people" ${pk('people')}>${who(it.people)}</span>`)}${V('상대 참여자',mln('participants',mtv('extAtt',mp.guests,'상대 참여자 입력')),'txt mt')}`
       :`${V('사업명',projV)}${V('날짜',dateV,'txt')}${V('협력업체',partner)}${V('참석자 (선진)',`<span class="people" ${pk('people')}>${who(it.people)}</span>`)}${V('참석자 (협력업체)',`<span class="plain" ${pk('extAtt')} style="${it.extAtt?'':'color:#c4c4c4'}">${esc(it.extAtt||(E?'입력':'없음'))}</span>`,'txt')}`;
-    const R=`<div class="pr"></div>${V(ACT,`<span class="chips" ${pk('actions')}>${linkChips(it,'actions',E)}</span>`)}${V('리서치',`<span class="chips" ${pk('research')}>${linkChips(it,'research',E)}</span>`)}${V('드롭박스 URL',urlField(it,E,'margin-left:0'))}${V('최종수정일자',modDate(it)||it.mod?`<span class="plain">${esc(modTxt(it))}</span>`:none('-'))}`;
+    const R=`<div class="pr"></div>${V(ACT,`<span class="chips" ${pk('actions')}>${linkChips(it,'actions',E)}</span>`)}${V(RES,`<span class="chips" ${pk('research')}>${linkChips(it,'research',E)}</span>`)}${V('드롭박스 URL',urlField(it,E,'margin-left:0'))}${V('최종수정일자',modDate(it)||it.mod?`<span class="plain">${esc(modTxt(it))}</span>`:none('-'))}`;
     props=`<div class="props"><div>${L}</div><div class="rcol">${R}</div></div>`;
   } else {
     const rows=[...(tab?[V('자료실 구분',`<span class="plain" ${pk('arch')}>${esc(tab)}</span>`,'txt')]:PREVIEW_ON&&it.type==='research'?[]:[V('사업명',projV)]),
@@ -5886,7 +5907,7 @@ function itemHtml(it,mode){ // mode 'panel'|'full'
    :`<div class="ibody ${bodyEmpty?'empty':''} ${E?'ed':''}" style="top:calc(${bodyTop}px + var(--pshift,0px) + var(--cshift,0px) + var(--compose-shift,0px))" ${E?'contenteditable="true"':''} data-f="body">${bodyEmpty?(E?'':'<p class="ph-empty">내용이 없습니다.</p>'):bodyHtml(it)}</div>`}`;
 }
 async function listAttachments(){ if(typeof sharedListFiles==='function')return sharedListFiles(); const out=[]; ITEMS.forEach(it=>{const re=/<a class="file"[^>]*data-name="([^"]*)"[^>]*data-fid="([^"]*)"/g;let m;while((m=re.exec(it.body||'')))out.push({id:m[2],name:m[1],item:it.id,at:it.updatedAt||''});}); return out; }
-async function openLibrary(type){ const label=type==='meeting'?'미팅':type==='action'?ACT:'리서치'; if(S.panel&&guardLeave(()=>openLibrary(type),'panel'))return; closePop(); S.panel='lib:'+type; S.trail=[]; S.ctx='panel'; const pin=$('#panel-pin'); pin.dataset.id=''; const hd=m=>`<div class="lib-view"><div class="libhd"><b>${label} 라이브러리</b><span class="m">${m}</span></div>`; pin.innerHTML=hd('불러오는 중…')+'</div>'; $('#panel').classList.add('on'); $('#panel').scrollTop=0; $('#app').classList.add('panel-open'); dropEmptyNew(); crumbsFor(); sbState(); afterNav();
+async function openLibrary(type){ const label=type==='meeting'?'미팅':type==='action'?ACT:RES; if(S.panel&&guardLeave(()=>openLibrary(type),'panel'))return; closePop(); S.panel='lib:'+type; S.trail=[]; S.ctx='panel'; const pin=$('#panel-pin'); pin.dataset.id=''; const hd=m=>`<div class="lib-view"><div class="libhd"><b>${label} 라이브러리</b><span class="m">${m}</span></div>`; pin.innerHTML=hd('불러오는 중…')+'</div>'; $('#panel').classList.add('on'); $('#panel').scrollTop=0; $('#app').classList.add('panel-open'); dropEmptyNew(); crumbsFor(); sbState(); afterNav();
   let files=[]; try{ files=await listAttachments(); }catch(e){ if(S.panel==='lib:'+type)pin.innerHTML=hd(esc(e.message||'목록을 가져오지 못했습니다.'))+'</div>'; return; } if(S.panel!=='lib:'+type)return;
   // what a body links to is what counts (owner, 2026-11-23): a file taken out of its body is not listed any more, and a file a body shows is listed whatever item it was uploaded for
   const meta=new Map(files.map(f=>[f.id,f])), rows=[], seen=new Set(); ITEMS.forEach(it=>{ if(it.type!==type||!canSee(it)||it.agent||it.status==='new')return; itemFiles(it).forEach(f=>{ const key=it.id+'|'+f.id; if(seen.has(key))return; seen.add(key); const m=meta.get(f.id); rows.push({...(m||{}),id:f.id,name:(m&&m.name)||f.name,item:it.id,at:(m&&m.at)||it.updatedAt||it.createdAt||''}); }); });
@@ -5931,17 +5952,17 @@ const oneLine=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean).join
 const freeResearch=it=>!!(PREVIEW_ON&&it&&it.type==='research'&&!it.agent&&!archTabOf(it));
 function crumbsFor(){const parts=[{t:'메인 페이지',go:'main'}]; const openIt=item(S.full||S.panel), free=freeResearch(openIt);
   if(!free&&!S.full&&S.page==='project'&&PROJECTS[S.proj]){const p=proj(S.proj);parts.push({t:pname(p),go:'project:'+S.proj,color:p.color});}
-  if(!S.full&&S.page==='archive')parts.push({t:'자료실',go:'archive'});
+  if(!S.full&&S.page==='archive')parts.push({t:PREVIEW_ON?'참고사이트':'자료실',go:'archive'});
   [S.full,S.panel].forEach((cur,n)=>{ if(!cur)return; const it=item(cur);
     if(it){const p=proj(it.proj), tab=archTabOf(it);
-      if(n===0||!S.full){if(tab){if(S.full||S.page!=='archive')parts.push({t:'자료실',go:'archive'});}else if(!freeResearch(it)&&PROJECTS[it.proj]&&(S.full||!(S.page==='project'&&S.proj===it.proj)))parts.push({t:pname(p),go:'project:'+it.proj,color:p.color});}
-      parts.push({t:it.title?(PREVIEW_ON?oneLine(it.title):it.title.split('\n')[0]):(it.type==='contract'?'새 중요문서':it.type==='meeting'?'새 미팅':(it.type==='action'?'새 '+ACT:'새 리서치')),go:'',color:tab||freeResearch(it)?'':p.color});}
+      if(n===0||!S.full){if(PREVIEW_ON&&(tab||freeResearch(it))){parts.push({t:'자료실',go:'main'});}else if(tab){if(S.full||S.page!=='archive')parts.push({t:'자료실',go:'archive'});}else if(!freeResearch(it)&&PROJECTS[it.proj]&&(S.full||!(S.page==='project'&&S.proj===it.proj)))parts.push({t:pname(p),go:'project:'+it.proj,color:p.color});}
+      parts.push({t:it.title?(PREVIEW_ON?oneLine(it.title):it.title.split('\n')[0]):(it.type==='contract'?'새 중요문서':it.type==='meeting'?'새 미팅':(it.type==='action'?'새 '+ACT:PREVIEW_ON?'새 자료':'새 리서치')),go:'',color:tab||freeResearch(it)?'':p.color});}
     else if(cur.startsWith('pt')){const pt=PARTNERS.find(x=>x.id===cur);if(pt)parts.push({t:pt.name,go:''});} else if(cur.startsWith('lib:')){parts.push({t:'라이브러리',go:''});} else if(cur.includes(':')){const [si,cid]=cur.split(':');const c=(ARCH_SECTIONS[si]||{cards:[]}).cards.find(x=>x.id===cid);if(c)parts.push({t:c.name,go:''});}});
   setCrumbs(parts);}
 const loadList=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:d;}catch{return d;}};
 S.favs=loadList('aidc-favs',['main','project:pangyo']); S.recent=loadList('aidc-recent',[]);
 const pageKey=()=>S.page==='main'?'main':S.page==='project'?'project:'+S.proj:'archive';
-const keyLabel=k=>{if(k==='main')return '메인 페이지';if(k==='archive')return '자료실';if(k.startsWith('project:')){const p=PROJECTS[k.slice(8)];return p?p.full:'';}if(k.startsWith('item:')){const it=item(k.slice(5));return it&&(!ITEMS.includes(it)||canSee(it))?((PREVIEW_ON?oneLine(it.title):(it.title||'').split('\n')[0])||'제목 없음'):'';}return '';};
+const keyLabel=k=>{if(k==='main')return '메인 페이지';if(k==='archive')return PREVIEW_ON?'참고사이트':'자료실';if(k.startsWith('project:')){const p=PROJECTS[k.slice(8)];return p?p.full:'';}if(k.startsWith('item:')){const it=item(k.slice(5));return it&&(!ITEMS.includes(it)||canSee(it))?((PREVIEW_ON?oneLine(it.title):(it.title||'').split('\n')[0])||'제목 없음'):'';}return '';};
 function trackRecent(k){if(!k||k==='main')return;S.recent=[k].concat(S.recent.filter(x=>x!==k)).slice(0,PREVIEW_ON?12:8);localStorage.setItem('aidc-recent',JSON.stringify(S.recent));}
 function toggleFav(k){const on=S.favs.includes(k);S.favs=on?S.favs.filter(x=>x!==k):S.favs.concat(k);localStorage.setItem('aidc-favs',JSON.stringify(S.favs));sbState();return !on;}
 function renderSbLists(){renderSbAgents();const fav=$('#sb-fav'),rec=$('#sb-recent');if(!fav||!rec)return;
@@ -6048,7 +6069,7 @@ document.addEventListener('error',e=>{const t=e.target; if(!t||t.tagName!=='IMG'
 function renderItemPage(){const it=item(S.full), pin=$('#item-pin'); pin.innerHTML=it?itemHtml(it,'full'):''; pin.dataset.id=it?it.id:''; fitTitle(pin); }
 // The way one came through panels (owner, 2026-11-20): opening a panel from a link inside the open one adds that one to S.trail;
 // opening from anywhere else starts anew. A step of the trail leads back and cuts what came after it.
-const trailName=id=>{ if(/^lib:(meeting|action|research)$/.test(id||''))return ({meeting:'미팅',action:ACT,research:'리서치'})[id.slice(4)]+' 라이브러리'; const x=item(id); if(x)return oneLine(x.title)||'제목 없음'; const pt=PARTNERS.find(p=>p.id===id); return pt?pt.name:''; };
+const trailName=id=>{ if(/^lib:(meeting|action|research)$/.test(id||''))return ({meeting:'미팅',action:ACT,research:RES})[id.slice(4)]+' 라이브러리'; const x=item(id); if(x)return oneLine(x.title)||'제목 없음'; const pt=PARTNERS.find(p=>p.id===id); return pt?pt.name:''; };
 function trailHtml(){ const T=(S.trail||[]).filter(trailName); if(!PREVIEW_ON||!T.length)return ''; return `<div class="itrail" aria-label="거쳐 온 경로">${T.map(tid=>`<a data-trail="${esc(tid)}" title="${esc(trailName(tid))}(으)로 돌아가기">${esc(trailName(tid))}</a><i>›</i>`).join('')}</div>`; }
 function openPanel(id,force){ if(!id||id===S.full)return; const from=S._from; S._from=null; if(S.panel===id)captureEditor(); else if(!force&&S.panel&&guardLeave(()=>{S._from=from;openPanel(id);},'panel'))return; closePop(); const it=item(id); let html='';
   if(PREVIEW_ON&&S.panel!==id){ const T=S.trail||[], i=T.indexOf(id); S.trail=i>=0?T.slice(0,i):(from&&from!==id&&trailName(from)?T.filter(x=>x!==from).concat(from):[]); }
@@ -6112,8 +6133,8 @@ function downloadFiles(fs,anchor){ if(!fs.length){toast('첨부된 파일이 없
   const p=openPop(anchor,`<div class="hd"><svg class="pict" aria-hidden="true"><use href="#i-clip"/></svg> 첨부 파일 ${fs.length}개</div>${fs.map(f=>`<a class="it" href="/api/file/${esc(f.id)}" download="${esc(f.name)}" data-stop>${fileIcon(f.name)}<span>${esc(f.name)}</span></a>`).join('')}<div class="sep"></div><div class="it" data-dlall>모두 다운로드</div>`,{right:true,cls:'files'});
   p.querySelector('[data-dlall]').onclick=()=>{closePop();fs.forEach((f,i)=>setTimeout(()=>saveFile(f),i*400));toast(fs.length+'개 파일 다운로드를 시작했습니다.');};}
 /* sidebar search: every match, 12 at a time, with ↑ ↓ Enter */
-function openSearch(el){const p=openPop(el,`<div class="srch"><label class="srch-inw"><input id="srch-in" placeholder="페이지, 미팅, ${ACT}, 리서치, 협력업체 검색" autocomplete="off">${qx('')}</label><div class="res" id="srch-res"></div></div>`,{cls:'srch'}); p.style.width='420px'; const inp=$('#srch-in'); inp.focus(); let limit=12, sel=0, hits=[];
-  const find=v=>{const out=[]; [['main','메인 페이지'],['archive','자료실']].forEach(x=>{if(norm(x[1]).includes(v))out.push({t:x[1],go:x[0],m:'페이지'});});
+function openSearch(el){const p=openPop(el,`<div class="srch"><label class="srch-inw"><input id="srch-in" placeholder="페이지, 미팅, ${ACT}, ${RES}, 협력업체 검색" autocomplete="off">${qx('')}</label><div class="res" id="srch-res"></div></div>`,{cls:'srch'}); p.style.width='420px'; const inp=$('#srch-in'); inp.focus(); let limit=12, sel=0, hits=[];
+  const find=v=>{const out=[]; [['main','메인 페이지'],['archive',PREVIEW_ON?'참고사이트':'자료실']].forEach(x=>{if(norm(x[1]).includes(v))out.push({t:x[1],go:x[0],m:'페이지'});});
     orderedProjects().forEach(k=>{const P=PROJECTS[k]; if(norm(P.full).includes(v)||norm(P.tag).includes(v))out.push({t:P.full,go:'project:'+k,m:'프로젝트'});});
     ITEMS.filter(i=>canSee(i)&&norm(i.title).includes(v)).sort(newestFirst).forEach(i=>out.push({t:(i.title||'').split('\n').join(' '),open:i.id,m:typeName(i)}));
     if(PREVIEW_ON&&typeof schPids==='function')for(const pid of schPids()){ if(!schReady(pid))continue; const m=schModel(pid); if(!m)continue; for(const t of m.plan.tasks)if(norm(t.name).includes(v)||norm(schTaskTitle(t)).includes(v))out.push({t:schTaskTitle(t),open:schItemId(t.id),m:ACT+' · '+pname(PROJECTS[pid])}); }
@@ -6240,7 +6261,7 @@ document.addEventListener('click',async e=>{
   }
   if(el=q('[data-tick]')){const box=$('#road-box');const i=+el.dataset.tick;box.scrollTo({top:i*(box.scrollHeight-box.clientHeight)/18,behavior:'smooth'});$$('#road-ruler i').forEach(x=>x.classList.remove('cur'));el.classList.add('cur');return;}
   if(el=q('.road-add')){roadPicker(el); return;}
-  if(el=q('[data-roaddel]')){const i=+el.dataset.roaddel;const r=ROADMAP[i];if(!r)return;confirmDlg(`“${(r.title||'').split('\n')[0]}” 항목을 로드맵에서 삭제할까요? 연결된 미팅·액션아이템·리서치는 그대로 남습니다.`,[{t:'삭제',pri:true,fn:()=>{const j=ROADMAP.findIndex(x=>x===r||same(x,r));if(j<0){render(true);toast('그 사이 로드맵이 바뀌었습니다. 다시 시도해 주세요.',2600);return;}ROADMAP.splice(j,1);render(true);toast('로드맵에서 삭제했습니다.');}},{t:'취소',fn:()=>{}}]);return;}
+  if(el=q('[data-roaddel]')){const i=+el.dataset.roaddel;const r=ROADMAP[i];if(!r)return;confirmDlg(`“${(r.title||'').split('\n')[0]}” 항목을 로드맵에서 삭제할까요? 연결된 미팅·${ACT}·${RES} 글은 그대로 남습니다.`,[{t:'삭제',pri:true,fn:()=>{const j=ROADMAP.findIndex(x=>x===r||same(x,r));if(j<0){render(true);toast('그 사이 로드맵이 바뀌었습니다. 다시 시도해 주세요.',2600);return;}ROADMAP.splice(j,1);render(true);toast('로드맵에서 삭제했습니다.');}},{t:'취소',fn:()=>{}}]);return;}
   if(el=q('[data-partnername]')){const name=el.dataset.partnername.trim();if(!name)return;const pt=PARTNERS.find(x=>!x.trash&&norm(x.name)===norm(name));if(pt){openPanel(pt.id);}else{openPop(el,`<div class="hd">${esc(name)}</div><div class="msg" style="padding-top:0">협력업체 목록에 아직 등록되지 않은 업체입니다.<div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="it" data-regpartner="${esc(name)}" style="background:#0f0f0f;color:#fff">협력업체로 등록</button></div></div>`);}return;}
   if(el=q('[data-regpartner]')){const pt={id:'pt'+Date.now(),name:el.dataset.regpartner,site:'',cat:'기타',desc:'',meet:null};PARTNERS.unshift(pt);closePop();render(true);openPanel(pt.id);toast('협력업체로 등록했습니다. 수정 버튼으로 정보를 채워 주세요.',2600);return;}
   // archive
@@ -6283,9 +6304,9 @@ document.addEventListener('click',async e=>{
     if(PREVIEW_ON&&typeof schPick==='function'&&schPick(el,it,k))return;
     if(PREVIEW_ON&&typeof schLinkPick==='function'&&(k==='actions'||k==='research'||k==='meetings')){const type=k==='meetings'?'meeting':k==='actions'?'action':'research';   // forty-seventh round: a search box, no line of instructions
       const cands=it.type==='contract'&&k==='actions'&&typeof schContractActionCandidates==='function'?()=>schContractActionCandidates(it).filter(i=>i.id!==it.id):()=>{const cur=it[k]||[];return ITEMS.filter(i=>i.type===type&&i.id!==it.id&&(isLive(i)||cur.includes(i.id)));};
-      schLinkPick(el,it,k,cands,k==='meetings'?'미팅':k==='actions'?ACT:'리서치');return;}
+      schLinkPick(el,it,k,cands,k==='meetings'?'미팅':k==='actions'?ACT:RES);return;}
     if(it.type==='contract'&&k==='actions'){schContractActionPick(el,it);return;}
-    if(k==='actions'||k==='research'||k==='meetings'){const type=k==='meetings'?'meeting':k==='actions'?'action':'research';const cur=(it[k]||[]).slice();const list=ITEMS.filter(i=>i.type===type&&i.id!==it.id&&(isLive(i)||cur.includes(i.id))).sort((a,b)=>(cur.includes(b.id)-cur.includes(a.id))||String(b.createdAt||b.date||'').localeCompare(String(a.createdAt||a.date||'')));const short=t=>{t=(t||'제목 없음').split('\n').map(x=>x.trim()).filter(Boolean).join(' ');return t.length>34?t.slice(0,34)+'…':t;};menuPop(el,[{hd:(k==='meetings'?'미팅':k==='actions'?ACT:'리서치')+' 연결 · 눌러서 추가 / 해제'}].concat(list.slice(0,60).map(i=>({t:short(i.title),k:i.id,sel:cur.includes(i.id),fn:()=>{it[k]=cur.includes(i.id)?cur.filter(x=>x!==i.id):cur.concat(i.id);it.dirty=true;rerenderItem();}}))),{multi:true,cls:'multi link'});return;}
+    if(k==='actions'||k==='research'||k==='meetings'){const type=k==='meetings'?'meeting':k==='actions'?'action':'research';const cur=(it[k]||[]).slice();const list=ITEMS.filter(i=>i.type===type&&i.id!==it.id&&(isLive(i)||cur.includes(i.id))).sort((a,b)=>(cur.includes(b.id)-cur.includes(a.id))||String(b.createdAt||b.date||'').localeCompare(String(a.createdAt||a.date||'')));const short=t=>{t=(t||'제목 없음').split('\n').map(x=>x.trim()).filter(Boolean).join(' ');return t.length>34?t.slice(0,34)+'…':t;};menuPop(el,[{hd:(k==='meetings'?'미팅':k==='actions'?ACT:RES)+' 연결 · 눌러서 추가 / 해제'}].concat(list.slice(0,60).map(i=>({t:short(i.title),k:i.id,sel:cur.includes(i.id),fn:()=>{it[k]=cur.includes(i.id)?cur.filter(x=>x!==i.id):cur.concat(i.id);it.dirty=true;rerenderItem();}}))),{multi:true,cls:'multi link'});return;}
     if(k==='proj'){menuPop(el,orderedProjects().map(id=>({t:pname(PROJECTS[id]),html:PREVIEW_ON?pill(PROJECTS[id],'nosq'):undefined,k:id,sel:it.proj===id,fn:()=>{it.proj=id;rerenderItem();}})),PREVIEW_ON?{cls:'proj-menu'}:undefined);return;}
     if(k==='proj-x'){it.proj='';rerenderItem();return;}
     if(k==='date'){datePick(el,it.date,v=>{it.date=v;it.dateTxt=fmtDateDot(v);if(it.end&&it.end<=v)delete it.end;rerenderItem();});return;}
@@ -6409,9 +6430,9 @@ async function loadAudit(reset){const box=$('#aud-list'); if(!box)return; if(res
     S._aud.n+=r.events.length; S._aud.next=r.next; if(!S._aud.n)box.insertAdjacentHTML('beforeend','<div class="empty">기록이 없습니다.</div>'); if(more)more.style.display=r.next?'':'none';
   }catch(err){const w=$('#aud-wait'); if(w)w.textContent=err.message||'기록을 가져오지 못했습니다.';}}
 
-const UPDATE_TABS=[['','전체'],['project','프로젝트'],['meeting','미팅'],['action','액션'],['research','리서치'],['contract','중요문서'],['partner','협력업체'],['library','자료실']];
+const UPDATE_TABS=[['','전체'],['project','프로젝트'],['meeting','미팅'],['action','액션'],['research',RES],['contract','중요문서'],['partner','협력업체']].concat(PREVIEW_ON?[]:[['library','자료실']]);   // on the combined page a document of the archive is 자료실 like a note
 const UPDATES={tab:'',from:'',to:'',q:'',run:0};
-function updateCategory(ev){if(ev.scope==='library')return 'library';return ev.type==='item'?ev.sub:ev.type==='project'?'project':ev.type==='partner'?'partner':/^meta:(archive|rows|tabs)$/.test(ev.rid||'')?'library':'';}
+function updateCategory(ev){const lib=PREVIEW_ON?'research':'library';if(ev.scope==='library')return lib;return ev.type==='item'?ev.sub:ev.type==='project'?'project':ev.type==='partner'?'partner':/^meta:(archive|rows|tabs)$/.test(ev.rid||'')?lib:'';}
 function updateMatches(ev,filter){
  const category=updateCategory(ev);
  if(!category||!['create','edit','publish','comment','trash','delete'].includes(ev.kind))return false;
@@ -6476,9 +6497,9 @@ function renderPaneBase(pane){$$('#mnav .item').forEach(i=>i.classList.toggle('o
     const day=i=>i.createdAt?localDate(i.createdAt):(i.created||i.date||''); const inR=i=>{const x=day(i);return x>=from&&x<=to;}; const pool=ITEMS.filter(i=>(isPub(i)||(i.status==='draft'&&legacyListed(i)))&&!i.agent&&!i.arch&&TYPE_NAME[i.type]); const sel=pool.filter(inR); const cnt=t=>sel.filter(i=>i.type===t).length; const done=sel.filter(i=>i.type==='action'&&i.st==='done').length; const max=Math.max(1,...orderedProjects().map(k=>sel.filter(i=>i.proj===k).length));
     h=`<div class="pane on"><div class="gset"><h2>애널리틱스</h2><div class="desc">${a.mode==='30'?'최근 30일':`${a.y}년 ${a.m}월`} 동안 등록된 항목입니다. (${from.replace(/-/g,'.')} ~ ${to.replace(/-/g,'.')})</div>
       <div class="an-tools"><button class="${a.mode==='30'?'on':''}" data-an="30">최근 30일</button><button class="${a.mode==='month'?'on':''}" data-an="month">월별</button><span class="mnav2"><button data-an="-1" title="이전 달">‹</button><b>${a.y}년 ${a.m}월</b><button data-an="1" title="다음 달">›</button></span></div>
-      <div class="stats"><div class="st"><b>${cnt('meeting')}</b><span>미팅</span></div><div class="st"><b>${cnt('action')}</b><span>${ACT} (완료 ${done})</span></div><div class="st"><b>${cnt('research')}</b><span>리서치</span></div><div class="st"><b>${Object.keys(sharedUsers).length}</b><span>멤버</span></div></div>
+      <div class="stats"><div class="st"><b>${cnt('meeting')}</b><span>미팅</span></div><div class="st"><b>${cnt('action')}</b><span>${ACT} (완료 ${done})</span></div><div class="st"><b>${cnt('research')}</b><span>${RES}</span></div><div class="st"><b>${Object.keys(sharedUsers).length}</b><span>멤버</span></div></div>
       <div class="bars">${orderedProjects().map(k=>{const n=sel.filter(i=>i.proj===k).length;return `<div><span>${esc(pname(PROJECTS[k]))}</span><i style="width:${Math.round(n/max*520)}px;--bar-share:${n/max*60}%"></i>${n}</div>`;}).join('')}</div>
-      <div class="desc" style="margin-top:34px;font-weight:400;color:#8e8e8e">전체 누적: 미팅 ${pool.filter(i=>i.type==='meeting').length} · ${ACT} ${pool.filter(i=>i.type==='action').length} · 리서치 ${pool.filter(i=>i.type==='research').length}</div></div></div>`;}
+      <div class="desc" style="margin-top:34px;font-weight:400;color:#8e8e8e">전체 누적: 미팅 ${pool.filter(i=>i.type==='meeting').length} · ${ACT} ${pool.filter(i=>i.type==='action').length} · ${RES} ${pool.filter(i=>i.type==='research').length}</div></div></div>`;}
   B.innerHTML=h+'<div class="scrollbar" style="display:none"></div>'; B.scrollTop=0;}
 
 /* panel width drag handle: the panel is anchored to the right edge and grows leftward */
@@ -7958,7 +7979,7 @@ function schItemProps(it,E,full){ if(!schOwn(it))return null; const pid=it.proj,
     ...(t.why?[V('지연 사유',f('why',`<span class="plain wrap">${esc(t.why)}</span>`,'지연 사유 · 리스트의 ‘n일 지연’에 마우스를 올리면 보입니다'),'wide')]:[]),   // shown once there is one; it is entered through the "n일 지연" mark above (수정 first)
     V('개발 단계',E?`<span class="sch-stage"><span class="sf" data-schp="phase-move" title="다른 단계로 옮기기 · 새 단계 추가">${esc(schPhaseLabel(g))}${schChev()}</span><button type="button" class="wbno pick" data-schp="wbs-move" title="눌러서 이 단계 안의 다른 자리로 옮기기 · 그 뒤 번호는 한 칸씩 밀립니다">${esc(schNo(t))})</button></span>`:`<span class="sch-stage ro"><span>${esc(schPhaseLabel(g))}</span><span class="wbno">${esc(schNo(t))})</span></span>`),
     V('마일스톤',f('kind',`<span class="plain">${ms?'<i class="sch-ms" style="margin:0 7px 1px 1px"></i>예':'아니오'}</span>`,'마일스톤 여부')),
-    V('참고 자료',`<span class="chips sl-refs">${refs.map(x=>`<span class="sl-ref">${chipFull(x)}${E?`<button data-schp="unref" data-k="${esc(x.id)}" title="연결 해제">${svg('i-x',7,7)}</button>`:''}</span>`).join('')}${E?'<span class="chip add" data-schp="addref">+ 미팅 · 리서치 연결</span>':(refs.length?'':none('없음'))}</span>`)];
+    V('참고 자료',`<span class="chips sl-refs">${refs.map(x=>`<span class="sl-ref">${chipFull(x)}${E?`<button data-schp="unref" data-k="${esc(x.id)}" title="연결 해제">${svg('i-x',7,7)}</button>`:''}</span>`).join('')}${E?'<span class="chip add" data-schp="addref">+ 미팅 · 자료실 연결</span>':(refs.length?'':none('없음'))}</span>`)];
   const ppl=schPeople(t);
   const R=[V('담당자',f('people',ppl.length?`<span class="people">${ppl.map(k=>`<span class="who" data-user="${esc(k)}">${av()}${esc(userName(k))}</span>`).join('')}</span>`:emptyPerson(),'담당 멤버')),
     V('상태'+schInfo('status'),f('status',schStIcon(schStatus(t)))),V('중요도',f('pri',schPriHtml(m,t))),
@@ -8108,8 +8129,8 @@ function schTaskMenu(el,m,title,filter,pick,extra){ const p=openPop(el,`<div sty
   draw(); inp.oninput=draw; inp.focus(); p.addEventListener('click',e=>{const ex=e.target.closest('.it.ex');if(ex){e.stopPropagation();closePop();extra[+ex.dataset.x].fn();return;}const x=e.target.closest('.it[data-t]');if(!x)return;e.stopPropagation();closePop();pick(x.dataset.t);}); }
 // meetings and research notes to hang on a task: the search field first, then the list
 function schRefMenu(el,it,pid,t){ const cur=((SCHED[pid]||{})['c:'+t.id]||{}).ids||[], all=ITEMS.filter(i=>(i.type==='meeting'||i.type==='research')&&isLive(i)&&!cur.includes(i.id)).sort(newestFirst), short=x=>{x=(x||'제목 없음').split('\n').join(' ');return x.length>38?x.slice(0,38)+'…':x;};
-  const p=openPop(el,`<div style="padding:6px 6px 4px"><input id="sch-rf-q" placeholder="미팅 · 리서치 검색"></div><div class="hd">미팅 · 리서치 연결</div><div class="sch-tm"></div>`,{cls:'link'}), box=p.querySelector('.sch-tm'), inp=p.querySelector('#sch-rf-q');
-  const draw=()=>{const q=inp.value.trim();box.innerHTML=all.filter(i=>!q||matchQ(q,i.title,proj(i.proj).tag)).slice(0,60).map(i=>`<div class="it" data-r="${esc(i.id)}"><b style="font-weight:600;min-width:46px;color:#8e8e8e">${i.type==='meeting'?'미팅':'리서치'}</b>${esc(short(i.title))}</div>`).join('')||'<div class="msg">맞는 자료가 없습니다.</div>';};
+  const p=openPop(el,`<div style="padding:6px 6px 4px"><input id="sch-rf-q" placeholder="미팅 · 자료실 검색"></div><div class="hd">미팅 · 자료실 연결</div><div class="sch-tm"></div>`,{cls:'link'}), box=p.querySelector('.sch-tm'), inp=p.querySelector('#sch-rf-q');
+  const draw=()=>{const q=inp.value.trim();box.innerHTML=all.filter(i=>!q||matchQ(q,i.title,proj(i.proj).tag)).slice(0,60).map(i=>`<div class="it" data-r="${esc(i.id)}"><b style="font-weight:600;min-width:46px;color:#8e8e8e">${i.type==='meeting'?'미팅':'자료실'}</b>${esc(short(i.title))}</div>`).join('')||'<div class="msg">맞는 자료가 없습니다.</div>';};
   draw(); inp.oninput=draw; inp.focus(); p.addEventListener('click',e=>{const x=e.target.closest('.it[data-r]');if(!x)return;e.stopPropagation();closePop();schTagged(it,()=>schSet(pid,'c:'+t.id,{ids:cur.concat(x.dataset.r)},'참고 자료를 연결했습니다'));}); }
 document.addEventListener('click',e=>{ const el=e.target.closest&&e.target.closest('[data-schp]'); if(!el)return; const it=curItem(); if(!it)return;
   if(el.dataset.schp==='atab'){ SCHP.tab=el.dataset.k; rerenderItem(it.id); return; }   // the tabs of an ordinary action (it may have no project yet)
@@ -8207,7 +8228,7 @@ function schActionProps(it,E,full,h){ const pid=PROJECTS[it.proj]?it.proj:'', m=
     V('실제 기한',!E&&!it.actualStart&&!it.actualFinish?none('-'):`<span class="sch-pair">${f('actualStart',it.actualStart?schD(it.actualStart):ph('시작일'),'실제 시작일')}${ms?'':arrow+f('actualFinish',it.actualFinish?schDto(it.actualStart,it.actualFinish):ph('완료일'),'실제 완료일')}</span>`),
     ...(it.why?[V('지연 사유',f('why',`<span class="plain wrap">${esc(it.why)}</span>`,'지연 사유'),'wide')]:[]),
     V('개발 단계',stage),V('마일스톤',f('ms',`<span class="plain">${ms?'<i class="sch-ms" style="margin:0 7px 1px 1px"></i>예':'아니오'}</span>`,'마일스톤 여부')),
-    V('참고 자료',`<span class="chips sl-refs">${refs.map(x=>`<span class="sl-ref">${chipFull(x)}${E?`<button data-pick="unref" data-k="${esc(x.id)}" title="연결 해제">${svg('i-x',7,7)}</button>`:''}</span>`).join('')}${E?'<span class="chip add" data-pick="addref">+ 미팅 · 리서치 연결</span>':(refs.length?'':none('없음'))}</span>`)];
+    V('참고 자료',`<span class="chips sl-refs">${refs.map(x=>`<span class="sl-ref">${chipFull(x)}${E?`<button data-pick="unref" data-k="${esc(x.id)}" title="연결 해제">${svg('i-x',7,7)}</button>`:''}</span>`).join('')}${E?'<span class="chip add" data-pick="addref">+ 미팅 · 자료실 연결</span>':(refs.length?'':none('없음'))}</span>`)];
   const R=[V('담당자',`<span class="people" ${h.pk('people')}>${h.who(it.people)}</span>`),V('상태'+schInfo('status'),f('stx',schStIcon(schItemSt(it)),'상태 변경')),V('중요도',f('pri',`<span class="pri pri-${it.pri||'mid'}">${priTxt[it.pri||'mid']}</span>`,'중요도 변경')),V('URL',urlField(it,E,'margin-left:0'))];
   let more=''; if(SCHP.more){ const txt=(k,label)=>V(label,f(k,it[k]?`<span class="plain wrap">${esc(it[k])}</span>`:ph('입력'),label),'wide');
     more=`<div class="sp-more"><div>${V('운영개시 여유',none(g&&!t?'WBS 번호를 받으면 계산됩니다':'개발 단계를 고르면 계산됩니다'))}${V('역할',none('-'))}</div><div class="rc">${txt('criteria','완료 기준')}${txt('conditions','조건·확약')}${txt('evidence','증빙')}</div></div>`; }
@@ -8244,8 +8265,8 @@ function schPick(el,it,k){ const again=()=>{it.dirty=true;rerenderItem(it.id);};
   if(k==='actualFinish'){ datePick(el,it.actualFinish||TODAY,v=>{ if(v){it.actualFinish=v;if(!it.actualStart||it.actualStart>v)it.actualStart=v;} else delete it.actualFinish; again(); },{min:it.actualStart||undefined,clear:'실제 완료 없음'}); return true; }
   if(k==='unref'){ it.refs=(it.refs||[]).filter(x=>x!==el.dataset.k); if(!it.refs.length)delete it.refs; again(); return true; }
   if(k==='addref'){ const cur=it.refs||[], all=ITEMS.filter(i=>(i.type==='meeting'||i.type==='research')&&isLive(i)&&!cur.includes(i.id)).sort(newestFirst), short=x=>{x=oneLine(x)||'제목 없음';return x.length>38?x.slice(0,38)+'…':x;};
-    const p=openPop(el,`<div style="padding:6px 6px 4px"><input id="sch-rf-q" placeholder="미팅 · 리서치 검색"></div><div class="hd">미팅 · 리서치 연결</div><div class="sch-tm"></div>`,{cls:'link'}), box=p.querySelector('.sch-tm'), inp=p.querySelector('#sch-rf-q');
-    const draw=()=>{const q=inp.value.trim();box.innerHTML=all.filter(i=>!q||matchQ(q,i.title)).slice(0,60).map(i=>`<div class="it" data-r="${esc(i.id)}"><b style="font-weight:600;min-width:46px;color:#8e8e8e">${i.type==='meeting'?'미팅':'리서치'}</b>${esc(short(i.title))}</div>`).join('')||'<div class="msg">맞는 자료가 없습니다.</div>';};
+    const p=openPop(el,`<div style="padding:6px 6px 4px"><input id="sch-rf-q" placeholder="미팅 · 자료실 검색"></div><div class="hd">미팅 · 자료실 연결</div><div class="sch-tm"></div>`,{cls:'link'}), box=p.querySelector('.sch-tm'), inp=p.querySelector('#sch-rf-q');
+    const draw=()=>{const q=inp.value.trim();box.innerHTML=all.filter(i=>!q||matchQ(q,i.title)).slice(0,60).map(i=>`<div class="it" data-r="${esc(i.id)}"><b style="font-weight:600;min-width:46px;color:#8e8e8e">${i.type==='meeting'?'미팅':'자료실'}</b>${esc(short(i.title))}</div>`).join('')||'<div class="msg">맞는 자료가 없습니다.</div>';};
     draw(); inp.oninput=draw; inp.focus(); p.addEventListener('click',e=>{const x=e.target.closest('.it[data-r]');if(!x)return;e.stopPropagation();closePop();it.refs=cur.concat(x.dataset.r);again();}); return true; }
   return false; }
 
@@ -8832,13 +8853,12 @@ const schRecOff=()=>{try{return new Set(JSON.parse(localStorage.getItem('aidc-re
 function schRecentHtml(){ const G=new Map(), off=schRecOff();
   const grp=(key,label,go)=>{ if(!G.has(key))G.set(key,{label,go,kinds:new Map()}); return G.get(key); };
   for(const k of S.recent){
-    if(k==='archive'){grp('archive','자료실','archive');continue;}
+    if(k==='archive'){grp('archive','참고사이트','archive');continue;}
     if(k.startsWith('project:')){const p=PROJECTS[k.slice(8)]; if(p)grp(k,pname(p),k); continue;}
     if(!k.startsWith('item:'))continue; const id=k.slice(5), it=item(id); if(!it||(ITEMS.includes(it)&&!canSee(it)))continue;
     let g, kind; const tab=archTabOf(it);
     if(it.agent){g=grp('agent','에이전트','');kind='에이전트 페이지';}
-    else if(freeResearch(it)){g=grp('research','리서치','');kind='';}
-    else if(tab){g=grp('archive','자료실','archive');kind=tab;}
+    else if(freeResearch(it)||tab){g=grp('docs','자료실','main');kind=tab||schDocEtc();}   // a note that was 리서치 stands in 자료실's 기타 (fifty-seventh round)
     else {const p=PROJECTS[it.proj]; g=p?grp('project:'+it.proj,pname(p),'project:'+it.proj):grp('etc','기타',''); kind=TYPE_NAME[it.type]||'기타';}
     if(!g.kinds.has(kind))g.kinds.set(kind,[]); g.kinds.get(kind).push({id,title:oneLine(it.title)||'제목 없음'}); }
   let h='';
@@ -8885,8 +8905,8 @@ function schFooterHtml(){ const ws=SETTINGS.wsName||'AIDC WorkSpace', y=TODAY.sl
   const col=(t,rows)=>`<div class="fc"><b>${t}</b>${rows.join('')}</div>`, a=(attr,t)=>`<a ${attr}>${esc(t)}</a>`;
   const out=(k,t)=>{ const u=urlHref(L[k]||''), ic=SCH_FICON[k]||''; return u?`<a class="fx ${ic?'ic':''}" href="${esc(u)}" target="_blank" rel="noopener" data-stop title="${esc(t)}" aria-label="${esc(t)}">${ic||esc(t)}</a>`:`<a class="fx off ${ic?'ic':''}" data-foot="nolink" data-k="${k}" title="${esc(t)} · 주소가 아직 등록되지 않았습니다" aria-label="${esc(t)}">${ic||esc(t)}</a>`; };
   return `<footer class="pfoot" id="pfoot"><div class="fline"></div><div class="fgrid">
-    <div class="fb"><div class="flogo" data-go="main">${esc(ws)}</div><p>${esc(SETTINGS.org||'')}</p><p class="mut">프로젝트의 미팅 · 액션 · 리서치와 일정을 한곳에서 보는 업무 공간.</p><div class="fout">${SCH_FLINKS.filter(x=>!SCH_FICON[x[0]]).map(x=>out(...x)).join('')}<span class="fsns">${SCH_FLINKS.filter(x=>SCH_FICON[x[0]]).map(x=>out(...x)).join('')}</span></div></div>
-    ${col('바로가기',[a('data-go="main"','메인 페이지'),a('data-go="archive"','자료실'),a('data-ext="dropbox"','부서 드롭박스'),a('data-foot="search"','검색')])}
+    <div class="fb"><div class="flogo" data-go="main">${esc(ws)}</div><p>${esc(SETTINGS.org||'')}</p><p class="mut">프로젝트의 미팅 · 액션 · 자료와 일정을 한곳에서 보는 업무 공간.</p><div class="fout">${SCH_FLINKS.filter(x=>!SCH_FICON[x[0]]).map(x=>out(...x)).join('')}<span class="fsns">${SCH_FLINKS.filter(x=>SCH_FICON[x[0]]).map(x=>out(...x)).join('')}</span></div></div>
+    ${col('바로가기',[a('data-go="main"','메인 페이지'),a('data-go="archive"','참고사이트'),a('data-ext="dropbox"','부서 드롭박스'),a('data-foot="search"','검색')])}
     ${col('내 계정',[a('data-foot="account"','계정'),a('data-foot="inbox"','수신함'),a('data-foot="settings"','설정'),a('data-foot="trash"','휴지통')])}
    </div><div class="fend"><span>© ${y} 선진엔지니어링 · ${esc(SETTINGS.org||ws)}</span><span class="sp"></span><span class="mut">사내 업무용 · 외부 공유 금지</span><button class="ftop" data-foot="top" title="맨 위로">맨 위로 ${svg('i-chev-d',8,4,'transform:rotate(180deg)')}</button></div></footer>`; }
 // The pictogram of a kind in the calendar, in a colour (the copies made for the section titles take the text colour).
@@ -8902,6 +8922,8 @@ function schFooter(){ if(!PREVIEW_ON)return; for(const pw of $$('#main-pw,#proj-
 function schSbLinks(){ if(!PREVIEW_ON)return; for(const row of $$('#sb .agent .item')){ if(row.querySelector('.sb-lk'))continue; const tx=row.querySelector('.tx'), ext=row.querySelector('a.service-arrow')||row.querySelector('svg.ext'); if(!tx||!ext)continue;
     const w=document.createElement('span'); w.className='sb-lk'; row.insertBefore(w,tx); w.appendChild(tx); w.appendChild(ext); const c=row.querySelector('.cnt'); if(c)c.title='에이전트 페이지 열기'; } }
 schSbLinks();
+// (fifty-seventh round) the documents of the archive stand on the main page as 자료실; the archive's own page is 참고사이트
+if(PREVIEW_ON){ const t=$('#sb .item[data-go="archive"] .tx'); if(t)t.textContent='참고사이트'; }
 
 /* ---------- clicks of this file ---------- */
 document.addEventListener('click',e=>{ if(!PREVIEW_ON)return; const T=e.target; let el;
@@ -8944,13 +8966,13 @@ function schResTags(pool){ const n=new Map(); for(const i of pool)for(const t of
 const schRfTags=c=>{ if(c.tag){c.tags=[c.tag];delete c.tag;} return Array.isArray(c.tags)?c.tags.filter(t=>schTagNorm(t)!=='기타'):[]; };   // the single choice of before becomes a list
 const schTagLabel=t=>t==='-'?'구분 없음':'['+t+']';
 // A list one can tick several of; it stays open. all: [[value, count|null]], isOn(value), toggle(value); tail: html below the list.
-function schMultiPop(el,title,all,isOn,toggle,tail,none,rename){ const draw=()=>`<div class="hd">${esc(title)}</div>${none?`<div class="it ${all.some(([t])=>isOn(t))?'':'sel'}" data-none>${esc(none)}</div><div class="sep"></div>`:''}`+(all.map(([t,n])=>`<div class="it ${isOn(t)?'sel':''}" data-t="${esc(t)}"><i class="ck">${isOn(t)?svg('i-check',9,7.5):''}</i><b>${esc(schTagLabel(t))}</b>${n!=null?`<span class="n">${n}</span>`:''}${rename&&t!=='-'?`<button type="button" class="rn" data-rn="${esc(t)}" title="이 구분의 이름 바꾸기 (모든 리서치에 적용)">이름 바꾸기</button>`:''}</div>`).join('')||'<div class="msg">아직 쓰인 구분이 없습니다.</div>')+(tail||'');
+function schMultiPop(el,title,all,isOn,toggle,tail,none,rename){ const draw=()=>`<div class="hd">${esc(title)}</div>${none?`<div class="it ${all.some(([t])=>isOn(t))?'':'sel'}" data-none>${esc(none)}</div><div class="sep"></div>`:''}`+(all.map(([t,n])=>`<div class="it ${isOn(t)?'sel':''}" data-t="${esc(t)}"><i class="ck">${isOn(t)?svg('i-check',9,7.5):''}</i><b>${esc(schTagLabel(t))}</b>${n!=null?`<span class="n">${n}</span>`:''}${rename&&t!=='-'?`<button type="button" class="rn" data-rn="${esc(t)}" title="이 구분의 이름 바꾸기 (모든 자료에 적용)">이름 바꾸기</button>`:''}</div>`).join('')||'<div class="msg">아직 쓰인 구분이 없습니다.</div>')+(tail||'');
   const p=openPop(el,draw(),{cls:'sch-colmenu sch-multi'}); p._draw=()=>{const y=p.scrollTop;p.innerHTML=draw();p.scrollTop=y;if(p._after)p._after();};
   p.addEventListener('click',e=>{ const rn=rename&&e.target.closest('[data-rn]'); if(rn){e.stopPropagation();closePop();rename(rn.dataset.rn);return;} const it=e.target.closest('.it[data-t]'), no=e.target.closest('.it[data-none]'); if(no){e.stopPropagation();toggle(null);closePop();return;} if(!it)return; e.stopPropagation(); toggle(it.dataset.t); p._draw(); }); return p; }
 // The 구분 of a research note in its detail: chips, and while it is edited a list of those in use to tick and a box for a new one.
 // A 구분 renamed in every research note at once (owner, 2026-11-23: a wrong one could only be fixed note by note): the notes' own
 // lists and the [..] of their titles. A note somebody else is editing is left out and counted. One undo in the toast.
-function schCatRename(old,done){ askInput(`“${old}” 구분의 새 이름 (모든 리서치에 적용)`,old,v=>{ const nw=schTagNorm(v); if(!nw||nw===old)return; const back=[]; let n=0, skip=0;
+function schCatRename(old,done){ askInput(`“${old}” 구분의 새 이름 (모든 자료에 적용)`,old,v=>{ const nw=schTagNorm(v); if(!nw||nw===old)return; const back=[]; let n=0, skip=0;
   for(const i of ITEMS){ if(i.type!=='research'||i.status==='trash')continue; const inC=schResCats(i).includes(old), inT=schResTitleTags(i).includes(old); if(!inC&&!inT)continue;
     if(i.status==='draft'&&i.authorId&&i.authorId!==sharedUser)continue; if(otherLock('item:'+i.id)){skip++;continue;}
     back.push([i.id,Array.isArray(i.cats)?i.cats.slice():null,i.title]);
@@ -8959,7 +8981,7 @@ function schCatRename(old,done){ askInput(`“${old}” 구분의 새 이름 (�
     if(!i.editing){i.updatedAt=new Date().toISOString();i.updatedBy=sharedUser;} n++; }
   const c=typeof schRf==='function'?schRf():null; if(c&&Array.isArray(c.tags)&&c.tags.includes(old))c.tags=[...new Set(c.tags.map(t=>t===old?nw:t))];
   render(true); const cur=curItem(); if(cur&&cur.type==='research')rerenderItem(cur.id);
-  toast(`구분 “${old}”을(를) “${nw}”(으)로 바꿨습니다 · 리서치 ${n}건${skip?` (다른 멤버가 수정 중인 ${skip}건 제외)`:''}`,6000,{t:'되돌리기',fn:()=>{ for(const [id,cats,title] of back){const i=ITEMS.find(q=>q.id===id); if(!i)continue; if(cats)i.cats=cats; else delete i.cats; i.title=title;} render(true); const q=curItem(); if(q&&q.type==='research')rerenderItem(q.id); }});
+  toast(`구분 “${old}”을(를) “${nw}”(으)로 바꿨습니다 · 자료 ${n}건${skip?` (다른 멤버가 수정 중인 ${skip}건 제외)`:''}`,6000,{t:'되돌리기',fn:()=>{ for(const [id,cats,title] of back){const i=ITEMS.find(q=>q.id===id); if(!i)continue; if(cats)i.cats=cats; else delete i.cats; i.title=title;} render(true); const q=curItem(); if(q&&q.type==='research')rerenderItem(q.id); }});
   if(done)done(nw); }); }
 function schCatsField(it,E){ const own=schResCats(it).filter(t=>t!=='기타'), auto=schResTitleTags(it).filter(t=>t!=='기타'&&!own.includes(t));
   const chips=own.map(t=>`<span class="rc-tag">${esc(schResearchCategoryLabel(t,it))}${E?`<button type="button" data-pick="uncat" data-k="${esc(t)}" title="이 구분 빼기">${svg('i-x',7,7)}</button>`:''}</span>`).join('')+auto.map(t=>`<span class="rc-tag auto" title="제목의 [${esc(t)}] 에서 온 구분입니다">${esc(t)}</span>`).join('');
@@ -9329,7 +9351,7 @@ function schExpModel(it){ const tab=archTabOf(it), p=PROJECTS[it.proj], own=type
   const md=modDate(it), rev=(md?localDate(md.toISOString()):'')||it.date||TODAY, rows=[], add=(k,v)=>{v=String(v==null?'':v).replace(/\s+/g,' ').trim(); if(v)rows.push([k,v]);};
   const D=d=>d?dateDot(d):'', range=(a,b)=>a?(b&&b>a?D(a)+' ~ '+D(b):D(a)):'', sections=[];
   if(it.type==='meeting'){ const mp=meetParts(it); add('사업명',p?p.full:''); add('일자 · 장소',[range(it.date,itemEnd(it)),meetTimeTxt(mp.time),mp.place].filter(Boolean).join(' · ')); add('주요안건',mp.agenda); add('협력업체',it.partner); add('참석자 (선진)',names(it.people)); add('상대 참여자',mp.guests);
-    add(ACT,(it.actions||[]).map(id=>item(id)).filter(Boolean).map(x=>oneLine(x.title)).join(', ')); add('리서치',(it.research||[]).map(id=>item(id)).filter(Boolean).map(x=>oneLine(x.title)).join(', ')); add('URL',it.url); }
+    add(ACT,(it.actions||[]).map(id=>item(id)).filter(Boolean).map(x=>oneLine(x.title)).join(', ')); add('자료실',(it.research||[]).map(id=>item(id)).filter(Boolean).map(x=>oneLine(x.title)).join(', ')); add('URL',it.url); }
   else if(own){ const m=schModel(it.proj), t=m.byId.get(it.task), r=m.res.tasks[t.id], g=m.phases.find(x=>x.code===t.phase), ms=t.kind==='milestone';
     add('사업명',p?p.full:''); add('WBS',schNo(t)); add('개발 단계',g?schPhaseLabel(g):''); add('예상 기한',ms?D(r.start):range(r.start,r.finish)); add('관리일정',ms?D(t.plannedStart):range(t.plannedStart,t.plannedFinish)); add('실제 기한',range(t.actualStart,t.actualFinish));
     add('상태',schStatus(t)); add('중요도',priTxt[schPri(m,t)]); add('담당자',names(schPeople(t))||'미지정'); add('마일스톤',ms?'예':''); add('운영개시 여유',r.slack===null?'':r.slack+'일'); add('완료 기준',t.criteria); add('조건 · 확약',t.conditions); add('증빙',t.evidence); add('URL',t.url);
@@ -9661,57 +9683,79 @@ function schHelpPop(a,k){ const parts=k==='all'?['dates','status']:[k]; openPop(
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-info]'); if(!b)return; e.preventDefault(); e.stopPropagation(); if(popEl&&popEl.classList.contains('sch-help')&&popEl._a===b){closePop();return;} schHelpPop(b,b.dataset.info); if(popEl)popEl._a=b; },true);
 
 /* ---- schedule/ui/76-archive.js ---- */
-// Eleventh round (owner, 2026-11-23): the archive while the preview is on.
-//  - Its search and the kinds of document stand at the top; the documents and the reference sites are two views of the page
-//    (documents first), so finding a document does not mean scrolling past every site card.
-//  - The document table shows the importance too; a title that opens a site carries a pale link pictogram at its right;
-//    the last column is the Dropbox address (an arrow, as in the action lists) instead of the source's name.
-//  - The search looks through every kind at once (title, source, address, assignees, text) and through the site cards.
-// renderArchive (original.html) hands over to schArchRender; every handler of the page (tabs, + buttons, menus, pages) is the old one.
-const SCH_ARCH={q:'',view:'docs',col:{},sort:{k:'',dir:1}};
-// The column titles of the document table order and filter it, like the other tables (owner, 2026-11-24): 제목 (order), 담당자,
-// 기한 (order, a period), 중요도, 최종수정일자 (order), 드롭박스 URL. What is chosen shows as tags above the table; it holds for
-// every kind and for a search, and is this browser's own (not stored).
-const SCH_AF_NAMES={pri:['중요도',{high:'높음',mid:'중간',low:'낮음'}],due:['기한',{past:'지난 기한',month:'이번 달','30':'30일 안',none:'기한 없음'}],dbx:['드롭박스 URL',{y:'주소 있음',n:'주소 없음'}]};
-const SCH_ASORT={name:r=>norm(oneLine(r.title)),who:r=>userName((r.people||[])[0])||'~',due:r=>r.date||'9',pri:r=>({high:0,mid:1,low:2})[r.pri||'mid']??9,mod:r=>{const d=modDate(r);return d?d.getTime():0;}};
-function schArchTest(r){ const c=SCH_ARCH.col, ppl=r.people||[];
-  if(c.who&&(c.who==='none'?ppl.length>0:!ppl.includes(c.who)))return false; if(c.pri&&(r.pri||'mid')!==c.pri)return false; if(c.dbx&&(c.dbx==='y')!==!!schArchDbx(r))return false;
+// 자료실 (fifty-seventh round, owner 2026-12-10): "리서치랑 자료실에 있는 문서목록을 합칠거야. 이름은 자료실, 지금 리서치에 있는
+// 것들은 전부 다 기타 탭에 넣어줘. 참고 사이트는 넣지 말고 만들되 카드뉴스랑 리스트형태로 보이게 하는건 그대로 … 그 외 기본적인
+// 레이아웃은 자료실 처럼" — and, of the two columns 상태 · 구분: "그건 기타 칸에만".
+//  - The section that was 리서치 (main page and project pages) is 자료실: the archive's kinds as tabs (the + above the tab, the tab
+//    menu), a search box, cards or a table (the switch of 리서치: `aidc-view`.res), the table with the archive's column menus and
+//    tags. schDocSecHtml draws it; researchSecHtml (original.html) hands over to it on the combined page.
+//  - What was 리서치 is listed in the tab 기타 (schDocEtc: the tab of that name, else the last one) before that tab's own documents.
+//    Nothing in the records changed for it: a note is still an item of type research without `arch`, so its 구분, its state, its
+//    page and every link to it are what they were, and nothing had to be moved in the live database. Only in that tab the table
+//    has the columns 구분 and 상태, and its + opens a new note (the other tabs' + asks for a title and an address, as before).
+//  - The page of the archive (#page=archive) is 참고사이트 alone: the site cards with their search (schArchRender).
+// Before (eleventh / twentieth round): the archive's own page had two views, 문서 목록 and 참고사이트; its document table's column
+// titles order and filter (제목, 담당자, 기한, 중요도, 최종수정일자, 드롭박스 URL), what is chosen shows as tags, this browser's own.
+const SCH_ARCH={q:'',col:{},sort:{k:'',dir:1},lastq:''};
+const SCH_AF_NAMES={pri:['중요도',{high:'높음',mid:'중간',low:'낮음'}],due:['기한',{past:'지난 기한',month:'이번 달','30':'30일 안',none:'기한 없음'}],dbx:['드롭박스 URL',{y:'주소 있음',n:'주소 없음'}],st:['상태',{prog:'진행',done:'완료'}]};
+const SCH_ASORT={name:r=>norm(oneLine(schResearchBodyTitle(r))),who:r=>userName((r.people||[])[0])||'~',due:r=>r.date||'9',pri:r=>({high:0,mid:1,low:2})[r.pri||'mid']??9,mod:r=>{const d=modDate(r);return d?d.getTime():0;},st:r=>r.st==='done'?1:0,cat:r=>schResTagsOf(r)[0]||'~'};
+// the tab the notes that were 리서치 stand in, and what a tab lists
+const schDocEtc=()=>ARCH_TABS.includes('기타')?'기타':ARCH_TABS[ARCH_TABS.length-1]||'';
+const schDocList=tab=>(tab&&tab===schDocEtc()?sortResearch(liveItems('research',null)):[]).concat(archList(tab));
+const schDocCount=()=>ARCH_TABS.reduce((n,t)=>n+schDocList(t).length,0);
+const schDocRefresh=()=>{ if($('.page.on [data-sec="research"]'))refreshSec('research'); };
+function schArchTest(r,etc){ const c=SCH_ARCH.col, ppl=r.people||[];
+  if(c.who&&(c.who==='none'?ppl.length>0:!ppl.includes(c.who)))return false; if(c.pri&&(r.pri||'mid')!==c.pri)return false; if(c.dbx&&(c.dbx==='y')!==!!schDocDbx(r))return false;
+  if(etc){ if(c.st&&(r.st==='done'?'done':'prog')!==c.st)return false; if(c.cat){ const own=schResTagsOf(r); if(c.cat==='-'?own.length:!own.includes(c.cat))return false; } }
   if(c.due){ const d=r.date||''; if(c.due==='none')return !d; if(!d)return false; if(c.due==='past')return d<TODAY; if(c.due==='month')return d.slice(0,7)===TODAY.slice(0,7);
     if(c.due==='30'){ const t=new Date(TODAY+'T00:00:00'); t.setDate(t.getDate()+30); const e=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`; return d>=TODAY&&d<=e; } }
   return true; }
-const schArchFiltered=()=>Object.keys(SCH_ARCH.col).length>0;
-function schArchChips(){ const c=SCH_ARCH.col, out=[], chip=(k,label)=>out.push(`<button class="sch-chip" data-archip="${k}" title="이 조건 지우기">${esc(label)}<i>✕</i></button>`);
-  if(c.who)chip('who','담당자: '+(c.who==='none'?'미지정':userName(c.who))); for(const k of ['due','pri','dbx'])if(c[k])chip(k,SCH_AF_NAMES[k][0]+': '+(SCH_AF_NAMES[k][1][c[k]]||c[k]));
+function schArchChips(etc){ const c=SCH_ARCH.col, out=[], chip=(k,label)=>out.push(`<button class="sch-chip" data-archip="${k}" title="이 조건 지우기">${esc(label)}<i>✕</i></button>`);
+  if(etc&&c.cat)chip('cat','구분: '+schTagLabel(c.cat));
+  if(c.who)chip('who','담당자: '+(c.who==='none'?'미지정':userName(c.who))); for(const k of ['due','pri','dbx'].concat(etc?['st']:[]))if(c[k])chip(k,SCH_AF_NAMES[k][0]+': '+(SCH_AF_NAMES[k][1][c[k]]||c[k]));
   return out.join(''); }
-function schArchColMenu(el,v){ const c=SCH_ARCH.col, go=()=>{S.archPage=1;schArchBody();}, so=SCH_ARCH.sort;
+function schArchColMenu(el,v){ const c=SCH_ARCH.col, go=()=>{S.archPage=1;schDocRefresh();}, so=SCH_ARCH.sort, q=(S.q.research||'').trim();
   const srt=(label,dir)=>({t:label,sel:so.k===v&&(so.dir||1)===dir,fn:()=>{SCH_ARCH.sort={k:v,dir};go();}});
   const fl=(key,val,item)=>({...item,sel:(c[key]||'')===val,fn:()=>{if(val)c[key]=val;else delete c[key];go();}});
-  const all=SCH_ARCH.q.trim()?schArchFind(SCH_ARCH.q.trim()).docs.map(x=>x.r):archList(S.archTab), ppl=[...new Set(all.flatMap(r=>r.people||[]))].sort((x,y)=>userName(x).localeCompare(userName(y))); let items=[];
+  const all=q?schDocFind(q).map(x=>x.r):schDocList(S.archTab), ppl=[...new Set(all.flatMap(r=>r.people||[]))].sort((x,y)=>userName(x).localeCompare(userName(y))); let items=[];
   if(v==='name')items=[{hd:'정렬'},srt('가나다 순',1),srt('가나다 역순',-1)];
+  else if(v==='cat')items=[{hd:'구분'},fl('cat','',{t:'전체 구분'}),...schResTags(all).map(([t,n])=>fl('cat',t,{t:schTagLabel(t)+'  '+n})),fl('cat','-',{t:'구분 없음'})];
+  else if(v==='st')items=[{hd:'정렬'},srt('진행 먼저',1),srt('완료 먼저',-1),'-',{hd:'상태'},fl('st','',{t:'전체'}),fl('st','prog',{t:'진행',html:stIcon('prog')}),fl('st','done',{t:'완료',html:stIcon('done')})];
   else if(v==='who')items=[{hd:'정렬'},srt('이름 순',1),srt('이름 역순',-1),'-',{hd:'담당자'},fl('who','',{t:'전체 담당자'}),...ppl.map(u=>fl('who',u,{t:userName(u)+(u===sharedUser?' (나)':''),ico:av('av15')})),fl('who','none',{t:'미지정',html:'<span class="sch-role none">미지정</span>'})];
   else if(v==='due')items=[{hd:'정렬'},srt('빠른 순',1),srt('늦은 순',-1),'-',{hd:'기한'},fl('due','',{t:'전체'}),fl('due','past',{t:'지난 기한'}),fl('due','month',{t:'이번 달'}),fl('due','30',{t:'30일 안'}),fl('due','none',{t:'기한 없음'})];
   else if(v==='pri')items=[{hd:'정렬'},srt('높은 순',1),srt('낮은 순',-1),'-',{hd:'중요도'},fl('pri','',{t:'전체'}),...['high','mid','low'].map(x=>fl('pri',x,{t:priTxt[x],html:`<span class="pri pri-${x}">${priTxt[x]}</span>`}))];
   else if(v==='mod')items=[{hd:'정렬'},srt('오래된 순',1),srt('최근 순',-1)];
   else if(v==='dbx')items=[{hd:'드롭박스 URL'},fl('dbx','',{t:'전체'}),fl('dbx','y',{t:'주소 있음'}),fl('dbx','n',{t:'주소 없음'})];
-  if(so.k===v&&v!=='dbx')items.splice(3,0,{t:'기본 순서로',fn:()=>{SCH_ARCH.sort={k:'',dir:1};go();}});
+  if(so.k===v&&items[0]&&items[0].hd==='정렬')items.splice(3,0,{t:'기본 순서로',fn:()=>{SCH_ARCH.sort={k:'',dir:1};go();}});
   menuPop(el,items.map((x,i)=>x==='-'||x.hd?x:{...x,k:String(i)}),{cls:'sch-colmenu'}); }
 const schArchDbx=r=>{ const d=String(r.dbx||'').trim(); if(d)return d; const u=String(r.url||'').trim(); return /^(https?:\/\/)?(www\.)?dropbox\.com\/\S+/i.test(u)&&!/^dropbox\.com\.{3,}$/.test(u)?u:''; };
+const schDocDbx=r=>freeResearch(r)?String(r.url||'').trim():schArchDbx(r);   // a note's own address stands in the last column, as it did in its table
 const schArchLink=r=>{ const u=urlHref(r.url); return u&&!/^dropbox\.com\.{3,}$/.test(String(r.url||'').trim())?u:''; };   // the address the title opens, if it opens one
 const schArchText=r=>String(r.body||'').replace(/<[^>]+>/g,' ');
-function schArchFind(q){ const docs=[], cards=[]; for(const t of ARCH_TABS)for(const r of archList(t))if(matchQ(q,r.title,r.src,r.url,r.dbx,t,...(r.people||[]).map(userName),schArchText(r)))docs.push({r,t});
-  ARCH_SECTIONS.forEach((sec,si)=>sec.cards.forEach(c=>{ if(!c.trash&&matchQ(q,c.name,c.desc,c.url,c.note,sec.name))cards.push({c,si}); })); return {docs,cards}; }
-function schArchRow(r,t){ const u=schArchLink(r), ttl=esc(oneLine(r.title)), dbx=schArchDbx(r);
-  return `<div class="rw" data-open="${r.id}"><div class="ttl">${(r.dot||isFresh(r)||(r.dots||[]).includes('g'))?'<i class="gd"></i>':''}${hasMention(r)?'<i class="gd rd" title="나를 호출한 댓글 · 글이 있습니다"></i>':''}${t?`<span class="ar-cat">${esc(t)}</span>`:''}${u?`<a class="tx ttl-link" href="${esc(u)}" target="_blank" rel="noopener" data-stop title="사이트 열기">${ttl}</a><i class="ttl-ic" title="제목을 누르면 사이트가 새 탭에서 열립니다">${svg('i-sch-link',13,13)}</i>`:`<span class="tx">${ttl}</span>`}<span class="acts"><button class="sh-btn" data-act="open" data-id="${r.id}">열기</button>${hasFiles(r)?`<button class="sh-btn" data-act="dl" data-id="${r.id}">다운로드 ${svg('i-dl',10,11,'color:#4f4f4f;margin-top:1px')}</button>`:''}</span></div>
-    <div class="who">${(r.people||[]).map(k=>`<span data-user="${esc(k)}">${av()}${esc(userName(k))}</span>`).join('')||emptyPerson()}</div><div class="d">${esc(dateShow(r))}</div><div class="pr"><span class="pri pri-${r.pri||'mid'}">${priTxt[r.pri||'mid']}</span></div><div class="mod">${esc(modTxt(r,true))}</div><div class="src">${schUrlCell(dbx)}</div></div>`; }
-function schArchDocsHtml(found){ const q=SCH_ARCH.q.trim(), c=SCH_ARCH.col, so=SCH_ARCH.sort, key=SCH_ASORT[so.k]; let rows=(q?found.docs:archList(S.archTab).map(r=>({r,t:''}))); const before=rows.length; rows=rows.filter(x=>schArchTest(x.r));
-  if(key)rows=rows.map((x,i)=>({x,i,v:key(x.r)})).sort((a,b)=>((a.v<b.v?-1:a.v>b.v?1:0)*(so.dir||1))||a.i-b.i).map(o=>o.x);
-  const on={who:!!c.who,due:!!c.due,pri:!!c.pri,dbx:!!c.dbx}, th=(k,t)=>`<span data-arcol="${k}" class="${so.k===k?'sorted':''} ${so.k===k&&so.dir<0?'up':''} ${on[k]?'flt':''}" title="눌러서 정렬 · 조건 선택"><em>${t}</em>${svg('i-chev-d',8,4)}</span>`, chips=schArchChips();
-  const total=Math.max(1,Math.ceil(rows.length/10)); S.archPage=Math.min(Math.max(1,S.archPage),total); const page=rows.slice((S.archPage-1)*10,S.archPage*10);
-  return `<div class="tabs ${q?'searching':''}" style="--tabn:${ARCH_TABS.length};--tabidx:${Math.max(0,ARCH_TABS.indexOf(S.archTab))}">${plusBtn('addtab','이 구분에 자료 추가').replace('class="sh-btn','data-addrow class="sh-btn')}<button class="tabmenu" data-tabmenu title="탭 추가 · 이름 변경 · 삭제">${svg('i-more2',2.5,13.7)}</button><ul style="height:53.5px">${ARCH_TABS.map(t=>`<li class="${!q&&t===S.archTab?'on':''}" data-tab="${esc(t)}">${esc(t)}${q?`<small>${found.docs.filter(x=>x.t===t).length}</small>`:''}</li>`).join('')}</ul><div class="bar"><i style="left:calc(100%/${ARCH_TABS.length}*${Math.max(0,ARCH_TABS.indexOf(S.archTab))})"></i></div></div>
-    ${q?`<div class="ar-note">모든 분류에서 찾은 문서 <b>${rows.length}</b>건 · 분류 이름을 누르면 검색을 지우고 그 분류로 이동</div>`:''}
-    ${chips?`<div class="ar-chips"><div class="sch-chiprow" data-chips="arch">${chips}</div><span class="n">${rows.length} / ${before}건</span></div>`:''}
-    <div class="tbl archive pv ${chips?'flt':''}"><div class="hd">${th('name','제목')}${th('who','담당자')}${th('due','기한')}${th('pri','중요도')}${th('mod','최종수정일자')}${th('dbx','드롭박스 URL')}</div>
-    ${page.map(x=>schArchRow(x.r,x.t)).join('')}${page.length?'':`<div class="none">${before&&chips?'고른 조건에 맞는 문서가 없습니다. 위의 조건 표시를 눌러 지울 수 있습니다.':q?'검색어에 맞는 문서가 없습니다.':'등록된 자료가 없습니다. 탭 위의 + 버튼으로 추가하세요.'}</div>`}<div class="ft"></div></div>${pager(S.archPage,total,'pg-arch').replace('class="pager','style="margin-top:44px" class="pager')}`; }
+function schDocFind(q){ const docs=[]; for(const t of ARCH_TABS)for(const r of schDocList(t))if(matchQ(q,r.title,r.desc,r.src,r.url,r.dbx,t,...(r.people||[]).map(userName),...schResTagsOf(r),schArchText(r)))docs.push({r,t}); return docs; }
+function schArchFind(q){ const cards=[]; ARCH_SECTIONS.forEach((sec,si)=>sec.cards.forEach(c=>{ if(!c.trash&&matchQ(q,c.name,c.desc,c.url,c.note,sec.name))cards.push({c,si}); })); return {docs:[],cards}; }
+// a row of the table. A note (what was 리서치) opens its page by its title; a document of the archive opens its site by the title
+// when it has one (the archive's click rule). `etc`: the tab 기타, with 구분 before the title and 상태 after it.
+function schDocRow(r,t,etc){ const note=freeResearch(r), u=note?'':schArchLink(r), ttl=esc(oneLine(etc||!note?schResearchBodyTitle(r):schResearchPreviewText(r))||'(제목 없음)'), dbx=schDocDbx(r), tags=etc?schResearchPreviewTags(r):[];
+  return `<div class="rw ${S.panel===r.id?'sel':''}" data-open="${esc(r.id)}">${etc?`<div class="ct" title="${esc(tags.map(x=>'['+x+']').join(' '))}">${tags.length?tags.map(x=>`<strong class="research-prefix">[${esc(x)}]</strong>`).join(' '):'<span class="nil">-</span>'}</div>`:''}<div class="ttl">${(r.dot||isFresh(r)||(r.dots||[]).includes('g'))?'<i class="gd"></i>':''}${hasMention(r)?'<i class="gd rd" title="나를 호출한 댓글 · 글이 있습니다"></i>':''}${t?`<span class="ar-cat">${esc(t)}</span>`:''}${u?`<a class="tx ttl-link" href="${esc(u)}" target="_blank" rel="noopener" data-stop title="사이트 열기">${ttl}</a><i class="ttl-ic" title="제목을 누르면 사이트가 새 탭에서 열립니다">${svg('i-sch-link',13,13)}</i>`:`<span class="tx" title="${ttl}">${ttl}</span>`}<span class="acts"><button class="sh-btn" data-act="open" data-id="${esc(r.id)}">열기</button>${hasFiles(r)?`<button class="sh-btn" data-act="dl" data-id="${esc(r.id)}">다운로드 ${svg('i-dl',10,11,'color:#4f4f4f;margin-top:1px')}</button>`:''}</span></div>
+    ${etc?`<div class="stc">${stIcon(r.st||'prog')}</div>`:''}<div class="who">${(r.people||[]).map(k=>`<span data-user="${esc(k)}">${av()}${esc(userName(k))}</span>`).join('')||emptyPerson()}</div><div class="d">${esc(dateShow(r))}</div><div class="pr"><span class="pri pri-${esc(r.pri||'mid')}">${priTxt[r.pri||'mid']||'중간'}</span></div><div class="mod">${esc(modTxt(r,true))}</div><div class="src">${schUrlCell(dbx)}</div></div>`; }
+function schDocSecHtml(){ if(!ARCH_TABS.includes(S.archTab))S.archTab=ARCH_TABS[0]||'';
+  const q=(S.q.research||'').trim(); if(SCH_ARCH.lastq!==q){ SCH_ARCH.lastq=q; S.archPage=1; }
+  const etc=!q&&S.archTab===schDocEtc(), cards=schViewOf('res')!=='table', c=SCH_ARCH.col, so=SCH_ARCH.sort, key=SCH_ASORT[so.k], found=q?schDocFind(q):[];
+  let rows=q?found:schDocList(S.archTab).map(r=>({r,t:''})); const before=rows.length; rows=rows.filter(x=>schArchTest(x.r,etc));
+  if(key&&(etc||!['st','cat'].includes(so.k)))rows=rows.map((x,i)=>({x,i,v:key(x.r)})).sort((a,b)=>((a.v<b.v?-1:a.v>b.v?1:0)*(so.dir||1))||a.i-b.i).map(o=>o.x);
+  const on={who:!!c.who,due:!!c.due,pri:!!c.pri,dbx:!!c.dbx,st:etc&&!!c.st,cat:etc&&!!c.cat}, th=(k,t)=>`<span data-arcol="${k}" class="${so.k===k?'sorted':''} ${so.k===k&&so.dir<0?'up':''} ${on[k]?'flt':''}" title="눌러서 정렬 · 조건 선택"><em>${t}</em>${svg('i-chev-d',8,4)}</span>`, chips=schArchChips(etc);
+  const per=cards?schResPer():10, total=Math.max(1,Math.ceil(rows.length/per)); S.archPage=Math.min(Math.max(1,S.archPage),total); const page=rows.slice((S.archPage-1)*per,S.archPage*per);
+  const none=`<div class="none">${before&&chips?'고른 조건에 맞는 자료가 없습니다. 위의 조건 표시를 눌러 지울 수 있습니다.':q?'검색어에 맞는 자료가 없습니다.':'등록된 자료가 없습니다. 탭 위의 + 버튼으로 추가하세요.'}</div>`;
+  const tabs=`<div class="tabs ${q?'searching':''}" style="--tabn:${ARCH_TABS.length};--tabidx:${Math.max(0,ARCH_TABS.indexOf(S.archTab))}">${plusBtn('addtab','이 구분에 자료 추가').replace('class="sh-btn','data-addrow class="sh-btn')}<button class="tabmenu" data-tabmenu title="탭 추가 · 이름 변경 · 삭제">${svg('i-more2',2.5,13.7)}</button><ul style="height:53.5px">${ARCH_TABS.map(t=>`<li class="${!q&&t===S.archTab?'on':''}" data-tab="${esc(t)}">${esc(t)}${q?`<small>${found.filter(x=>x.t===t).length}</small>`:''}</li>`).join('')}</ul><div class="bar"><i style="left:calc(100%/${ARCH_TABS.length}*${Math.max(0,ARCH_TABS.indexOf(S.archTab))})"></i></div></div>`;
+  const body=cards?`<div class="doc-cards">${page.length?researchGrid(page.map(x=>x.r)):`<div class="rgrid">${none}</div>`}</div>`
+    :`<div class="tbl archive pv ${etc?'etc':''} ${chips?'flt':''}"><div class="hd">${etc?th('cat','구분'):''}${th('name','제목')}${etc?th('st','상태'):''}${th('who','담당자')}${th('due','기한')}${th('pri','중요도')}${th('mod','최종수정일자')}${th('dbx',etc?'URL':'드롭박스 URL')}</div>${page.map(x=>schDocRow(x.r,x.t,etc)).join('')}${page.length?'':none}<div class="ft"></div></div>`;
+  return `<div class="arch doc-home ${cards?'as-cards':'as-table'}"><div class="ar-docs">${tabs}${q?`<div class="ar-note">모든 분류에서 찾은 자료 <b>${rows.length}</b>건 · 분류 이름을 누르면 검색을 지우고 그 분류로 이동</div>`:''}${chips?`<div class="ar-chips"><div class="sch-chiprow" data-chips="arch">${chips}</div><span class="n">${rows.length} / ${before}건</span></div>`:''}${body}${pager(S.archPage,total,'pg-arch').replace('class="pager','style="margin-top:44px" class="pager')}</div></div>`; }
+// the title's + and the tab's +: a new note in 기타 (its page opens, as 새 리서치 did), a title and an address in the other tabs
+function schDocAdd(el,tab){ if(tab===schDocEtc()){ const it=newItem('research'); openPanel(it.id); return; }
+  openPop(el,`<div class="hd">${esc(tab)}에 자료 추가</div><div class="msg" style="padding-top:0"><input id="ar-title" placeholder="제목"><input id="ar-url" placeholder="출처 URL (선택)" style="margin-top:6px"><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button class="it" data-ar="cancel">취소</button><button class="it" data-ar="ok:${esc(tab)}" style="font-weight:600">추가</button></div></div>`); setTimeout(()=>$('#ar-title')?.focus(),0); }
+
+/* ---------- the archive's own page: 참고사이트 ---------- */
 function schArchSitesHtml(found){ const q=SCH_ARCH.q.trim(); let h='', n=0;
   ARCH_SECTIONS.forEach((sec,si)=>{ if(sec.gone)return; const live=sec.cards.filter(c=>!c.trash&&(!q||found.cards.some(x=>x.c===c))); if(q&&!live.length)return;
     h+=`<div class="asec" style="${n++===0?'padding-top:0':'padding-top:58px'}"><div class="h"><span class="nm" data-secname="${si}">${esc(sec.name)}</span><button class="menu" data-secmenu="${si}">${svg('i-more2',2.5,13.7)}</button></div>`;
@@ -9725,21 +9769,22 @@ function schArchSitesHtml(found){ const q=SCH_ARCH.q.trim(); let h='', n=0;
     h+=`</div></div>`; });
   if(q&&!n)h+='<div class="ar-none">검색어에 맞는 참고사이트가 없습니다.</div>';
   return h+(q?'':`<button class="sh-btn newsec" data-newsec>구분 새로 만들기</button>`); }
-function schArchBody(){ const q=SCH_ARCH.q.trim(), found=q?schArchFind(q):{docs:[],cards:[]}, docsN=q?found.docs.length:ARCH_TABS.reduce((n,t)=>n+archList(t).length,0), sitesN=q?found.cards.length:ARCH_SECTIONS.reduce((n,s)=>n+s.cards.filter(c=>!c.trash).length,0);
-  $$('#arch-pw [data-arview]').forEach(b=>{ b.classList.toggle('on',b.dataset.arview===SCH_ARCH.view); const s=b.querySelector('small'); if(s)s.textContent=b.dataset.arview==='docs'?docsN:sitesN; });
-  const box=$('#ar-body'); if(box){box.innerHTML=SCH_ARCH.view==='sites'?`<div class="ar-sites">${schArchSitesHtml(found)}</div>`:`<div class="ar-docs">${schArchDocsHtml(found)}</div>`; schMobTables(box);} }
+function schArchBody(){ const q=SCH_ARCH.q.trim(), found=q?schArchFind(q):{docs:[],cards:[]}, n=q?found.cards.length:ARCH_SECTIONS.reduce((s,x)=>s+(x.gone?0:x.cards.filter(c=>!c.trash).length),0);
+  const cnt=$('#arch-pw .arch-title .rep-n'); if(cnt)cnt.textContent=n; const box=$('#ar-body'); if(box)box.innerHTML=`<div class="ar-sites">${schArchSitesHtml(found)}</div>`; }
 function schArchRender(){ if(!ARCH_TABS.includes(S.archTab))S.archTab=ARCH_TABS[0]||''; const pw=$('#arch-pw'), keep=pw.querySelector('input[data-arq]'), had=keep&&document.activeElement===keep, pos=had?keep.selectionStart:0;
-  pw.innerHTML=`<div class="arch-title">자료실</div><div class="ar-pv"><div class="ar-top"><div class="ar-views" role="tablist"><button data-arview="docs" role="tab">문서 목록<small></small></button><button data-arview="sites" role="tab">참고사이트<small></small></button></div>
-      <label class="srch box ar-q" title="자료실 검색">${svg('pic-search',15,15)}<input data-arq placeholder="자료실 검색 (문서 · 참고사이트)" aria-label="자료실 검색" value="${esc(SCH_ARCH.q)}" autocomplete="off">${qx(SCH_ARCH.q)}</label></div>
-    <div id="ar-body"></div>${partnerSection('margin-top:120px')}</div>`;   // nothing below it: the footer keeps its own distance, as on the other pages (it stood 207 further down here)
-  schArchBody(); if(had){ const i=pw.querySelector('input[data-arq]'); if(i){i.focus();try{i.setSelectionRange(pos,pos);}catch(_){}} } }
+  pw.innerHTML=`<div class="arch-title">참고사이트<span class="rep-n"></span></div><div class="ar-pv sites"><div class="ar-top">
+      <label class="srch box ar-q" title="참고사이트 검색">${svg('pic-search',15,15)}<input data-arq placeholder="참고사이트 검색" aria-label="참고사이트 검색" value="${esc(SCH_ARCH.q)}" autocomplete="off">${qx(SCH_ARCH.q)}</label></div>
+    <div id="ar-body"></div>${partnerSection('margin-top:120px')}</div>`;   // nothing below it: the footer keeps its own distance, as on the other pages
+  schArchBody(); if(had){ const i=pw.querySelector('input[data-arq]'); if(i){i.focus();try{i.setSelectionRange(pos,pos);}catch(_){}} }
+  schDocRefresh(); }   // the tabs, their menu and the + are the archive's own handlers: they end in renderArchive, which lands here — the section of the open page is drawn again with it
 let schArchT=0;
-document.addEventListener('input',e=>{ const t=e.target; if(!t||!t.matches||!t.matches('input[data-arq]'))return; SCH_ARCH.q=t.value; S.archPage=1; clearTimeout(schArchT); schArchT=setTimeout(schArchBody,140); });
-document.addEventListener('click',e=>{ if(!PREVIEW_ON||!e.target.closest)return; const v=e.target.closest('#arch-pw [data-arview]');
-  { const col=e.target.closest('#arch-pw [data-arcol]'); if(col){ e.stopPropagation(); schArchColMenu(col,col.dataset.arcol); return; }
-    const chip=e.target.closest('#arch-pw [data-archip]'); if(chip){ e.stopPropagation(); delete SCH_ARCH.col[chip.dataset.archip]; S.archPage=1; schArchBody(); return; } }
-  if(v){ e.stopPropagation(); SCH_ARCH.view=v.dataset.arview; S.archPage=1; schArchBody(); return; }
-  const tab=e.target.closest('#arch-pw .tabs.searching [data-tab]'); if(tab){ SCH_ARCH.q=''; const i=$('#arch-pw input[data-arq]'); if(i){i.value='';const x=i.parentElement.querySelector('.q-x');if(x)x.hidden=true;} }   // the page's own handler then opens that kind
+document.addEventListener('input',e=>{ const t=e.target; if(!t||!t.matches||!t.matches('input[data-arq]'))return; SCH_ARCH.q=t.value; clearTimeout(schArchT); schArchT=setTimeout(schArchBody,140); });
+document.addEventListener('click',e=>{ if(!PREVIEW_ON||!e.target.closest)return; const home=e.target.closest('.doc-home'), T=e.target;
+  if(home){ const col=T.closest('[data-arcol]'); if(col){ e.stopPropagation(); schArchColMenu(col,col.dataset.arcol); return; }
+    const chip=T.closest('[data-archip]'); if(chip){ e.stopPropagation(); delete SCH_ARCH.col[chip.dataset.archip]; S.archPage=1; schDocRefresh(); return; }
+    const add=T.closest('[data-addrow]'); if(add){ const tab=S.hoverTab&&ARCH_TABS.includes(S.hoverTab)?S.hoverTab:S.archTab; if(tab===schDocEtc()){ e.stopPropagation(); schDocAdd(add,tab); return; } }   // the other tabs: the archive's own window
+    const tab=T.closest('.tabs.searching [data-tab]'); if(tab){ S.q.research=''; SCH_ARCH.lastq=''; const i=$('.page.on #sec-research .srch input, .page.on .sec-doc .srch input'); if(i){i.value='';const x=i.parentElement.querySelector('.q-x');if(x)x.hidden=true;} } }   // the page's own handler then opens that kind
+  const plus=T.closest('.sec-doc .new-research'); if(plus){ e.stopPropagation(); schDocAdd(plus,S.archTab); return; }
 },true);
 
 /* ---- schedule/ui/78-mine.js ---- */
@@ -10412,7 +10457,7 @@ function schResTable(rows){ const th=t=>`<span><em>${t}</em></span>`;
       <div class="who" title="${esc(ppl.map(userName).join(', '))}">${ppl.slice(0,2).map(k=>`<span data-user="${esc(k)}">${av()}${esc(userName(k))}</span>`).join('')+(ppl.length>2?`<em class="more-n">+${ppl.length-2}</em>`:ppl.length?'':emptyPerson())}</div>
       <div class="tx"><span class="e">${esc(modDate(r)?modTxt(r,true):'')}</span></div>
       <div class="fl url">${r.url?schUrlCell(r.url):''}${hasFiles(r)?`<button class="sh-btn" data-act="dl" data-id="${esc(r.id)}" title="첨부 다운로드">다운로드 ${svg('i-dl',10,11,'color:#4f4f4f;margin-top:1px')}</button>`:''}</div></div>`; }
-  if(!rows.length)h+=`<div class="none">${S.q.research?'검색 결과가 없습니다.':Object.keys(S.rf||{}).some(k=>k!=='sort')?'조건에 맞는 리서치가 없습니다.':'등록된 리서치가 없습니다.'}</div>`;
+  if(!rows.length)h+=`<div class="none">${S.q.research?'검색 결과가 없습니다.':Object.keys(S.rf||{}).some(k=>k!=='sort')?'조건에 맞는 자료가 없습니다.':'등록된 자료가 없습니다.'}</div>`;
   return h+`<div class="ft"></div></div>`; }
 
 /* ---------- projects of the main page ---------- */
@@ -12708,7 +12753,7 @@ function mpActivity(){ const L=mpActLists(), a=MP.act; if(!L[a.tab])a.tab='wrote
   const tabs=[['wrote','내가 작성'],['assigned','내 담당'],['drafts','초안']];
   return mpHead('내 활동','내가 작성했거나 담당자로 지정된 항목, 아직 게시하지 않은 초안입니다. 초안은 나에게만 보입니다.')+`
   <div class="mp-seg" role="tablist">${tabs.map(([k,t])=>`<button role="tab" aria-selected="${a.tab===k}" class="${a.tab===k?'on':''}" data-mp="act-tab:${k}">${t}<b>${L[k].length}</b></button>`).join('')}</div>
-  <div class="mp-tools">${mpSel('act.type',a.type,[['','모든 구분'],['미팅','미팅'],[ACT,ACT],['리서치','리서치'],['자료실','자료실']],'구분')}${mpSel('act.proj',a.proj,mpProjOpts(),'프로젝트')}<input class="mp-q" type="search" data-mpq="act" value="${esc(a.q)}" placeholder="제목 검색" aria-label="제목 검색"></div>
+  <div class="mp-tools">${mpSel('act.type',a.type,[['','모든 구분'],['미팅','미팅'],[ACT,ACT],['자료실','자료실']],'구분')}${mpSel('act.proj',a.proj,mpProjOpts(),'프로젝트')}<input class="mp-q" type="search" data-mpq="act" value="${esc(a.q)}" placeholder="제목 검색" aria-label="제목 검색"></div>
   <div data-mplist="act">${mpActList()}</div>`; }
 function mpActList(){ const a=MP.act, all=mpActLists()[a.tab]||[], q=a.q.trim().toLowerCase();
   const rows=all.filter(i=>(!a.type||mpGroup(i)===a.type)&&(!a.proj||(!i.arch&&i.proj===a.proj))&&(!q||mpTitle(i).toLowerCase().includes(q))).sort((x,y)=>String(y.updatedAt||y.createdAt||'').localeCompare(String(x.updatedAt||x.createdAt||''))||newestFirst(x,y));

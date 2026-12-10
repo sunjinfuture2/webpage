@@ -159,7 +159,7 @@ function mpActivity(){ const L=mpActLists(), a=MP.act; if(!L[a.tab])a.tab='wrote
   const tabs=[['wrote','내가 작성'],['assigned','내 담당'],['drafts','초안']];
   return mpHead('내 활동','내가 작성했거나 담당자로 지정된 항목, 아직 게시하지 않은 초안입니다. 초안은 나에게만 보입니다.')+`
   <div class="mp-seg" role="tablist">${tabs.map(([k,t])=>`<button role="tab" aria-selected="${a.tab===k}" class="${a.tab===k?'on':''}" data-mp="act-tab:${k}">${t}<b>${L[k].length}</b></button>`).join('')}</div>
-  <div class="mp-tools">${mpSel('act.type',a.type,[['','모든 구분'],['미팅','미팅'],[ACT,ACT],['리서치','리서치'],['자료실','자료실']],'구분')}${mpSel('act.proj',a.proj,mpProjOpts(),'프로젝트')}<input class="mp-q" type="search" data-mpq="act" value="${esc(a.q)}" placeholder="제목 검색" aria-label="제목 검색"></div>
+  <div class="mp-tools">${mpSel('act.type',a.type,[['','모든 구분'],['미팅','미팅'],[ACT,ACT],['자료실','자료실']],'구분')}${mpSel('act.proj',a.proj,mpProjOpts(),'프로젝트')}<input class="mp-q" type="search" data-mpq="act" value="${esc(a.q)}" placeholder="제목 검색" aria-label="제목 검색"></div>
   <div data-mplist="act">${mpActList()}</div>`; }
 function mpActList(){ const a=MP.act, all=mpActLists()[a.tab]||[], q=a.q.trim().toLowerCase();
   const rows=all.filter(i=>(!a.type||mpGroup(i)===a.type)&&(!a.proj||(!i.arch&&i.proj===a.proj))&&(!q||mpTitle(i).toLowerCase().includes(q))).sort((x,y)=>String(y.updatedAt||y.createdAt||'').localeCompare(String(x.updatedAt||x.createdAt||''))||newestFirst(x,y));

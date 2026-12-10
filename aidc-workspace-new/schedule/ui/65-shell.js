@@ -6,13 +6,12 @@ const schRecOff=()=>{try{return new Set(JSON.parse(localStorage.getItem('aidc-re
 function schRecentHtml(){ const G=new Map(), off=schRecOff();
   const grp=(key,label,go)=>{ if(!G.has(key))G.set(key,{label,go,kinds:new Map()}); return G.get(key); };
   for(const k of S.recent){
-    if(k==='archive'){grp('archive','자료실','archive');continue;}
+    if(k==='archive'){grp('archive','참고사이트','archive');continue;}
     if(k.startsWith('project:')){const p=PROJECTS[k.slice(8)]; if(p)grp(k,pname(p),k); continue;}
     if(!k.startsWith('item:'))continue; const id=k.slice(5), it=item(id); if(!it||(ITEMS.includes(it)&&!canSee(it)))continue;
     let g, kind; const tab=archTabOf(it);
     if(it.agent){g=grp('agent','에이전트','');kind='에이전트 페이지';}
-    else if(freeResearch(it)){g=grp('research','리서치','');kind='';}
-    else if(tab){g=grp('archive','자료실','archive');kind=tab;}
+    else if(freeResearch(it)||tab){g=grp('docs','자료실','main');kind=tab||schDocEtc();}   // a note that was 리서치 stands in 자료실's 기타 (fifty-seventh round)
     else {const p=PROJECTS[it.proj]; g=p?grp('project:'+it.proj,pname(p),'project:'+it.proj):grp('etc','기타',''); kind=TYPE_NAME[it.type]||'기타';}
     if(!g.kinds.has(kind))g.kinds.set(kind,[]); g.kinds.get(kind).push({id,title:oneLine(it.title)||'제목 없음'}); }
   let h='';
@@ -59,8 +58,8 @@ function schFooterHtml(){ const ws=SETTINGS.wsName||'AIDC WorkSpace', y=TODAY.sl
   const col=(t,rows)=>`<div class="fc"><b>${t}</b>${rows.join('')}</div>`, a=(attr,t)=>`<a ${attr}>${esc(t)}</a>`;
   const out=(k,t)=>{ const u=urlHref(L[k]||''), ic=SCH_FICON[k]||''; return u?`<a class="fx ${ic?'ic':''}" href="${esc(u)}" target="_blank" rel="noopener" data-stop title="${esc(t)}" aria-label="${esc(t)}">${ic||esc(t)}</a>`:`<a class="fx off ${ic?'ic':''}" data-foot="nolink" data-k="${k}" title="${esc(t)} · 주소가 아직 등록되지 않았습니다" aria-label="${esc(t)}">${ic||esc(t)}</a>`; };
   return `<footer class="pfoot" id="pfoot"><div class="fline"></div><div class="fgrid">
-    <div class="fb"><div class="flogo" data-go="main">${esc(ws)}</div><p>${esc(SETTINGS.org||'')}</p><p class="mut">프로젝트의 미팅 · 액션 · 리서치와 일정을 한곳에서 보는 업무 공간.</p><div class="fout">${SCH_FLINKS.filter(x=>!SCH_FICON[x[0]]).map(x=>out(...x)).join('')}<span class="fsns">${SCH_FLINKS.filter(x=>SCH_FICON[x[0]]).map(x=>out(...x)).join('')}</span></div></div>
-    ${col('바로가기',[a('data-go="main"','메인 페이지'),a('data-go="archive"','자료실'),a('data-ext="dropbox"','부서 드롭박스'),a('data-foot="search"','검색')])}
+    <div class="fb"><div class="flogo" data-go="main">${esc(ws)}</div><p>${esc(SETTINGS.org||'')}</p><p class="mut">프로젝트의 미팅 · 액션 · 자료와 일정을 한곳에서 보는 업무 공간.</p><div class="fout">${SCH_FLINKS.filter(x=>!SCH_FICON[x[0]]).map(x=>out(...x)).join('')}<span class="fsns">${SCH_FLINKS.filter(x=>SCH_FICON[x[0]]).map(x=>out(...x)).join('')}</span></div></div>
+    ${col('바로가기',[a('data-go="main"','메인 페이지'),a('data-go="archive"','참고사이트'),a('data-ext="dropbox"','부서 드롭박스'),a('data-foot="search"','검색')])}
     ${col('내 계정',[a('data-foot="account"','계정'),a('data-foot="inbox"','수신함'),a('data-foot="settings"','설정'),a('data-foot="trash"','휴지통')])}
    </div><div class="fend"><span>© ${y} 선진엔지니어링 · ${esc(SETTINGS.org||ws)}</span><span class="sp"></span><span class="mut">사내 업무용 · 외부 공유 금지</span><button class="ftop" data-foot="top" title="맨 위로">맨 위로 ${svg('i-chev-d',8,4,'transform:rotate(180deg)')}</button></div></footer>`; }
 // The pictogram of a kind in the calendar, in a colour (the copies made for the section titles take the text colour).
@@ -76,6 +75,8 @@ function schFooter(){ if(!PREVIEW_ON)return; for(const pw of $$('#main-pw,#proj-
 function schSbLinks(){ if(!PREVIEW_ON)return; for(const row of $$('#sb .agent .item')){ if(row.querySelector('.sb-lk'))continue; const tx=row.querySelector('.tx'), ext=row.querySelector('a.service-arrow')||row.querySelector('svg.ext'); if(!tx||!ext)continue;
     const w=document.createElement('span'); w.className='sb-lk'; row.insertBefore(w,tx); w.appendChild(tx); w.appendChild(ext); const c=row.querySelector('.cnt'); if(c)c.title='에이전트 페이지 열기'; } }
 schSbLinks();
+// (fifty-seventh round) the documents of the archive stand on the main page as 자료실; the archive's own page is 참고사이트
+if(PREVIEW_ON){ const t=$('#sb .item[data-go="archive"] .tx'); if(t)t.textContent='참고사이트'; }
 
 /* ---------- clicks of this file ---------- */
 document.addEventListener('click',e=>{ if(!PREVIEW_ON)return; const T=e.target; let el;

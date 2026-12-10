@@ -2282,3 +2282,22 @@ html.dark .act-pop{color:#eee}
 button.editing-lock .editing-lock-name{font-weight:700}
 button.editing-lock .editing-lock-icon{flex:none;vertical-align:-2px;margin-right:4px}
 @media(max-width:700px){.phead.rep .rcells > .rt > .rep-inline-hint{margin-left:0}}
+
+/* 자료실 on the main page and the project pages (fifty-seventh round, owner 2026-12-10): what was 리서치 and the archive's documents
+   as one section — the archive's tabs, + and table inside it (`.arch.doc-home` takes the archive's rules), cards or a table by the
+   switch beside the search box. In the tab 기타 the table has 구분 before the title and 상태 after it. */
+.sec-doc .doc-home .ar-docs .tabs{margin-top:86px}
+.doc-home .doc-cards{margin-top:34px}
+.doc-home .doc-cards .rgrid .none{padding:18px 2px;font-size:14px;color:#939393}
+.doc-home .ar-chips{margin:26px 0 -34px 1px}
+.doc-home.as-cards .ar-chips{margin-bottom:0}
+.doc-home.as-cards .ar-note{margin-bottom:0}
+.tbl.archive.pv.etc .hd,.tbl.archive.pv.etc .rw{grid-template-columns:104px calc(450.8px + var(--d)) 86px 150px 120px 86px 176px 110px;column-gap:8px}
+.tbl.archive.pv.etc .rw .ct{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbl.archive.pv.etc .rw .ct .research-prefix{font-weight:600}
+.tbl.archive.pv.etc .rw .ct .nil{color:#c4c4c4}
+.tbl.archive.pv.etc .rw .stc{font-size:15px}
+.tbl.archive.pv .rw.sel{background:var(--table-selected)}
+/* the archive's own page is 참고사이트 alone: its title with the number of sites, the search box at the right */
+.arch .arch-title .rep-n{margin-left:10px;font-weight:600;color:#c4c4c4}
+.arch .ar-pv.sites .ar-top{margin-bottom:46px;min-height:38px}

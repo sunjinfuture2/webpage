@@ -24,7 +24,7 @@ function schExpModel(it){ const tab=archTabOf(it), p=PROJECTS[it.proj], own=type
   const md=modDate(it), rev=(md?localDate(md.toISOString()):'')||it.date||TODAY, rows=[], add=(k,v)=>{v=String(v==null?'':v).replace(/\s+/g,' ').trim(); if(v)rows.push([k,v]);};
   const D=d=>d?dateDot(d):'', range=(a,b)=>a?(b&&b>a?D(a)+' ~ '+D(b):D(a)):'', sections=[];
   if(it.type==='meeting'){ const mp=meetParts(it); add('사업명',p?p.full:''); add('일자 · 장소',[range(it.date,itemEnd(it)),meetTimeTxt(mp.time),mp.place].filter(Boolean).join(' · ')); add('주요안건',mp.agenda); add('협력업체',it.partner); add('참석자 (선진)',names(it.people)); add('상대 참여자',mp.guests);
-    add(ACT,(it.actions||[]).map(id=>item(id)).filter(Boolean).map(x=>oneLine(x.title)).join(', ')); add('리서치',(it.research||[]).map(id=>item(id)).filter(Boolean).map(x=>oneLine(x.title)).join(', ')); add('URL',it.url); }
+    add(ACT,(it.actions||[]).map(id=>item(id)).filter(Boolean).map(x=>oneLine(x.title)).join(', ')); add('자료실',(it.research||[]).map(id=>item(id)).filter(Boolean).map(x=>oneLine(x.title)).join(', ')); add('URL',it.url); }
   else if(own){ const m=schModel(it.proj), t=m.byId.get(it.task), r=m.res.tasks[t.id], g=m.phases.find(x=>x.code===t.phase), ms=t.kind==='milestone';
     add('사업명',p?p.full:''); add('WBS',schNo(t)); add('개발 단계',g?schPhaseLabel(g):''); add('예상 기한',ms?D(r.start):range(r.start,r.finish)); add('관리일정',ms?D(t.plannedStart):range(t.plannedStart,t.plannedFinish)); add('실제 기한',range(t.actualStart,t.actualFinish));
     add('상태',schStatus(t)); add('중요도',priTxt[schPri(m,t)]); add('담당자',names(schPeople(t))||'미지정'); add('마일스톤',ms?'예':''); add('운영개시 여유',r.slack===null?'':r.slack+'일'); add('완료 기준',t.criteria); add('조건 · 확약',t.conditions); add('증빙',t.evidence); add('URL',t.url);
