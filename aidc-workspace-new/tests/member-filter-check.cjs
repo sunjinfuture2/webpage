@@ -49,7 +49,7 @@ assert.equal(await p.evaluate(()=>!!popEl),true);
 const beforeTop=await p.evaluate(()=>parseFloat(popEl.style.top));
 await p.evaluate(()=>document.querySelector('#qa-scroll').scrollTop=50);await p.waitForTimeout(150);
 assert.equal(await p.evaluate(()=>!!popEl),true);
-assert.equal(await p.evaluate(()=>parseFloat(popEl.style.top)),beforeTop-50);
+assert.ok(Math.abs(await p.evaluate(()=>parseFloat(popEl.style.top))-(beforeTop-50))<0.01);   // (a place that is not a whole number: 74.3906 - 50 is 24.390600000000006 in floating point)
 console.log('PASS own menu scrolling stays open; popup remains attached to scrolling anchor');
 assert.deepEqual(errors,[]);
 await browser.close();console.log('ALL FOCUSED CHECKS PASSED');

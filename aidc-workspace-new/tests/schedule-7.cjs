@@ -52,16 +52,20 @@ const V2 = 'http://127.0.0.1:8787/?v=2';
 
   console.log('— research, tags of filters');
   await ev(() => go('main')); await sleep(500);
-  const rp = await ev(() => [...document.querySelectorAll('#sec-research .sch-filters [data-rpick]')].map(e => e.dataset.rpick));
-  check('research: a picker for tags, none for the project', rp[0] === 'tag' && !rp.includes('proj'), rp);
-  await a.click('#sec-research [data-rpick="tag"]'); await sleep(250);
+  // (fifty-seventh round) what was 리서치 is the tab 기타 of 자료실: no pickers, the column 구분 of its table lists the tags and filters
+  await ev(() => { schViewSet('res', 'table'); S.archTab = schDocEtc(); S.q.research = ''; SCH_ARCH.col = {}; SCH_ARCH.sort = { k: '', dir: 1 }; refreshSec('research'); }); await sleep(300);
+  const rp = await ev(() => ({ picks: document.querySelectorAll('#sec-research [data-rpick]').length, cols: [...document.querySelectorAll('#sec-research .doc-home .tbl.archive .hd [data-arcol]')].map(e => e.dataset.arcol) }));
+  check('자료실 › 기타: no pickers; the table begins with the column 구분, none for the project', rp.picks === 0 && rp.cols[0] === 'cat' && !rp.cols.includes('proj'), rp);
+  await a.click('#sec-research [data-arcol="cat"]'); await sleep(250);
   const tags = await ev(() => [...document.querySelectorAll('.pop .it')].map(e => e.textContent.trim()));
   await a.click('.pop .it:has-text("[ENERGY]")'); await sleep(400);
-  const rt = await ev(() => ({ chip: (document.querySelector('#sec-research .sch-chiprow .sch-chip') || {}).textContent, titles: [...document.querySelectorAll('#page-main .rcard .tt')].map(e => e.textContent.trim().split('\n')[0]) }));
-  check('the tags written in front of titles are found ([REF], [ENERGY] …) and filter the cards', tags[0] === '전체 구분' && tags.some(t => t.startsWith('[REF]')) && tags.some(t => t.startsWith('[ENERGY]')) && tags[tags.length - 1].startsWith('구분 없음') && /구분: \[ENERGY\]/.test(rt.chip || '') && rt.titles.length >= 2 && rt.titles.every(t => t.toUpperCase().startsWith('[ENERGY]')), { tags, rt }); await ev(() => closePop());   // the list of 구분 stays open (several can be ticked)
+  const rt = await ev(() => ({ chip: (document.querySelector('#sec-research .sch-chiprow .sch-chip') || {}).textContent, cats: [...document.querySelectorAll('#page-main .doc-home .tbl.archive .rw .ct')].map(e => e.textContent.trim()) }));
+  await ev(() => { schViewSet('res', 'cards'); refreshSec('research'); }); await sleep(300);
+  rt.titles = await ev(() => [...document.querySelectorAll('#page-main .rcard .tt')].map(e => e.textContent.trim().split('\n')[0]));
+  check('the tags written in front of titles are found ([REF], [ENERGY] …) and filter the rows, and the cards with them', tags[0] === '전체 구분' && tags.some(t => t.startsWith('[REF]')) && tags.some(t => t.startsWith('[ENERGY]')) && tags[tags.length - 1].startsWith('구분 없음') && /구분: \[ENERGY\]/.test(rt.chip || '') && rt.cats.length >= 2 && rt.cats.every(t => t.toUpperCase().includes('[ENERGY]')) && rt.titles.length === rt.cats.length && rt.titles.every(t => t.toUpperCase().startsWith('[ENERGY]')), { tags, rt }); await ev(() => closePop());
   const chipY = await ev(() => { const c = document.querySelector('#sec-research .sch-chip'); return { pt: getComputedStyle(c).paddingTop, h: c.offsetHeight }; });
   check('the word of a tag sits 1 lower (the tag itself stays 20 high)', chipY.pt === '2px' && chipY.h === 20, chipY);
-  await a.click('#sec-research .sch-chip'); await sleep(300);
+  await a.click('#sec-research .sch-chip'); await sleep(300); await a.mouse.move(5, 400); await sleep(250);   // the tags stand right above the cards now: the pointer would rest on the first card, which lifts under it
   const grid = async () => ev(() => { const g = document.querySelector('.page.on .rgrid'), cards = [...g.querySelectorAll('.rcard')], r0 = cards[0].getBoundingClientRect(), r1 = cards[1].getBoundingClientRect(), gr = g.getBoundingClientRect(), row = cards.filter(c => Math.abs(c.getBoundingClientRect().top - r0.top) < 2), last = row[row.length - 1].getBoundingClientRect(), z = LAYOUT.zoom || 1; return { w: Math.round(r0.width / z * 10) / 10, gap: Math.round((r1.left - r0.right) / z * 10) / 10, cols: row.length, flush: Math.round((gr.right - last.right) / z), n: cards.length }; });
   const g1 = await grid(); await a.setViewportSize({ width: 1700, height: 1000 }); await sleep(700); await ev(() => render(true)); await sleep(300); const g2 = await grid(); await a.setViewportSize({ width: 1920, height: 1080 }); await sleep(700); await ev(() => render(true)); await sleep(300);
   check('research cards share the width: never under 210.3, the gap stays, the row ends at the edge', g1.w >= 210.2 && g1.gap === 15 && Math.abs(g1.flush) <= 1 && g2.w >= 210.2 && g2.gap === 15 && Math.abs(g2.flush) <= 1 && g1.n === g1.cols * 2, { g1, g2 });

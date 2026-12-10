@@ -42,6 +42,9 @@ const V2 = 'http://127.0.0.1:8787/?v=2', V1 = 'http://127.0.0.1:8787/?v=1', PHON
   await more.tap();
   const rs = await ev(() => { const c = [...document.querySelectorAll('.page.on #sec-research .rcard')].map(x => x.getBoundingClientRect()); return { n: c.length, w: c[0] && Math.round(c[0].width), oneCol: c.length < 2 || Math.round(c[1].left) === Math.round(c[0].left) }; });
   check('research cards stand one below the other, as wide as the screen allows', rs.n > 0 && rs.w === 358 && rs.oneCol, rs);
+  // (fifty-seventh round) the section is 자료실: the archive's tabs above the cards
+  const dtab = await ev(() => { const t = document.querySelector('.page.on #sec-research .doc-home .tabs'), r = t.getBoundingClientRect(), li = [...t.querySelectorAll('li')].map(x => x.getBoundingClientRect()); return { n: li.length, want: ARCH_TABS.length, in: r.left >= -0.5 && r.right <= innerWidth + 0.5 && li.every(x => x.left >= -0.5 && x.right <= innerWidth + 0.5), title: document.querySelector('.page.on #sec-research .sec-title').textContent.trim().slice(0, 3) }; });
+  check('자료실 on a phone: its tabs stand inside the screen above the cards', dtab.title === '자료실' && dtab.n === dtab.want && dtab.in, dtab);
 
   console.log('— a project page');
   await ev(() => go('project:pangyo')); await a.waitForFunction(() => schReady('pangyo'), null, { timeout: 20000 }); await sleep(800);
@@ -73,13 +76,13 @@ const V2 = 'http://127.0.0.1:8787/?v=2', V1 = 'http://127.0.0.1:8787/?v=1', PHON
   await a.tap('#panel-pin [data-ed="cancel"]'); await sleep(700); await a.tap('#panel-close'); await sleep(600);
   check('the » of the top bar closes it', await ev(() => !S.panel && !document.querySelector('#panel').classList.contains('on')));
 
-  console.log('— the archive and my page');
+  console.log('— 참고사이트 and my page');
   await ev(() => go('archive')); await sleep(800);
-  const ar = await fits('#content'), ar2 = await ev(() => { const v = [...document.querySelectorAll('#arch-pw [data-arview]')].map(b => b.getBoundingClientRect()), q = document.querySelector('#arch-pw .ar-top .srch').getBoundingClientRect(); return { oneLine: v.every(r => r.height < 44), searchBelow: q.top >= v[0].bottom - 1, searchW: Math.round(q.width) }; });
-  await ev(() => document.querySelector('#arch-pw [data-arview="sites"]').click()); await sleep(500);
+  // (fifty-seventh round) the archive's page is 참고사이트 alone: no views to choose, the search below the title
+  const ar = await fits('#content'), ar2 = await ev(() => { const t = document.querySelector('#arch-pw .arch-title').getBoundingClientRect(), q = document.querySelector('#arch-pw .ar-top .srch').getBoundingClientRect(); return { views: document.querySelectorAll('#arch-pw [data-arview]').length, docs: document.querySelectorAll('#arch-pw .tbl.archive, #arch-pw .tabs').length, searchBelow: q.top >= t.bottom - 1, searchW: Math.round(q.width) }; });
   const ar3 = await ev(() => { const c = [...document.querySelectorAll('#arch-pw .asec .acard')].slice(0, 3).map(x => x.getBoundingClientRect()); return { n: c.length, two: c.length > 1 && Math.round(c[1].top) === Math.round(c[0].top) && c[1].left > c[0].right, w: Math.round(c[0].width), third: c.length < 3 || c[2].top > c[0].bottom - 1 }; });
-  check('the archive: its two views on one line with the search below them, site cards two to a row', ar.over <= 0 && ar2.oneLine && ar2.searchBelow && ar2.searchW >= 340 && ar3.two && ar3.w > 150 && ar3.third, { ar, ar2, ar3 });
-  await ev(() => { document.querySelector('#arch-pw [data-arview="docs"]').click(); go('main'); openModal('account'); }); await sleep(900);
+  check('참고사이트: the search below the title, as wide as the screen; site cards two to a row; no documents there', ar.over <= 0 && ar2.views === 0 && ar2.docs === 0 && ar2.searchBelow && ar2.searchW >= 340 && ar3.two && ar3.w > 150 && ar3.third, { ar, ar2, ar3 });
+  await ev(() => { go('main'); openModal('account'); }); await sleep(900);
   const my = await ev(() => { const m = document.querySelector('.modal').getBoundingClientRect(), n = document.querySelector('.modal .mnav').getBoundingClientRect(), b = document.querySelector('.modal .mbody').getBoundingClientRect(); return { modal: [Math.round(m.left), Math.round(m.top), Math.round(m.width), Math.round(m.height)], navAbove: n.bottom <= b.top + 1, bodyW: Math.round(b.width), over: [...document.querySelectorAll('.modal .mbody *')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.right > 391; }).length }; });
   check('my page takes the whole screen, its menu above what it shows', my.modal.join() === '0,0,390,844' && my.navAbove && my.bodyW === 390 && my.over === 0, my);
   await ev(() => closeModal()); await sleep(400);

@@ -3,7 +3,7 @@
 // the small thread window, and the plugin that keeps the markers in place while editing.
 import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
-import { el, openBox } from './ui.js';
+import { el, openBox, place } from './ui.js';
 import { ctx } from './host.js';
 
 const all = itemId => { try { return (ctx.comments && itemId ? ctx.comments(itemId) : []) || []; } catch { return []; } };
@@ -28,7 +28,8 @@ export function openThread(itemId, blockId, rect, opt = {}) {
       open.length && ctx.resolveComments ? el('button', { type: 'button', class: 'nb-btn', text: '해결', title: '이 블록의 댓글을 해결됨으로 표시', onclick: e => { e.preventDefault(); ctx.resolveComments(itemId, blockId, true); changed(); if (api) api.close('ok'); } }) : null,
       done ? el('button', { type: 'button', class: 'nb-btn', text: showDone ? '해결된 댓글 숨기기' : `해결된 댓글 ${done}개 보기`, onclick: e => { e.preventDefault(); showDone = !showDone; draw(); } }) : null,
       done && showDone && ctx.resolveComments ? el('button', { type: 'button', class: 'nb-btn', text: '다시 열기', onclick: e => { e.preventDefault(); ctx.resolveComments(itemId, blockId, false); changed(); } }) : null);
-    box.append(inp, foot); setTimeout(() => { if (box.isConnected) inp.focus(); }, 0); }
+    box.append(inp, foot); setTimeout(() => { if (box.isConnected) inp.focus(); }, 0);
+    if (api && rect && api.el.isConnected) place(api.el, rect); }   // the window is placed again once its comments are in: it was placed while empty and ran off the screen below a block near the foot of the window
   api = openBox(box, { rect, cls: 'nb-cbox', label: '블록 댓글', onClose: opt.onClose }); draw(); return api;
 }
 const badge = (n, label, onClick) => { const b = el('button', { type: 'button', class: 'nb-cbadge', contenteditable: 'false', 'aria-label': `댓글 ${n}개 보기: ${label || '블록'}`, title: `댓글 ${n}개` }, el('span', { 'aria-hidden': 'true', text: '💬' }), el('b', { text: String(n) }));

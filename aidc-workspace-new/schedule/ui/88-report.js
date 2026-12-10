@@ -119,7 +119,7 @@ function schRepSyncSharedInput(e){
   if(table){const row=document.createElement('div');row.className='r';row.innerHTML='<b class="editable" contenteditable="true" data-k="rows:'+i+':0" data-ph="구분">'+esc(REP_SHARED_FIELDS[group].row)+'</b><span class="editable" contenteditable="true" data-k="rows:'+i+':1" data-ph="내용">'+esc(trimmed)+'</span><button class="rx" data-repdel="rows:'+i+'" title="이 줄 삭제" aria-label="이 줄 삭제">✕</button>';const add=table.querySelector('[data-repadd="rows"]');table.insertBefore(row,add);}
  }
  root.querySelectorAll('[contenteditable="true"][data-k]').forEach(other=>{
-  if(other!==el&&schRepSharedField(h,other.dataset.k,root)===group)other.textContent=value;
+  if(other!==el&&schRepSharedField(h,other.dataset.k,root)===group)other.textContent=trimmed?value:'';   // an emptied field is a line break to the browser: the fields that follow it are empty then (and show their grey hint), not a break
  });
 }
 document.addEventListener('input',schRepSyncSharedInput);

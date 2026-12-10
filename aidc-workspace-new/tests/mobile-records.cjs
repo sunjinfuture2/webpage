@@ -1,6 +1,7 @@
 // Regression for horizontally clipped record lists. Check each actual row and its text, including after a partial redraw.
 const { chromium, newUser, check, done } = require('./h.cjs');
 const url = 'http://127.0.0.1:8787/?v=2#page=project&proj=pangyo';
+const DOCS = '.doc-home .tbl.archive';
 
 async function inspectTable(page, selector, allowEmpty=false) {
   const table = page.locator(selector).first();
@@ -43,25 +44,29 @@ async function flow(browser, width, height) {
     problems.push(...issues.map(issue=>s+' '+issue));
   };
   await page.waitForFunction(()=>schReady('pangyo'));
+  // (fifty-seventh round) the section that was 리서치 is 자료실: its table is the archive's (.doc-home .tbl.archive), its pager .pg-arch
   await on('[data-vt="res:table"]').tap();
-  await inspect('.vt-res');
+  await inspect(DOCS);
   const tools=await on('.sec-title:has([data-vt="res:table"])').evaluate(h=>['.plus-btn','.lib','[data-vt="res:cards"]','[data-vt="res:table"]','.srch.box'].every(sel=>{
     const r=h.querySelector(sel).getBoundingClientRect();return r.width>0 && r.left>=0 && r.right<=innerWidth+1;
   }));
   check(width+' research controls fit',tools);
   const search=on('input[data-q="research"]');
   await search.fill('ZZZ_자료가없는검색어_123');
-  await on('.vt-res > .none').waitFor();
-  check(width+' empty research search stays readable',await on('.vt-res > .none').isVisible());
+  await on(DOCS+' > .none').waitFor();
+  check(width+' empty research search stays readable',await on(DOCS+' > .none').isVisible());
   await search.fill('');
-  await on('.vt-res .rw').first().waitFor();
-  await inspect('.vt-res');
-  const nextPage=on('.pg-res [data-pg="next"]:enabled');
+  await on(DOCS+' .rw').first().waitFor();
+  await inspect(DOCS);
+  await page.evaluate(()=>{S.archTab=schDocEtc();S.archPage=1;refreshSec('research');});   // 기타: what was 리서치 first, with the columns 구분 and 상태, and enough rows for a second page
+  await on(DOCS+'.etc .rw').first().waitFor();
+  await inspect(DOCS);
+  const nextPage=on('.pg-arch [data-pg="next"]:enabled');
   if(await nextPage.count()){
-    const firstId=await on('.vt-res .rw').first().getAttribute('data-open');
+    const firstId=await on(DOCS+' .rw').first().getAttribute('data-open');
     await nextPage.tap();
-    check(width+' research pagination opens a different page of readable rows',firstId!==await on('.vt-res .rw').first().getAttribute('data-open'));
-    await inspect('.vt-res');
+    check(width+' research pagination opens a different page of readable rows',firstId!==await on(DOCS+' .rw').first().getAttribute('data-open'));
+    await inspect(DOCS);
   }
   await on('[data-vt="meet:table"]').tap();
   await inspect('.vt-meet');
@@ -116,7 +121,11 @@ async function flow(browser, width, height) {
   await page.evaluate(()=>go('main'));
   await on('[data-vt="proj:table"]').tap();
   await inspect('.vt-rep');
-  await inspect('.vt-res');
+  await inspect(DOCS);
+  await on(DOCS+' .mob-column-toggle').tap();
+  await on(DOCS+' [data-arcol="who"]').tap();
+  check(width+' archive sort and filter controls work',await page.locator('.pop .it').first().isVisible());
+  await page.evaluate(()=>closePop());
   await inspect('.tbl.partners');
   const partnerTable=on('.tbl.partners'), partnerRow=partnerTable.locator('.rw').first();
   await partnerTable.locator('.mob-column-toggle').tap();
@@ -138,22 +147,16 @@ async function flow(browser, width, height) {
   const pj=on('.vt-rep .rw').first(), dest=(await pj.getAttribute('data-go')).split(':')[1];
   await pj.locator('.mob-record-title').press('Enter');
   await page.waitForFunction(pid=>S.page==='project'&&S.proj===pid,dest);
-  await page.evaluate(()=>go('archive'));
-  await on('[data-arview="docs"]').tap();
+  await page.evaluate(()=>go('archive'));   // 참고사이트 alone since the fifty-seventh round: the documents' table is looked at on the main page above
   check(width+' workspace archive clears the project-only partner filter',await page.evaluate(()=>S.partnerProject===''));
-  await inspect('.tbl.archive',true);
   await inspect('.tbl.partners');
-  await on('.tbl.archive .mob-column-toggle').tap();
-  await on('[data-arcol="who"]').tap();
-  check(width+' archive sort and filter controls work',await page.locator('.pop .it').first().isVisible());
-  await page.evaluate(()=>closePop());
   // A real title without word boundaries must wrap even at the smallest device width.
   const longName=await page.evaluate(()=>{
     const fixture=document.createElement('div');document.querySelector('.page.on .pw').append(fixture);
     const title='판교AIDC'.repeat(40);
-    fixture.innerHTML=schResTable([{id:'ui-long-name',title,type:'research',url:'https://example.org/schedule',people:[],date:'2026-11-02'}]);
+    fixture.innerHTML='<div class="tbl archive pv etc"><div class="hd">'+['구분','제목','상태','담당자','기한','중요도','최종수정일자','URL'].map(t=>'<span><em>'+t+'</em></span>').join('')+'</div>'+schDocRow({id:'ui-long-name',title,type:'research',url:'https://example.org/schedule',people:[],date:'2026-11-02'},'',true)+'</div>';
     schMobTables(fixture);
-    const node=fixture.querySelector('.mob-record-title .e'), range=document.createRange();
+    const node=fixture.querySelector('.mob-record-title .tx'), range=document.createRange();
     range.selectNodeContents(node);const lines=[...range.getClientRects()], parent=node.closest('.mob-record-title').getBoundingClientRect();
     const wraps=node.textContent===title && lines.length>1 && lines.every(r=>r.right<=parent.right+1) &&
       fixture.querySelector('.mob-record-details a[href="https://example.org/schedule"]');
@@ -162,7 +165,7 @@ async function flow(browser, width, height) {
   check(width+' unbroken long title wraps in full',longName);
   if(width===360){
     const admin=await page.evaluate(()=>canAdmin());
-    for(const key of ['members','teamspace','updates',...(admin?['security','audit','analytics']:[])]){
+    for(const key of ['members','updates',...(admin?['security','audit','analytics']:[])]){   // (the team-space tab was taken out on 2026-12-02)
       await page.evaluate(k=>mpOpen('settings.'+k),key);
       const dim=await page.locator('#mbody').evaluate(b=>[b.clientWidth,b.scrollWidth,mpKey()]);
       check('settings '+key+' fits its phone pane',dim[2]==='settings.'+key && dim[1]<=dim[0]+1,dim);
@@ -181,8 +184,8 @@ async function flow(browser, width, height) {
     await page.locator('.page.on [data-vt="res:table"]').click();
     for(const w of [1440,768]){
       await page.setViewportSize({width:w,height:960});
-      const grid=await page.locator('.page.on .vt-res .rw').first().evaluate(r=>[getComputedStyle(r).display,r.children.length,document.documentElement.classList.contains('mob')]);
-      check('desktop table at '+w,grid[0]==='grid' && grid[1]===7 && !grid[2],grid);
+      const grid=await page.locator('.page.on '+DOCS+' .rw').first().evaluate(r=>[getComputedStyle(r).display,r.children.length,document.documentElement.classList.contains('mob')]);
+      check('desktop table at '+w,grid[0]==='grid' && grid[1]===6 && !grid[2],grid);   // a tab other than 기타: the archive's six columns
     }
     check('desktop has no application errors',!errs.length,errs);
     await ctx.close();

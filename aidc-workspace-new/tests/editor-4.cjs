@@ -11,7 +11,8 @@ const sfx = Date.now().toString(36).slice(-5);
   const html = () => ev(() => NB[S.panel || S.full].inst.getHTML());
   const fresh = async title => { const id = await ev(t => { const it = newItem('research'); it.title = t; openPanel(it.id); return it.id; }, title || ('검수 ' + sfx)); await sleep(350); await p.click('#panel-pin .ProseMirror'); await sleep(80); return id; };
   const set = async h => { await ev(x => { const e = NB[S.panel].inst.editor; e.commands.setContent(x); e.commands.focus('end'); }, h); await sleep(150); };
-  const menuPick = async label => { await p.click(`.nb-pop .nb-it:has(b:text-is("${label}"))`); await sleep(200); };
+  // the block menu keeps the less used entries under 더보기 since 2026-11-30 ("Simplify block menu"): an entry that is not in the open menu is looked for there
+  const menuPick = async label => { const it = `.nb-pop .nb-it:has(b:text-is("${label}"))`, more = '.nb-pop .nb-it:has(b:text-is("더보기"))'; await p.locator('.nb-pop .nb-it').first().waitFor({ state: 'visible', timeout: 5000 }).catch(() => { }); if (!(await p.locator(it).count()) && await p.locator(more).count()) { await p.click(more); await sleep(200); } await p.click(it); await sleep(200); };
   const slash = async (word, label) => { await kb.type('/'); await sleep(120); await kb.type(word); await sleep(250); if (label) await menuPick(label); else await kb.press('Enter'); await sleep(250); };
 
   console.log('— code: language and colours');

@@ -147,7 +147,7 @@ const sfx = Date.now().toString(36).slice(-5);
   check('the count is a small bubble with a pointer; only today\'s is dark grey, the others pale; a clicked day is not painted black', bd.today === 'rgb(79, 79, 79)' && bd.other === 'rgb(221, 221, 221)' && parseFloat(bd.ptr) > 3 && sel && sel.bg === 'rgba(0, 0, 0, 0)' && sel.col !== 'rgb(255, 255, 255)', { bd, sel });
   await ev(a, () => go('main')); await sleep(900);
   const mn = await ev(a, () => ({ tbl: !!document.querySelector('#page-main .tbl.sch-list.sch-all'), head: [...document.querySelectorAll('#page-main .tbl.sch-list.sch-all .hd span')].map(x => x.textContent.trim()), tasks: schMainRows().filter(r => /^wt-/.test(r.id)).length, all: schModel('pangyo').plan.tasks.length, legend: [...document.querySelectorAll('#page-main .cal .legend span')].map(x => x.textContent.trim()) }));
-  check('main page: the combined action table with only the Pangyo tasks that are under way or due soon', mn.tbl && mn.head.join() === '프로젝트,WBS,업무명,시작일,완료일,중요도,상태,담당자,기한,URL' && mn.tasks > 5 && mn.tasks < 60 && mn.all === 233 && mn.legend.join() === '미팅,리서치', mn);
+  check('main page: the combined action table with only the Pangyo tasks that are under way or due soon', mn.tbl && mn.head.join() === '프로젝트,WBS,업무명,시작일,완료일,중요도,상태,담당자,기한,URL' && mn.tasks > 5 && mn.tasks < 60 && mn.all === 233 && mn.legend.join() === '미팅,자료실', mn);
 
   console.log('— backup and scenarios');
   await goP(a);

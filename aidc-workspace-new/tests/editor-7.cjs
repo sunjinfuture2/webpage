@@ -9,7 +9,7 @@ const sfx = Date.now().toString(36).slice(-5);
   const ev = (f, a) => p.evaluate(f, a);
   const html = () => ev(() => NB[S.panel].inst.getHTML().replace(/ data-id="[^"]*"/g, ''));
   const text = () => ev(() => NB[S.panel].inst.editor.state.doc.textBetween(0, NB[S.panel].inst.editor.state.doc.content.size, '\n'));
-  const menuPick = async label => { await p.click(`.nb-pop .nb-it:has(b:text-is("${label}"))`); await sleep(220); };
+  const menuPick = async label => { const it = `.nb-pop .nb-it:has(b:text-is("${label}"))`, more = '.nb-pop .nb-it:has(b:text-is("더보기"))'; await p.locator('.nb-pop .nb-it').first().waitFor({ state: 'visible', timeout: 5000 }).catch(() => { }); if (!(await p.locator(it).count()) && await p.locator(more).count()) { await p.click(more); await sleep(200); } await p.click(it); await sleep(220); };   // less used entries of the block menu are under 더보기 (2026-11-30)
   const sel = async (from, to) => { await ev(([a, b]) => { NB[S.panel].inst.editor.chain().focus().setTextSelection({ from: a, to: b == null ? a : b }).run(); }, [from, to]); await p.waitForFunction(() => NB[S.panel].inst.editor.view.hasFocus()); await sleep(60); };
   const find = (s, nth) => ev(([x, n]) => { const d = NB[S.panel].inst.editor.state.doc; let hit = -1, k = 0; d.descendants((node, pos) => { if (hit >= 0 || !node.isTextblock) return hit < 0; const i = node.textContent.indexOf(x); if (i >= 0 && k++ === (n || 0)) hit = pos + 1 + i; return false; }); return hit; }, [s, nth]);
   const today = await ev(() => TODAY);

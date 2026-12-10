@@ -58,7 +58,7 @@ const V2 = 'http://127.0.0.1:8787/?v=2', V1 = 'http://127.0.0.1:8787/?v=1';
   const lift = async sel => { const ok = await ev(q => { const e = document.querySelector(q); if (!e) return false; e.scrollIntoView({ block: 'center' }); return true; }, sel); if (!ok) return null; await sleep(250); await a.hover(sel); await sleep(320);
     return ev(q => { const e = document.querySelector(q), r = e.getBoundingClientRect(); let p = e.parentElement, clip = null; while (p && p !== document.body) { const o = getComputedStyle(p); if (/hidden|auto|scroll|clip/.test(o.overflowY + o.overflowX)) { clip = p.getBoundingClientRect(); break; } p = p.parentElement; } return { tr: getComputedStyle(e).translate, cut: !!clip && r.top < clip.top - 0.5 }; }, sel); };
   const l1 = await lift('#page-main .pcard'), l2 = await lift('#page-main .rcard'); await a.mouse.move(5, 400);
-  await ev(() => go('archive')); await sleep(700); await a.click('#arch-pw [data-arview="sites"]'); await sleep(500); const l3 = await lift('#ar-body .acard'); await a.mouse.move(5, 400);
+  await ev(() => go('archive')); await sleep(900); const l3 = await lift('#ar-body .acard'); await a.mouse.move(5, 400);
   check('cards rise 2 under the pointer (project, research, reference site) and are not cut by what holds them', [l1, l2, l3].every(x => x && /^0px -2px$/.test(x.tr) && !x.cut), { l1, l2, l3 });
   await ev(() => go('main')); await sleep(800);
   const pg = await ev(() => { const b = document.querySelector('.page.on #sec-partners .pager button[data-pg="2"]'); if (!b) return null; b.scrollIntoView({ block: 'center' }); b.click(); return true; }); await sleep(40);

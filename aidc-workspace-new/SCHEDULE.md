@@ -1749,8 +1749,6 @@ the plan was said first and taken as it stood ("그대로 진행"), with one wor
   The `?v=1` page keeps 리서치 and its old section. Left as they were: the editor's menu hint and its template "리서치 메모"
   (editor/ — its suites would have to be run).
 - Looked at in a browser: 1920 wide (cards, table, 기타, a search, column menus and tags, both +, pages, a note's page), a project
-  page, the page 참고사이트, dark mode, a phone. tests/schedule-16.cjs has one check for it (not run). **The older suites still
-  describe the section 리서치 and the archive's two views** (about seventy lines in schedule-1, 5–11, 14–16, mobile-1 and four
-  single checks: `[data-rpick]`, `S.rf`, `.vt-res`, `#arch-pw [data-arview]`, the word 리서치) — they were NOT rewritten blind;
-  bring them in step when the owner asks for a regression run.
+  page, the page 참고사이트, dark mode, a phone. The older suites were brought in step on the day the owner asked for a
+  regression run (the next section).
 

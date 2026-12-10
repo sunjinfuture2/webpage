@@ -6,7 +6,8 @@ const sfx = Date.now().toString(36).slice(-5);
   const A = await newUser(browser, 'EDJ', '이력 검수'); const B = await newUser(browser, 'EDK', '둘째 이력'); const p = A.page, q = B.page; const kb = p.keyboard;
   const ev = (f, a) => p.evaluate(f, a); const evB = (f, a) => q.evaluate(f, a);
   const doc = () => ev(() => NB[S.panel || S.full].inst.editor.state.doc.toString());
-  const menuPick = async (label, pg) => { await (pg || p).click(`.nb-pop .nb-it:has(b:text-is("${label}"))`); await sleep(220); };
+  // the block menu keeps the less used entries under 더보기 since 2026-11-30 ("Simplify block menu"): an entry that is not in the open menu is looked for there
+  const menuPick = async (label, pg) => { const P = pg || p, it = `.nb-pop .nb-it:has(b:text-is("${label}"))`, more = '.nb-pop .nb-it:has(b:text-is("더보기"))'; await P.locator('.nb-pop .nb-it').first().waitFor({ state: 'visible', timeout: 5000 }).catch(() => { }); if (!(await P.locator(it).count()) && await P.locator(more).count()) { await P.click(more); await sleep(200); } await P.click(it); await sleep(220); };
   const make = async (title, html, type) => { const id = await ev(([t, ty]) => { const it = newItem(ty || 'research'); it.title = t; openPanel(it.id); return it.id; }, [title, type]); await sleep(350);
     await ev(x => { const e = NB[S.panel].inst.editor; e.commands.setContent(x); e.commands.focus('end'); }, html); await sleep(150); await p.click('#panel-pin [data-ed="publish"]'); await sleep(900); return id; };
   const editSave = async (pg, id, text) => { await pg.evaluate(i => openPanel(i), id); await sleep(350); await pg.click('#panel-pin [data-ed="edit"]'); await sleep(450); await pg.locator('#panel-pin .ProseMirror').click(); await pg.keyboard.press('Control+End'); await pg.keyboard.type(text); await sleep(120); await pg.click('#panel-pin [data-ed="save"]'); await sleep(900); };

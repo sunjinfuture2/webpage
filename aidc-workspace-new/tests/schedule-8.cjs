@@ -39,8 +39,8 @@ function unzip(buf) { const out = {}; let p = buf.lastIndexOf(Buffer.from([0x50,
   check('breadcrumb of a research note: no project in front, the whole title', !!t1 && !/판교/.test(t1.crumbs) && /\[REF\] R8/.test(t1.crumbs) && /리서치 제목이/.test(t1.crumbs), t1 && t1.crumbs);
   await a.click('#panel-pin .itrail [data-trail]'); await sleep(500);
   check('a step of the trail leads back and the trail ends there', await ev(([m]) => S.panel === m && !S.trail.length && !document.querySelector('#panel-pin .itrail'), ids));
-  const rec = await ev(([m, old, r]) => { const rows = [...document.querySelectorAll('#sb-recent .item')].map(x => x.className.replace('item ', '') + ':' + x.textContent.trim()); const i = rows.findIndex(x => /^r0:리서치$/.test(x)); return { rows: rows.slice(0, 8), flat: i >= 0 && /r2 flat/.test(rows[i + 1]) && /\[REF\] R8.*리서치 제목이/.test(rows[i + 1]) }; }, ids);
-  check('recent items: research is a group of its own, the whole title', rec.flat, rec.rows);
+  const rec = await ev(([m, old, r]) => { const rows = [...document.querySelectorAll('#sb-recent .item')].map(x => x.className.replace('item ', '') + ':' + x.textContent.trim()); const i = rows.findIndex(x => /^r0:자료실$/.test(x)); return { rows: rows.slice(0, 8), flat: i >= 0 && /^r1:기타$/.test(rows[i + 1]) && /^r2[^:]*:\[REF\] R8.*리서치 제목이/.test(rows[i + 2]) }; }, ids);
+  check('recent items: what was research is a group of its own (자료실, its tab 기타 below), the whole title', rec.flat, rec.rows);
   // windows open where one is working
   await ev(() => closePanel(true)); await a.mouse.click(1500, 620); await sleep(100); await ev(() => askInput('시험', '', () => { })); await sleep(200);
   const ask = await ev(() => { const p = [...document.querySelectorAll('.pop')].find(x => x.querySelector('#ask-in')); const r = p.getBoundingClientRect(); p.remove(); return [Math.round(r.left), Math.round(r.top)]; });
@@ -106,7 +106,7 @@ function unzip(buf) { const out = {}; let p = buf.lastIndexOf(Buffer.from([0x50,
   check('the toast of a schedule change stays until it is closed', lk.keep, lk);
   for (const [sec, txt] of [['gate', '착공 승인'], ['proc', '수배전반'], ['evid', '전력 확약']]) { await ev(s => { SCHU.sec = s; schLowerRefresh(); }, sec); await sleep(300); await a.click('#sch-lower [data-sch="lowadd"]'); await sleep(300); await a.fill('#ask-in', txt); await a.keyboard.press('Enter'); await sleep(500);
     for (let i = 0; i < 2; i++) { const it = await a.$('.pop .sch-tm .it'); if (it) { await it.click(); await sleep(500); } } await ev(() => closePanel(true)); await sleep(300); }
-  for (const kind of ['action', 'meeting', 'research']) { await ev(k => document.querySelector('.new-' + k).click(), kind); await sleep(600); await a.click('#panel-pin .ititle'); await a.keyboard.type('시연 ' + kind + ' ' + sfx); await sleep(200); await a.click('#panel-pin [data-ed="publish"]'); await sleep(800); await ev(() => closePanel(true)); await sleep(300); }
+  for (const kind of ['action', 'meeting', 'research']) { await ev(k => { if (k === 'research') { S.archTab = schDocEtc(); refreshSec('research'); } document.querySelector('.new-' + k).click(); }, kind);   /* the + of 자료실 writes a note in the tab 기타 (the other tabs ask for a title and an address) */ await sleep(600); await a.click('#panel-pin .ititle'); await a.keyboard.type('시연 ' + kind + ' ' + sfx); await sleep(200); await a.click('#panel-pin [data-ed="publish"]'); await sleep(800); await ev(() => closePanel(true)); await sleep(300); }
   await flush(); await sleep(800);
   const np = await ev(p => { const m = schModel(p); return { gates: schGates(p, m).length, proc: m.plan.procurement.length, ev: schEvRows(p, 'commitmentReviews').length, act: liveItems('action', p).length, meet: liveItems('meeting', p).length, cards: document.querySelectorAll('.mcard').length, evLabel: (document.querySelector('#sch-lower .sf[data-k="evKind"]') || {}).textContent }; }, pid);
   check('a gate, a package, a record, an action, a meeting and a research note can be made in it', np.gates === 1 && np.proc === 1 && np.ev === 1 && np.act === 1 && np.meet === 1 && np.cards === 1 && /\(1\)/.test(np.evLabel || ''), np);
@@ -124,19 +124,14 @@ function unzip(buf) { const out = {}; let p = buf.lastIndexOf(Buffer.from([0x50,
     return { bar, all, done, chip, sorted: byName.slice().sort((x, y) => x.localeCompare(y, 'ko')).join() === byName.join(), h: [schCardImgH({}), schCardImgH({ img: 'x', imgR: 0.5 }), schCardImgH({ img: 'x', imgR: 2 }), schCardImgH({ img: 'x', imgR: 0.2 }), schCardImgH({ img: 'x' })] }; });
   check('project cards: six pickers (구분 · 추진 단계 · 위치 · 담당자 · 집중 추진 · 정렬); 추진 단계 keeps the ones of a stage and shows as a tag; 정렬 by name', pf.bar === 6 && pf.done.length >= 1 && pf.done.length < pf.all && pf.done.some(x => x.includes('인천 청라 AI 데이터센터')) && /추진 단계: 기초검토/.test(pf.chip || '') && pf.sorted, pf);
   check('a card\'s picture: 207.8 without one, by its shape with one, never over 296.2 nor under 150', pf.h.join() === '207.8,189.8,296.2,150,207.8', pf.h);
+  await ev(() => { S.archTab = schDocEtc(); S.q.research = ''; SCH_ARCH.col = {}; schViewSet('res', 'cards'); refreshSec('research'); }); await sleep(300);   // (fifty-seventh round) what was 리서치 stands in the tab 기타 of 자료실
   const rs = await ev(([m, old, r]) => { const el = document.querySelector(`#page-main .rcard[data-open="${r}"] .tt`); const cs=el && getComputedStyle(el), title=el?.querySelector('.research-title-text'), prefix=el?.querySelector('.research-prefix');
     const lines=cs?Math.round(el.getBoundingClientRect().height/parseFloat(cs.lineHeight)):0, tag=prefix?.textContent||'';
-    const inline=prefix && title && prefix.parentElement===title.parentElement && getComputedStyle(prefix).display==='inline' && cs.webkitLineClamp==='3'; const picks = [...document.querySelectorAll('#sec-research .sch-filters .sf')].map(x => x.dataset.rpick);
-    const before = document.querySelectorAll('#page-main .rcard').length; S.rf = { when: 'range', from: TODAY, to: TODAY }; refreshSec('research'); const inR = [...document.querySelectorAll('#page-main .rcard')].map(x => x.dataset.open), chip = (document.querySelector('#sec-research [data-rchip="when"]') || {}).textContent; S.rf = { when: 'range', from: '2020-01-01', to: '2020-01-02' }; refreshSec('research'); const none = document.querySelectorAll('#page-main .rcard').length; S.rf = {}; refreshSec('research');
-    return { tag, lines, inline, picks, inR: inR.includes(r), chip, none, before }; }, ids);
+    const inline=prefix && title && prefix.parentElement===title.parentElement && getComputedStyle(prefix).display==='inline' && cs.webkitLineClamp==='3';
+    return { tag, lines, inline, picks: document.querySelectorAll('#sec-research [data-rpick], #sec-research .sch-filters.res').length, tabs: [...document.querySelectorAll('#sec-research .doc-home .tabs li')].map(x => x.textContent).join() }; }, ids);
   check('research card: the category prefix, then the title (two lines at most since 2026-11-27)', rs.tag === '[REF]' && rs.lines <= 3 && rs.lines >= 1, rs);
-  // (the finish of a period carries its year only when it is another one than the start's: schDto, twentieth round)
-  check('research: no sort picker; a period of one\'s own keeps what lies in it and shows as a tag', rs.picks.join() === 'tag,when,who,file' && rs.inR && /기간: \d{4}\. \d\d\. \d\d ~ (\d{4}\. )?\d\d\. \d\d/.test(rs.chip || '') && rs.none === 0, rs);
-  await a.click('#sec-research [data-rpick="when"]'); await sleep(200); await ev(() => [...document.querySelectorAll('.pop .it')].find(x => x.textContent.includes('직접 설정')).click()); await sleep(300);
-  await a.click('.pop.sch-rp [data-rd] >> nth=3'); await sleep(150); await a.click('.pop.sch-rp [data-rd] >> nth=9'); await sleep(150);   // (the window is drawn again after every press)
-  const rp = await ev(() => ({ months: document.querySelectorAll('.pop.sch-rp .rp-m').length, a: !!document.querySelector('.pop.sch-rp .a'), b: !!document.querySelector('.pop.sch-rp .b'), mid: document.querySelectorAll('.pop.sch-rp .in').length }));
-  await a.click('.pop.sch-rp [data-rx="ok"]'); await sleep(400);
-  check('the period is picked on two months side by side: first day, last day, the days between shaded', rp.months === 2 && rp.a && rp.b && rp.mid === 5 && await ev(() => S.rf.when === 'range' && !!S.rf.from && S.rf.to > S.rf.from), rp); await ev(() => { S.rf = {}; refreshSec('research'); });
+  // (fifty-seventh round) the pickers of 리서치 — 구분 · 기간 · 담당자 · 첨부, the period of one's own with them — went with its section: the tabs of 자료실 and the column titles of its table took their place
+  check('자료실: no row of pickers above the cards, the archive\'s tabs instead', rs.picks === 0 && rs.tabs === await ev(() => ARCH_TABS.join()), rs);
   await goP('busan'); check('research shows on every project page alike', await ev(([m, old, r]) => !!document.querySelector(`#page-project .rcard[data-open="${r}"]`) || liveItems('research', null).length > schResPer(), ids));
 
   console.log('— one panel for actions; a meeting\'s lines');
@@ -249,7 +244,7 @@ function unzip(buf) { const out = {}; let p = buf.lastIndexOf(Buffer.from([0x50,
   check('the rest is made when the end of the wall comes near', await ev(() => document.querySelectorAll('.lb-card').length === SCH_LIB.rows.length));
   await a.click('.lb-kinds [data-lbk="pdf"]'); await sleep(400); const lk2 = await ev(() => ({ n: document.querySelectorAll('.lb-card').length, all: [...document.querySelectorAll('.lb-card .lb-t')].every(x => /\.pdf$/.test(x.textContent)) })); check('the kind buttons keep one kind of file', lk2.n > 0 && lk2.all, lk2);
   const fid = await ev(() => document.querySelector('.lb-card [data-open]').dataset.open); await ev(() => document.querySelector('.lb-card [data-open]').click()); await sleep(600);
-  check('"내용 보기" opens the item, with the library as a step of the trail', await ev(id => S.panel === id && S.trail.length === 1 && S.trail[0] === 'lib:research' && /리서치 라이브러리/.test(document.querySelector('#panel-pin .itrail').textContent), fid));
+  check('"내용 보기" opens the item, with the library as a step of the trail', await ev(id => S.panel === id && S.trail.length === 1 && S.trail[0] === 'lib:research' && /자료실 라이브러리/.test(document.querySelector('#panel-pin .itrail').textContent), fid));
   await a.click('#panel-pin .itrail [data-trail]'); await sleep(900); check('…and that step leads back to the library', await ev(() => S.panel === 'lib:research' && !!document.querySelector('#lb-wall')));
   await ev(() => closePanel(true));
 

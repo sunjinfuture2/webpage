@@ -33,7 +33,7 @@ const V2 = 'http://127.0.0.1:8787/?v=2';
   for (const id of r2) { await ev(i => openPanel(i, true), id); await sleep(250); } await ev(() => closePanel(true)); await sleep(300);
   const rc = () => ev(() => [...document.querySelectorAll('#sb-recent .item')].map(e => (e.className.match(/r\d/) || ['?'])[0] + ':' + e.querySelector('.tx').textContent));
   const rc0 = await rc();
-  check('a tree: the project, the kinds below it, the items below a kind', rc0[0] === 'r0:판교 AI 데이터센터' && rc0.includes('r1:미팅') && rc0.includes('r0:리서치') && rc0.filter(x => x.startsWith('r2:6차 리서치') && !x.endsWith('미팅')).length === 2 && rc0.indexOf('r0:리서치') < rc0.indexOf('r2:6차 리서치 ' + sfx + ' 나') && rc0.indexOf('r1:미팅') < rc0.indexOf('r2:6차 리서치 ' + sfx + ' 미팅'), rc0);   // research is a group of its own since the eighth round
+  check('a tree: the project, the kinds below it, the items below a kind', rc0[0] === 'r0:판교 AI 데이터센터' && rc0.includes('r1:미팅') && rc0.includes('r0:자료실') && rc0.indexOf('r1:기타') === rc0.indexOf('r0:자료실') + 1 && rc0.filter(x => x.startsWith('r2:6차 리서치') && !x.endsWith('미팅')).length === 2 && rc0.indexOf('r1:기타') < rc0.indexOf('r2:6차 리서치 ' + sfx + ' 나') && rc0.indexOf('r1:미팅') < rc0.indexOf('r2:6차 리서치 ' + sfx + ' 미팅'), rc0);   // research is a group of its own since the eighth round; since the fifty-seventh it is 자료실 with its tab (기타 for what was 리서치) below
   await a.click('#sb-recent [data-rec="project:pangyo|미팅"]'); await sleep(200);
   const rc1 = await rc();
   check('a kind folds (and stays folded after a redraw)', rc1.includes('r3:미팅') && !rc1.some(x => x.startsWith('r2:6차 리서치') && x.endsWith('미팅')) && await ev(() => { render(true); return !!document.querySelector('#sb-recent .r3[data-rec="project:pangyo|미팅"]'); }), rc1);
@@ -107,10 +107,13 @@ const V2 = 'http://127.0.0.1:8787/?v=2';
   await a.click('#page-main [data-mcol="due"]'); await sleep(200); await a.click('.pop .it:has-text("가까운 순")'); await sleep(300);
   check('…and a column title orders', await ev(() => S.sort.k === 'due' && !!document.querySelector('#page-main [data-mcol="due"].sorted')));
   await ev(() => { S.sort = { k: '', dir: 1 }; refreshSec('action'); });
-  await a.click('#page-main [data-rpick="when"]'); await sleep(200); await a.click('.pop .it:has-text("올해")'); await sleep(300);
-  const rf = await ev(() => ({ chip: (document.querySelector('#sec-research .sch-chiprow .sch-chip') || {}).textContent, cards: document.querySelectorAll('#page-main .rcard').length, yr: [...document.querySelectorAll('#page-main .rcard .dt')].every(d => d.textContent.trim().startsWith(TODAY.slice(0, 4))) }));
-  check('research: pickers above the cards filter them, with the same tags', /기간: 올해/.test(rf.chip || '') && rf.cards > 0 && rf.yr, rf);
+  // (fifty-seventh round) 자료실 has no row of pickers any more: a column title of its table filters, and what is chosen is a tag like the others
+  await ev(() => { schViewSet('res', 'table'); S.archTab = schDocEtc(); S.q.research = ''; SCH_ARCH.col = {}; SCH_ARCH.sort = { k: '', dir: 1 }; refreshSec('research'); }); await sleep(300);
+  await a.click('#page-main .doc-home [data-arcol="pri"]'); await sleep(200); await a.click('.pop .it:has-text("중간")'); await sleep(300);
+  const rf = await ev(() => ({ picks: document.querySelectorAll('#sec-research [data-rpick]').length, chip: (document.querySelector('#sec-research .sch-chiprow .sch-chip') || {}).textContent, rows: document.querySelectorAll('#page-main .doc-home .tbl.archive .rw').length, mid: [...document.querySelectorAll('#page-main .doc-home .tbl.archive .rw .pr')].every(d => d.textContent.trim() === '중간') }));
+  check('자료실: no row of pickers; a column title of its table filters the rows, with the same tags', rf.picks === 0 && /중요도: 중간/.test(rf.chip || '') && rf.rows > 0 && rf.mid, rf);
   await a.click('#sec-research .sch-chiprow .sch-chip'); await sleep(250);
+  await ev(() => { schViewSet('res', 'cards'); refreshSec('research'); }); await sleep(200);
   await a.click('#page-main .tbl.partners [data-cat]'); await sleep(400);
   check('the partner list\'s filter is such a tag too, not a button beside the title', await ev(() => !!document.querySelector('#page-main #sec-partners .sch-chiprow .sch-chip[data-catclear]') && !document.querySelector('#page-main #sec-partners .sec-title [data-catclear]')));
   await a.click('#page-main #sec-partners .sch-chip'); await sleep(300);

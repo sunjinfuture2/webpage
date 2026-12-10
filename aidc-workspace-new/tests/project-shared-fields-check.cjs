@@ -20,7 +20,7 @@ const {newUser}=require('./h.cjs');
  assert.equal(await p.locator('[data-k="rows:0:1"]').textContent(),'강원 춘천시 동면 지내리 907 일원 (수열클러스터)');
  await p.locator('[data-k="rows:1:1"]').fill('새로운업체');assert.equal(await p.locator('[data-k="ldev"]').textContent(),'새로운업체');
  assert.equal(await p.locator('.rlf label > b').first().evaluate(e=>getComputedStyle(e).fontWeight),'700');
- const pos=await p.locator('.rcells > .rt').evaluate(e=>{const range=document.createRange();range.selectNodeContents(e.firstChild);return {a:range.getBoundingClientRect().right,b:e.querySelector('.rep-inline-hint').getBoundingClientRect().left};});assert.ok(pos.b>pos.a);
+ const pos=await p.locator('.rcells > .rt').evaluate(e=>{const range=document.createRange();range.selectNodeContents(e.firstChild);return {a:range.getBoundingClientRect().right,b:e.querySelector('.rep-inline-hint').getBoundingClientRect().left};});assert.ok(pos.b>=pos.a-0.5,JSON.stringify(pos));   // the hint follows the title on its line (since 2026-12-02 right after it: the title's text ends in the space before the hint, so the two edges can be the same number)
  console.log('PASS editable top, KPI and overview rows synchronize all three directions without changing full address; bold labels and right-aligned hint');
  const {page:q,errs:errs2}=await newUser(browser,'SYNCREADER','열람검증',{url:'http://127.0.0.1:8787/?v=2'});
  await q.evaluate(()=>go('project:pangyo'));await q.waitForFunction(()=>schReady('pangyo'));
