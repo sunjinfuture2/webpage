@@ -73,12 +73,12 @@ const V2 = 'http://127.0.0.1:8787/?v=2', V1 = 'http://127.0.0.1:8787/?v=1';
   made.contract=contract;
   const links=a.locator('.contract-table [data-open="'+contract+'"] .contract-meetings .chip');
   await links.first().waitFor();
-  const meetings=await links.evaluateAll(chips=>chips.map(c=>{
+  const meetings=await ev(sel=>[...document.querySelectorAll(sel)].map(c=>{   // found and measured in one step (a chip drawn again between the two measures nothing)
     const t=c.querySelector('.t'),bounds=c.getBoundingClientRect(),cell=c.closest('.contract-meetings').getBoundingClientRect();
     return {colour:getComputedStyle(c).color===getComputedStyle(c.querySelector('svg')).color,
       title:t.textContent===oneLine(item(c.dataset.open).title),clip:getComputedStyle(t).textOverflow,
       fits:bounds.height<22 && bounds.left>=cell.left-1 && bounds.right<=cell.right+1};
-  }));
+  }),'.contract-table [data-open="'+contract+'"] .contract-meetings .chip');
   await ev(() => go('main')); await sleep(900);
   const ch=await ev(()=>{
     const sh=ITEMS.find(i=>i.short && i.title && i.short!==i.title && isLive(i)), html=sh?chipOf(sh):'';

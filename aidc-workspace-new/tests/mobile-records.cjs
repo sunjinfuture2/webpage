@@ -4,9 +4,9 @@ const url = 'http://127.0.0.1:8787/?v=2#page=project&proj=pangyo';
 const DOCS = '.doc-home .tbl.archive';
 
 async function inspectTable(page, selector, allowEmpty=false) {
-  const table = page.locator(selector).first();
-  await table.waitFor({ state: 'visible' });
-  return table.evaluate((t, allowEmpty) => {
+  await page.locator(selector).first().waitFor({ state: 'visible' });
+  // found and measured in one step: a table handed over as a handle may have been drawn again meanwhile, and what is no longer on the page measures 0
+  return page.evaluate(([selector, allowEmpty]) => { const t = document.querySelector(selector);
     const bounds=t.getBoundingClientRect(), failures=[];
     const rows=Array.from(t.querySelectorAll(':scope > .rw'));
     if(!t.classList.contains('mob-records') || (!rows.length && !(allowEmpty && t.querySelector('.none'))))failures.push('missing records or empty state');
@@ -31,7 +31,7 @@ async function inspectTable(page, selector, allowEmpty=false) {
       }
     }
     return failures;
-  },allowEmpty);
+  },[selector,allowEmpty]);
 }
 
 async function flow(browser, width, height) {
